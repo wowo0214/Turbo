@@ -1,12 +1,31 @@
 # Local development services. Run from the repo root:
 #   docker compose -f docker/docker-compose.yml up -d
 #   docker compose -f docker/docker-compose.yml down
-name: devops-turbo
+name: turbo
 
 services:
+  postgres:
+    image: postgres:19-alpine
+    container_name: turbo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: toor-dev
+      POSTGRES_DB: turbo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d turbo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   redis:
     image: redis:8-alpine
-    container_name: devops-turbo-redis
+    container_name: turbo-redis
     restart: unless-stopped
     command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
     ports:
@@ -18,7 +37,7 @@ services:
   # Redis GUI
   redisinsight:
     image: redis/redisinsight:3.8
-    container_name: devops-turbo-redisinsight
+    container_name: turbo-redisinsight
     restart: unless-stopped
     depends_on:
       - redis
@@ -26,3 +45,6 @@ services:
       - "127.0.0.1:5540:5540"
     volumes:
       - ./redisinsight/data:/data
+
+volumes:
+  postgres-data:
