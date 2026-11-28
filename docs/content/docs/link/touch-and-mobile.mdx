@@ -1,0 +1,49 @@
+---
+title: 触控、iPad 与虚拟键盘
+description: 移动端设备分流、500ms 触控长按菜单与框选、从此模块连线工作流及悬浮虚拟键盘实现
+---
+
+本页说明 Link 对 iPad 等平板触控设备的完整适配方案，包括设备识别、原生指针事件仲裁、长按上下文菜单、触控连线与虚拟键盘事件派发。
+
+## 手机端识别与 iPad 放行
+
+工作区入口组件 `ExchangeClient` 通过 `useSyncExternalStore` 订阅 `isPhoneDevice` 的设备探测结果（服务端返回 `false` 保证 SSR 首屏一致）：
+
+- 手机尺寸或手机 UA 会被引导至移动端不可编辑提示页，避免小屏误触。
+- iPad、桌面触控屏等平板与大屏设备统一正常进入 `ExchangeWorkspace` 与 `BlockDiagram` 编辑器，由触控手势引擎与虚拟键盘接管完整建模交互。
+
+## 触控手势仲裁与长按机制
+
+由于触屏浏览器的长按与滑动在原生行为上容易触发模拟鼠标事件或系统右键菜单，Link 通过 `listenForCanvasTaps` 在 `document`（捕获阶段）与 `container` 上建立独立的手势状态机：
+
+- **核心阈值与选择器**：
+  - 最大点击/原地静止容差：`TAP_DISTANCE = 8` px
+  - 长按判定时长：`LONG_PRESS_MS = 500` ms
+  - Safari 回退长按右键菜单屏蔽窗口：`NATIVE_TOUCH_MENU_TIMEOUT_MS = 750` ms
+  - 交互控件过滤选择器 `INTERACTIVE_SELECTOR`：`'button, input, textarea, select, a, [contenteditable]'`
+  - 句柄排除选择器 `HANDLE_SELECTOR`：`'.x6-port, .x6-cell-tools, .x6-widget-transform, .x6-widget-selection-box, .x6-widget-selection-inner, [data-mask="subsystem"]'`
+- **抑制原生模拟鼠标事件**：一旦检测到 `pointerType === 'touch'` 的 `pointerdown`，立即调用 `event.preventDefault()` 阻止浏览器后续合成冗余的 `mousedown` / `click`，同时把本次按下状态记入 `recentTouch` 与 `press.touchMenu`（仅当 `getTouchMenuGraphId()` 返回有效 ID 且落点不匹配 `HANDLE_SELECTOR` 时启用；注意当 `useCanvasActions` 中任意 `mode` 处于激活状态时，`getTouchMenuGraphId()` 返回 `undefined`，即**交互模式期间屏蔽长按菜单与触控框选**）。
+
+### 四种触控手势分支
+
+1. **触控套索框选（空白长按后拖动）**：仅当落点位于空白画布（`!touchMenu.cell`）且按住超过 **`500ms`** 后拖动超过 **`8px`**（画布未处于 `[inert]` 状态）时，触发 `startTouchRubberband(graph, current.start)`（位于 `X6patch`），暂停 `Scroller` 拖曳并通过合成 `Dom.EventObject` 驱动 `SelectionImpl` 完成套索框选，同时阻止后续 `blank:click` 清空选区。若落点原本在节点或边上但拖动超过 `8px`，状态机清空本次 `press` 取消长按与点击，不弹出额外菜单。
+2. **触控长按上下文菜单（原地长按）**：在空白处、模块或连线上按住满 **`500ms`**、全程位移 **`<= 8px`** 且落点不在 `INTERACTIVE_SELECTOR` 与 `HANDLE_SELECTOR` 上，抬手时通过 `setTimeout(..., 0)`（待 X6 `touchend` 收尾后）派发自定义事件 `TOUCH_CONTEXT_MENU_EVENT`（`'canvas:touch-contextmenu'`），唤出带 `touch: true` 标记的 `ContextMenu`（节点带有 `data-input="touch"`）。
+3. **短按点击触发**：若按住不足 **`500ms`** 且位移 **`<= 8px`**，抬手时直接执行 `onTap(event, cell)`，用于消费「从此模块连线」、格式刷或注释/图像放置等一次/连续点击动作。
+4. **屏蔽系统长按菜单**：若 `contextmenu` 事件的 `pointerType === 'touch'`，或者 Safari 在没有标明 `pointerType` 的情况下在 `recentTouch` 起点的 `750ms` 且 `8px` 范围内触发了回退 `MouseEvent('contextmenu')`，捕获监听器会直接拦截并阻止系统浏览器原生菜单弹出。
+
+## 触控端专属菜单与连线流
+
+针对无键盘（`Delete`）与难以精准拖动小端口（`.x6-port`）的纯触屏场景，`ContextMenu` 在 `context.touch === true` 时注入专属操作项：
+
+- **节点与边删除项**：鼠标端右键菜单不再展示常规「删除」（建议用键盘 `Delete`/`Backspace`），而在触控端菜单的节点分组与信号边分组中恢复红色危险操作「**删除**」（调用 `service.remove`，底层走 `removeCellsWithSubGraphHistory`）。
+- **「从此模块连线」工作流**：仅在触控节点菜单底部分隔线后追加「**从此模块连线**」（`key: 'connect-from'`；若节点不存在 `'out'` 分组端口则禁用）。点击后触发 `actions.activate({ type: 'connect', source })` 进入互斥连线模式（此时自动屏蔽再次长按菜单）；用户紧接着短按点击画布上另一个目标节点时，`useCanvasActions` 调用 `connectAvailablePorts(graph, mode.source, cell)` 自动配对空闲端口连线（无可用端口时提示 `'没有可连接的端口'`，异常时提示 `'连线失败'`），完成后退出 `'connect'` 模式（也可随时通过顶部提示条或 `Escape` 取消）。
+
+## 悬浮虚拟键盘
+
+对于平板用户需要使用空格平移/全图适配、`Primary+C/V/Z`、方向键微调节点或 `Delete` 删除等快捷能力，工具栏 `SubsystemTabBar` 内置了可打开的 `VirtualKeyboard`：
+
+- **悬浮窗形态**：基于 `Rnd` 封装为自由拖拽与缩放的浮层（`zIndex: 80`，约束在 `'window'` 边界内，最小 `560×320`，初始靠右下角且上限 `720×360`），内置 `react-simple-keyboard`；支持通过 `createPortal` 最小化停靠到 `.paper-container` 侧边标签或完全关闭。
+- **按键布局**：提供完整大小写切换（`default` / `lower`）的 QWERTY 键盘以及功能键 `{primary}`（在 Apple 平台上渲染为 `⌘`，其余平台为 `Ctrl`）、`{shift}`、`{lock}`（Caps Lock）、`{space}`、`{delete}`、`{bksp}`、`{tab}`、`{enter}` 与四向箭头 `{arrowleft}`/`{arrowup}`/`{arrowdown}`/`{arrowright}`。
+- **黏滞修饰键 `{primary}` / `{shift}` / `{lock}`**：点击 `{primary}` 或 `{shift}` 仅在 `modifiersRef` 中切换黏滞激活态并给按钮加上 `'hg-activeButton'` 高亮样式，不单独派发修饰键本身的键盘事件；修饰状态会在下一次普通按键连带修饰位派发结束后由 `resetModifiers()` 自动弹起；`{lock}` 则持久切换大小写布局。
+- **可锁定长按的 `{space}` 键**：为使触控端能操作诸如 `Space + 方向键` 平移或 `Space + g` 全图适应等组合键，`{space}` 被实现为切换开关——第一次点击派发 `keydown(' ')` 并保持按下状态（高亮展示）；若随后按下普通键或方向键，系统会在携带空格持有态触发完组合快捷键后，**自动补派 `keyup(' ')` 释放空格**；若未按组合键而再次点击 `{space}`，也会释放从而精确模拟「轻击 `Space` 适应画布」；切后台（`visibilitychange`）、窗口失焦（`window.blur`）或组件卸载时同样会安全补派 `keyup(' ')` 防卡键。
+- **事件派发目标**：所有虚拟按键均计算规范的 `code`、修饰位（`ctrlKey` / `metaKey` / `shiftKey`）后构造合成 `KeyboardEvent('keydown')` 与 `KeyboardEvent('keyup')` **直接派发到 `graph.container`**，从而无缝复用 `registerKeyboard` 里的全部画布快捷键与方向键步进引擎（派发前先在 `graph.container` 对应宿主聚焦）。

@@ -1,7 +1,16 @@
 {
   "title": "Link",
-  "description": "React + Vite · 前端应用",
-  "icon": "Link",
+  "description": "图形化建模、仿真与编译编辑器开发文档",
+  "icon": "Link2",
   "root": true,
-  "pages": ["index"]
+  "pages": [
+    "index",
+    "workspace",
+    "graph-engine",
+    "interactions",
+    "touch-and-mobile",
+    "subsystems-and-masks",
+    "catalog-slx-and-panels",
+    "simulation-and-agent"
+  ]
 }

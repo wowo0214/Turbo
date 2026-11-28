@@ -1,0 +1,3201 @@
+{
+  "groups": {
+    "ports": {
+      "in": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-2": {
+      "in": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "text": {},
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0,
+            "transform": "rotate(90)"
+          },
+          "portLabel": {
+            "fill": "#000000",
+            "fontSize": 18,
+            "fontWeight": "bold"
+          }
+        },
+        "position": {
+          "name": "ellipse",
+          "args": {
+            "start": 225,
+            "step": -90,
+            "compensateRotate": true
+          }
+        },
+        "label": {
+          "markup": [
+            {
+              "tagName": "text",
+              "selector": "portLabel"
+            }
+          ],
+          "position": {
+            "name": "radial"
+          }
+        }
+      },
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        }
+      }
+    },
+    "ports-3": {
+      "in": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "text": {},
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          },
+          "portLabel": {
+            "fill": "#000000",
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "text": "+"
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "markup": [
+            {
+              "tagName": "text",
+              "selector": "portLabel"
+            }
+          ],
+          "position": {
+            "name": "right",
+            "args": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        }
+      },
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-4": {
+      "in": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "text": {},
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          },
+          "portLabel": {
+            "fill": "#000000",
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "text": "×"
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "markup": [
+            {
+              "tagName": "text",
+              "selector": "portLabel"
+            }
+          ],
+          "position": {
+            "name": "right",
+            "args": {
+              "x": 2,
+              "y": 0
+            }
+          }
+        }
+      },
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-5": {
+      "ine": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "oute": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "right"
+        },
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-6": {
+      "inetop": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left",
+          "args": {
+            "dy": -15
+          }
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "inebottom": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left",
+          "args": {
+            "dy": 15
+          }
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "oute": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "right"
+        },
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-7": {
+      "ine": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "top"
+        },
+        "label": {
+          "position": {
+            "name": "top"
+          }
+        }
+      },
+      "ine1eft": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -5 9 -3 9 0 3 3 9 5 9 z"
+            }
+          }
+        ],
+        "z": 10,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "bottom",
+          "args": {
+            "dx": -15
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        }
+      },
+      "oute": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "bottom"
+        },
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 20,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        }
+      },
+      "outeright": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "bottom",
+          "args": {
+            "dx": 15
+          }
+        },
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 20,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        }
+      },
+      "outeleft": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 9 -5 0 -3 0 0 6 3 0 5 0 z"
+            }
+          }
+        ],
+        "z": 10,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "bottom",
+          "args": {
+            "dx": -15
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        }
+      }
+    },
+    "ports-8": {
+      "oute": {
+        "attrs": {
+          "portBody": {
+            "fill": "#000000",
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        },
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "right"
+        }
+      },
+      "inetop": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left",
+          "args": {
+            "dy": -15
+          }
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "inebottom": {
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left",
+          "args": {
+            "dy": 15
+          }
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      }
+    },
+    "ports-9": {
+      "ine": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "in": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      },
+      "oute": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      },
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-10": {
+      "ine": {
+        "attrs": {
+          "portBody": {
+            "fill": "#000000",
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "top"
+          }
+        },
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "top"
+        }
+      },
+      "oute": {
+        "attrs": {
+          "portBody": {
+            "fill": "#000000",
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 20,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        },
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "name": "bottom"
+        }
+      },
+      "ineleft": {
+        "z": 10,
+        "attrs": {
+          "portBody": {
+            "fill": "#000000",
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        },
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -5 9 -3 9 0 3 3 9 5 9 z"
+            }
+          }
+        ],
+        "position": {
+          "args": {
+            "dx": -15
+          },
+          "name": "bottom"
+        }
+      },
+      "outeleft": {
+        "z": 10,
+        "attrs": {
+          "portBody": {
+            "fill": "#000000",
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 15,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        },
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 9 -5 0 -3 0 0 6 3 0 5 0 z"
+            }
+          }
+        ],
+        "position": {
+          "args": {
+            "dx": -15
+          },
+          "name": "bottom"
+        }
+      },
+      "outright": {
+        "attrs": {
+          "portBody": {
+            "fill": "#000000",
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 20,
+            "strokeOpacity": 0
+          }
+        },
+        "label": {
+          "position": {
+            "name": "bottom"
+          }
+        },
+        "markup": [
+          {
+            "tagName": "circle",
+            "selector": "portBody",
+            "attrs": {
+              "r": 2
+            }
+          }
+        ],
+        "position": {
+          "args": {
+            "dx": 15
+          },
+          "name": "bottom"
+        }
+      }
+    },
+    "ports-11": {
+      "inSYS": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          },
+          "text": {
+            "fontSize": 12,
+            "fontWeight": "bold"
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "markup": {
+            "tagName": "text",
+            "selector": "text",
+            "textContent": "In"
+          },
+          "position": {
+            "name": "right",
+            "args": {
+              "x": 2
+            }
+          }
+        }
+      },
+      "outSYS": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          },
+          "text": {
+            "fontSize": 12,
+            "fontWeight": "bold"
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "markup": {
+            "tagName": "text",
+            "selector": "text",
+            "textContent": "Out"
+          },
+          "position": {
+            "name": "left",
+            "args": {
+              "x": -2
+            }
+          }
+        }
+      }
+    },
+    "ports-12": {
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    },
+    "ports-13": {
+      "in": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+            }
+          }
+        ],
+        "z": 1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "left"
+        },
+        "label": {
+          "position": {
+            "name": "left"
+          }
+        }
+      }
+    },
+    "ports-14": {
+      "out": {
+        "markup": [
+          {
+            "tagName": "path",
+            "selector": "portBody",
+            "attrs": {
+              "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+            }
+          }
+        ],
+        "z": -1,
+        "attrs": {
+          "portBody": {
+            "magnet": true,
+            "fill": "#000000",
+            "stroke": "#000000",
+            "strokeWidth": 10,
+            "strokeOpacity": 0
+          }
+        },
+        "position": {
+          "name": "right"
+        },
+        "label": {
+          "position": {
+            "name": "right"
+          }
+        }
+      }
+    }
+  },
+  "blocks": {
+    "IntegratorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DerivativeBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "StateSpaceBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "TransferFcnBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "TransportDelayBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "PIDControllerBlock(s)": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SaturationBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "RelayBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "BacklashBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DeadZoneBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "CoulombViscousFrictionBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "Zero-OrderHoldBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DiscreteTransferFcnBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "Discrete-TimeIntegratorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "UnitDelayBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DelayBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DiscreteTransferFcnBlock(z)": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "i3",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SumBlock": {
+      "groups": "ports-2",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "AddBlock": {
+      "groups": "ports-3",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ProductBlock": {
+      "groups": "ports-4",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "GainBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SignBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "TrigonometricFunctionBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "MathFunctionBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "AbsBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "MuxBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DemuxBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "SwitchBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "i3",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ScopeBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "TerminatorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "ConstantBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "StepBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SineWaveBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "RampBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "PulseGeneratorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "RepeatingSequenceBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ClockBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "Band-LimitedWhiteNoiseBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "GotoBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "FromBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "BallBeamSystem": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in",
+          "attrs": {
+            "portLabel": {
+              "text": "in"
+            }
+          }
+        },
+        {
+          "id": "o1",
+          "group": "out",
+          "attrs": {
+            "portLabel": {
+              "text": "out1"
+            }
+          }
+        },
+        {
+          "id": "o2",
+          "group": "out",
+          "attrs": {
+            "portLabel": {
+              "text": "out2"
+            }
+          }
+        },
+        {
+          "id": "o3",
+          "group": "out",
+          "attrs": {
+            "portLabel": {
+              "text": "out3"
+            }
+          }
+        }
+      ]
+    },
+    "DoubleTank": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "Fan": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "L1IP": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        }
+      ]
+    },
+    "L2IP": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        },
+        {
+          "id": "o5",
+          "group": "out"
+        },
+        {
+          "id": "o6",
+          "group": "out"
+        }
+      ]
+    },
+    "MagneticLevitationSystem": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "R1IP": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        }
+      ]
+    },
+    "R2IP": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        },
+        {
+          "id": "o5",
+          "group": "out"
+        },
+        {
+          "id": "o6",
+          "group": "out"
+        }
+      ]
+    },
+    "Fans": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "FanRasp": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DCMotorAngle": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "newMotor": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "WaterLevel": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "ALP": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "ServoMotorSlider": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DualTank3D": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "S-FunctionBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ResistorBlock": {
+      "groups": "ports-5",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "VariableResistorBlock": {
+      "groups": "ports-6",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "inetop"
+        },
+        {
+          "id": "eLConn2",
+          "group": "inebottom"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "InductorBlock": {
+      "groups": "ports-5",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "CapacitorBlock": {
+      "groups": "ports-5",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "ElectricalReferenceBlock": {
+      "groups": "ports-7",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        }
+      ]
+    },
+    "OpAmpBlock": {
+      "groups": "ports-8",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "inetop"
+        },
+        {
+          "id": "eLConn2",
+          "group": "inebottom"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "SolverConfigurationBlock": {
+      "groups": "ports-5",
+      "items": [
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "Simulink-PSConverterBlock": {
+      "groups": "ports-9",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "PS-SimulinkConverterBlock": {
+      "groups": "ports-9",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ControlledVoltageSourceBlock": {
+      "groups": "ports-10",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "ineleft"
+        },
+        {
+          "id": "eRConn2",
+          "group": "outright"
+        }
+      ]
+    },
+    "ACVoltageSourceBlock": {
+      "groups": "ports-7",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "DCVoltageSourceBlock": {
+      "groups": "ports-7",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "VoltageSensorBlock": {
+      "groups": "ports-10",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "ineleft"
+        },
+        {
+          "id": "eRConn2",
+          "group": "outright"
+        }
+      ]
+    },
+    "VariableCapacitorBlock": {
+      "groups": "ports-6",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "inetop"
+        },
+        {
+          "id": "eLConn2",
+          "group": "inebottom"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "DiodeBlock": {
+      "groups": "ports-5",
+      "items": [
+        {
+          "id": "eLConn1",
+          "group": "ine"
+        },
+        {
+          "id": "eRConn1",
+          "group": "oute"
+        }
+      ]
+    },
+    "SubsystemBlock": {
+      "groups": "ports-11",
+      "items": [
+        {
+          "id": "i1",
+          "group": "inSYS"
+        },
+        {
+          "id": "o1",
+          "group": "outSYS"
+        }
+      ]
+    },
+    "InBlock": {
+      "groups": "ports-12",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "OutBlock": {
+      "groups": "ports-13",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "UDPRecvBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "UDPSendBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "NetWaterLevel": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        }
+      ]
+    },
+    "LogicalOperatorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "CompareToZeroBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "CompareToConstantBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ShiftArithmeticBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "RelationalOperatorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "BiasBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "Kirchhoff": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        },
+        {
+          "id": "o5",
+          "group": "out"
+        },
+        {
+          "id": "o6",
+          "group": "out"
+        },
+        {
+          "id": "o7",
+          "group": "out"
+        }
+      ]
+    },
+    "Telegenic": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        },
+        {
+          "id": "o5",
+          "group": "out"
+        },
+        {
+          "id": "o6",
+          "group": "out"
+        },
+        {
+          "id": "o7",
+          "group": "out"
+        }
+      ]
+    },
+    "Superposition": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "i3",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "Substitution": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        },
+        {
+          "id": "o3",
+          "group": "out"
+        },
+        {
+          "id": "o4",
+          "group": "out"
+        },
+        {
+          "id": "o5",
+          "group": "out"
+        },
+        {
+          "id": "o6",
+          "group": "out"
+        },
+        {
+          "id": "o7",
+          "group": "out"
+        }
+      ]
+    },
+    "SqrtBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "BytePackBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ByteUnpackBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DataConversionBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "RoundingBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "LoongarchPLC": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in",
+          "attrs": {
+            "portLabel": {
+              "text": "in"
+            }
+          }
+        },
+        {
+          "id": "o1",
+          "group": "out",
+          "attrs": {
+            "portLabel": {
+              "text": "out1"
+            }
+          }
+        },
+        {
+          "id": "o2",
+          "group": "out",
+          "attrs": {
+            "portLabel": {
+              "text": "out2"
+            }
+          }
+        },
+        {
+          "id": "o3",
+          "group": "out",
+          "attrs": {
+            "portLabel": {
+              "text": "out3"
+            }
+          }
+        }
+      ]
+    },
+    "DCMotorAngleNew": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "DisplayBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "SerialRecvBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SerialSendBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "BitwiseOperatorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SumOfElementsBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ProductOfElementsBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SerialBidirectionalBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringConstant": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringToASCII": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "ASCIIToString": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringLength": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "ComposeString": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "ScanString": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "Substring": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "SerialConfigurationBlock": {
+      "groups": "ports",
+      "items": []
+    },
+    "ReciprocalSqrtBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DotProductBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringCompare": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "in2",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringConcatenate": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "in2",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringLower": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringToDouble": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringToEnum": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringToSingle": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringTrim": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "StringUpper": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "ToString": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "in1",
+          "group": "in"
+        },
+        {
+          "id": "out1",
+          "group": "out"
+        }
+      ]
+    },
+    "AD": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DA": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "GPIO": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "PWM": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "FromWorkspaceBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ToWorkspaceBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "FromFileBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ToFileBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        }
+      ]
+    },
+    "UnaryMinusBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "QuantizerBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DigitalClockBlock": {
+      "groups": "ports-14",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DiscreteDerivativeBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DifferenceBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "IntegratorLimitedBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "ZeroPoleBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SecondOrderIntegratorBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        },
+        {
+          "id": "o2",
+          "group": "out"
+        }
+      ]
+    },
+    "DiscretePIDControllerBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "CounterFreeRunningBlock": {
+      "groups": "ports-14",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "CounterLimitedBlock": {
+      "groups": "ports-14",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "HitCrossingBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "SaturationDynamicBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "i3",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "DeadZoneDynamicBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "i3",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "NDLookupTableBlock": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "i1",
+          "group": "in"
+        },
+        {
+          "id": "i2",
+          "group": "in"
+        },
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    },
+    "FREQ": {
+      "groups": "ports",
+      "items": [
+        {
+          "id": "o1",
+          "group": "out"
+        }
+      ]
+    }
+  }
+}

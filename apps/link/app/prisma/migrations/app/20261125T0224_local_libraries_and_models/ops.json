@@ -1,0 +1,122 @@
+[
+  {
+    "id": "table.catalog_library",
+    "label": "Create table \"catalog_library\"",
+    "summary": "Creates table \"catalog_library\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "catalog_library"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"catalog_library\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"catalog_library\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"catalog_library\"",
+        "sql": "CREATE TABLE \"public\".\"catalog_library\" (\n  \"display_order\" int4 NOT NULL,\n  \"id\" int4 NOT NULL,\n  \"is_public\" bool NOT NULL,\n  \"kind\" int4,\n  \"name\" text NOT NULL,\n  \"owner_id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"catalog_library\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"catalog_library\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.diagram_model",
+    "label": "Create table \"diagram_model\"",
+    "summary": "Creates table \"diagram_model\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "diagram_model"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"diagram_model\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"diagram_model\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"diagram_model\"",
+        "sql": "CREATE TABLE \"public\".\"diagram_model\" (\n  \"config\" json NOT NULL,\n  \"creator_id\" text NOT NULL,\n  \"description\" text DEFAULT '' NOT NULL,\n  \"graph_model\" json NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"is_public\" bool DEFAULT false NOT NULL,\n  \"last_update\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"model_name\" text NOT NULL,\n  \"plant_id\" int4,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"diagram_model\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"diagram_model\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.diagram_model.diagram_model_creator_id_model_name_key",
+    "label": "Add unique constraint on \"diagram_model\" (creator_id, model_name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "diagram_model_creator_id_model_name_key",
+        "table": "diagram_model"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"diagram_model_creator_id_model_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "diagram_model_creator_id_model_name_key",
+          "public",
+          "\"public\".\"diagram_model\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"diagram_model_creator_id_model_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"diagram_model\" ADD CONSTRAINT \"diagram_model_creator_id_model_name_key\" UNIQUE (\"creator_id\", \"model_name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"diagram_model_creator_id_model_name_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "diagram_model_creator_id_model_name_key",
+          "public",
+          "\"public\".\"diagram_model\""
+        ]
+      }
+    ]
+  }
+]

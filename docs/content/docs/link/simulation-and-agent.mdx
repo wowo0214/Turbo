@@ -1,0 +1,59 @@
+---
+title: 求解器、示波器与 Agent
+description: 从画布到求解器 DTO 的转换管线、实时仿真与本机编译 WebSocket 协议、示波器 CSV 导出与 Eve 自动化入口
+---
+
+本页覆盖 Link 模型运行与自动化阶段的完整链路，包含模型向求解器 DTO 的序列化、远程仿真与本机编译 WebSocket 状态机、示波器波形与 CSV 导出机制，以及面向本机 Agent 的模块注入接口。
+
+## 从画布到求解器 DTO
+
+在点击运行仿真、触发编译（快捷键 `Primary + b`）或开发者模式打印调试数据时，编辑器都会通过 `buildGraphModelDTO` 将前端嵌套结构无损转换为后端求解器所需的平坦格式 `GraphModelDTO`：
+
+1. **实时同步与配置读取**：先通过 `captureCommittedGraph(graph)` 抓取当前激活画布（过滤未提交插线预览边并修复隐藏属性），合并到全模型副本 `subGraphs`，同时读取 `useInterpreterStore` 的当前求解/编译配置（默认 `DEFAULT_INTERPRETER_CONFIG` 设为可变步长 `VariableStep`、`auto` 求解器、`0.0` 到 `10.0` 仿真区间、最大数据点 `10000`、`1e-3` 相对容差；固定编译步长默认 `'0.01'`、`ode5`、`SystemTargetFile: 'PowerSim'`、`PacketSize: '10'`）。
+2. **静态代换封装参数**：`resolveSubGraphMaskParams` 深度克隆 `subGraphs`，依次扫描各嵌套图层，对非下拉枚举控件的参数值调用 `resolveModuleParamValue`——命中的父封装参数引用替换为最终数值字符串，未命中或特殊参数原样保留交由后端判断；画布上原本的表达式与引用始终不被改动。
+3. **跨层拓扑展平**：`flatGraph(subGraphs)` 递归跨过所有子系统的 `Inport` / `Outport` 边界，从每一个非 IO、非子系统的实质计算模块输入端向上游逆向追踪源信号端并展开分支连接关系，输出一维全局模块列表 `BlockDTO[]` 与平坦连线 `LineDTO[]`，经 `graphModelDtoSchema` 校验后输出给服务端或控制台。
+
+<Callout>
+当前顶部主工具栏 `PaperToolbar` 上的「仿真」按钮处于暂禁用状态；点击底部 `SolverStatusBar` 的求解器名称徽章（悬停高亮主题蓝 `#1264e3`）或空白处右键菜单「求解器设置」，即可直接配置仿真与编译参数。
+</Callout>
+
+## 仿真与编译 WebSocket 协议
+
+两条运行通道采用统一的上行载荷结构（`{ com: 'start', mdlData: { jsonData: JSON.stringify(model), plantInfo: { id: model.testRig } } }`），但在连接地址与阶段消息流转上有所区别：
+
+### 实时仿真客户端
+
+由 `startSimulation` 驱动，`getSimulationWsUrl()` 根据设置自动切换目标：
+
+- **默认地址**：`wss://stencil.top/NCSLabLink/websocketsimulatert`（由常量 `SIMULATION_WS_URL` 定义）。
+- **本地调试模式**：当全局设置打开 `localSolverDebugEnabled` 时，改为连接 `ws://localhost:<localSolverPort || '8071'>/NCSLabLink/websocketsimulatert`。
+- **消息类型与进度阶段**：解析消息字段 `msg ?? message_type ?? type`：
+  - `'error'`：抛出异常错误信息并关闭连接。
+  - `'scope_update'`：提取 `message.scopeData` 归一化后持续回调 `onResults`，实现实时波形推送。
+  - `'final_results'`：从 `message.data ?? message.results ?? message` 中解析最终 `scopes` 数组，发射 `{ message: 'finished', percent: 100 }` 后以状态码 `1000` 正常关闭连接（若缺 `scopes` 字段则拒绝并返回错误）。
+  - **阶段映射表**：内置阶段基准进度为 `start`（`10%`）→ `generating`（`20%`）→ `generated`（`30%`）→ `compiling`（`40%`）→ `compiled`（`60%`）→ `simulating`（`70%`）→ `simulated`（`90%`）→ `saving`（`93%`）→ `finished`（`99%`）；在 `'simulating'` 阶段若同时存在有效数值 `time` 与正数 `timeLength`，会将进度线性插值推进在 `70%` 至 `90%` 之间。
+
+### 本机编译客户端
+
+由 `startCompilation` 驱动，地址由常量 `COMPILATION_WS_URL` 固定指向本机 `ws://localhost:8071/NCSLabLink/websocketcompile`（目前**不**读取全局设置中的 `localSolverPort` 端口配置）：
+
+- **警告与错误处理**：遇到 `'error'` 直接拒绝；遇到 `'warning'` 时解析 `data.blocks` 字符串数组回调 `onWarning` 提示存在问题的模块而不必中断流程。
+- **阶段进度与结束**：阶段映射为 `start`（`10%`）→ `generating`（`20%`）→ `generated`（`40%`）→ `compiling`（`60%`）→ `compiled`（`80%`）→ `'database inserting'`（`90%`）→ `'database inserted'`（`95%`）→ `'finished'`（`100%`）；收到 `'finished'` 后以 `1000` 正常关停。
+
+## 示波器与信号数据导出
+
+仿真完成后结果缓存在 `useSimulationStore.results` 中，供 `ScopeWindow`（双击 `Scope` 节点或从分析面板打开）与 `SignalAnalysisPanel` 的 `ScopeComparisonChart` 共用 `ScopeChart` 渲染（基于 ECharts SVG 模式，配合 `sampleSignal` 按视图密度抽稀采样）：
+
+- **Scope 结果匹配**：`findScopeResult(scopes, scopeId)` 优先按 `scope.uuid === scopeId` 精准查找，未命中时回退按 `scope.path === scopeId` 匹配。
+- **单/多示波器 CSV 导出与剪贴板复制**：`getCsvData(series, useSeriesNames)` 同时覆盖单一 Scope 的单/多通道波形与跨多 Scope 的联合比对信号导出：
+  - **时间轴对齐策略**：先由 `hasSharedTimeAxis` 检查所有待导出序列的 `time` 数组长度与每个时间戳是否完全一致——**时间轴一致**时直接逐行拼接 `[time[i], ...signals[i]]`；**时间轴不一致**（例如不同采样率或不同启动步长的多示波器比较）时，收集全部时间戳并集去重升序排列为 `allTimes`，各序列按时间戳建表查找并在缺失采样时刻填入空串 `''`。
+  - **CSV 规范转义**：列名优先取序列名称（或回退 `'Signal'` / `'Signal N'`），表头经 `escapeCsvCell` 严格执行 RFC 4180 转义规则，行间以 `\r\n` 分隔以兼容各类表格工具与剪贴板粘贴。
+
+## 本机自动化与 Eve 建模入口
+
+Link 与桌面自动化 Agent（Eve）协作支持直接向本地打开的画布批量注入并连线建模，内部由 `registerCatalogPlacement` 暴露浏览器窗口接口：
+
+- **暴露接口**：画布挂载后向全局挂接 `window.linkBlockCatalog = { addBlock({ type, x, y, parameters, image }) }`。
+- **视口与容器安全校验**：调用时会先用 `document.elementFromPoint(x, y)` 确认目标屏幕坐标确实落在当前激活的 `graph.container` 内部，未命中则拒绝放置，防止把节点放到被弹窗或面板遮挡的区域。
+- **强校验参数与图像覆盖**：根据传入 `type` 从已缓存目录中深拷贝模块，通过 `applyParameterOverrides` 逐键校验参数名合法性、字符串类型、`paramOptions` 枚举限制及针对 `Sum`/`Add`/`Product` `Inputs` 符号串的正则约束；若传入 `image` 则经 `applyImageOverride` 验证为合法的本地图标资源 `/stencil/icons/*.{png,svg}` 路径或大小受限于 `IMAGE_FILE_MAX_SIZE` 的位图 Base64 Data URL。
+- **网格吸附落盘**：全部验证通过后统一转换为网格坐标并通过 `interactiveService.addNodeFromBlock` 加入当前画布视图（配合历史栈与端口连接规则实时生效）。

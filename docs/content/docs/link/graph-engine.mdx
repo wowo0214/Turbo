@@ -1,0 +1,107 @@
+---
+title: 图引擎、事件与插件
+description: AntV X6 初始化装配、useGraphListener 事件分发顺序、ignore/undo 约定及全部自定义插件与补丁
+---
+
+本页说明 Link 对 AntV X6 `Graph` 的初始化配置、插件挂载、`useGraphListener` 的核心事件调度顺序，以及 9 个自定义插件/补丁的底层机制。
+
+## 画布初始化与插件装配
+
+画布实例由 `createGraph` 创建并在 `createAndSetupGraph` 中完成插件、视口与清理逻辑的绑定。
+
+### 核心画布选项
+
+- **基础与网格**：启用 `autoResize: true`，关闭 X6 原生拖动画布（`panning: false`）与虚拟渲染（`virtual: false`），缩放范围为 `0.5` 到 `5`，网格采用 `type: 'mesh'` 且步长固定为 `GRAPH_GRID`（`10px`）。
+- **交互权限与高亮**：边的可移动性动态绑定到 `rightEdgeDragging`（即 `{ edgeMovable: rightEdgeDragging }`），平时不允许直接拖移整条边；自定义注册两个高亮器：`link-available-port`（仅当目标具备 `port` 属性且所属为节点时委派给内置 `stroke` 绿色高亮）与 `link-no-highlight`（空实现，抑制 X6 默认高亮）。
+- **连接校验规则**：`allowNode: false`、`allowLoop: true`、`highlight: true`，源连接点设为 `'anchor'`，目标连接点设为 `{ name: 'anchor', args: { offset: EDGE_TARGET_CP_OFFSET } }`，吸附半径为 `SNAP_RADIUS`；`allowEdge` 拒绝拖拽 `target` 箭头连接到另一条边上，仅允许从节点输入端反向拖曳 `source` 连接到已有边（`type === 'source' && sourceCell?.isEdge() && !!targetCell?.isNode()`）；`allowMulti` 在查询 `getConnectedEdges` 时会排除正在重连的当前边自身，以允许在同一端口对之间重连而不重复建边；最终合法性统一由 `isConnectionValid`（`validateConnection`）判定。
+
+### 挂载插件清单
+
+`registerPlugins(graph)` 按以下顺序挂载 7 个插件：
+
+1. **对齐线（`Snapline`）**：开启 `sharp: true` 锐利对齐线。
+2. **导出（`Export`）**：提供 SVG/图片导出基础能力。
+3. **框选（`Selection`）**：`multiple: false`、`rubberband: true`、`rubberEdge: true`、`showNodeSelectionBox: true`、`showEdgeSelectionBox: false`、`modifiers: 'shift'`；多选包含至少一个节点时渲染顶部浮标按钮「创建子系统」（`data-action="create-subsystem"`，阻止指针冒泡后调用 `mergeToSubsystem`）；通过 `settingService.registerSelectionSettings` 同步 `selectionMovingRouterFallbackEnabled`。
+4. **滚动容器（`Scroller`）**：`pannable: true`、固定纸张宽高 `GRAPH_PAGE_WIDTH` × `GRAPH_PAGE_HEIGHT`、`pageBreak: false`、`pageVisible: true`、`useCellGeometry: false`，并打上 `_patchScrollerOnUpdate` 补丁。
+5. **等比缩放变换（`ShiftResizeTransform`）**：配置节点最小宽高 `getNodeResizeMinimum` 与最大宽高 `MAX_MODULE_RESIZE_SIZE`，关闭 `orthogonal` 与 `restrict`；挂载后立即调用 `disable()`，改为悬停节点时由 `transform` 控制器按需激活。
+6. **剪贴板（`Clipboard`）**：启用 `useLocalStorage: true` 以支持跨图层与页面持久化粘贴。
+7. **历史记录（`GraphHistory`）**：将 `'propertyPath'` 与 `SUBGRAPH_HISTORY_OPTION` 加入 `revertOptionsList`，将 `'propertyPath'`、`SUBGRAPH_HISTORY_OPTION` 与 `'groupCopy'` 加入 `applyOptionsList`；`beforeAddCommand` 中拦截一切携带 `{ undo: false }` 的命令，使其不进入撤销栈。
+
+### 滚轮缩放与生命周期回收
+
+`createAndSetupGraph` 还会串联以下模块：
+
+- **阶梯滚轮缩放**：`registerSteppedMouseWheel(graph)` 拦截 `Ctrl/Meta + Wheel`，按 `WHEEL_ZOOM_LEVELS = [0.5, 0.6, 0.8, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5]` 围绕鼠标 `clientToLocal` 位置阶梯缩放。
+- **辅助管线初始化**：执行 `setupDevTools`（挂载 `window.__x6_instances__`）、`registerCanvasFontTheme`、`getRoutingSession`、`registerKeyboard`、`openAutoPan`、`openPinDragPaper`、`registerEdgePixelSnap`，并在 `scale` 事件时刷新 Selection 选中框与更新 `useGraphStore.setZoom`。
+- **销毁代理**：重写 `graph.dispose`，卸载上述所有 DOM 监听与路由会话，确保无内存泄漏。新增节点越出纸张范围时，`syncScrollerBounds` 自动调用 `_patchScrollerForceUpdate` 扩充滚动区。
+
+## 事件分发与执行顺序
+
+画布上所有 X6 业务监听均收敛在 `useGraphListener` 内的 `registerGraphEvents` 中，由工具函数 `registerListeners(graph, handlers, ignoredEventHandlers)` 统一包裹注册。
+
+### 状态标记与历史隔离约定
+
+代码中严格区分 `{ ignore: true }` 与 `{ undo: false }` 两个选项标志：
+
+| 标志组合 | 事件监听 (`registerListeners`) | 撤销栈 (`GraphHistory`) | 典型使用场景 |
+| --- | --- | --- | --- |
+| `{ ignore: true }` | 跳过 `handlers`，仅触发 `ignoredEventHandlers` 中登记的视图同步器 | **正常记录**（除非同时传 `undo: false`） | 跨图层粘贴子系统、撤销恢复子系统或更新自定义图标属性时抑制业务重复初始化，但保留撤回能力 |
+| `{ undo: false }` | **正常触发**所有 `handlers` 业务监听 | 被 `beforeAddCommand` **拦截丢弃** | 修改仅需触发视图更新的模块标签可见性（随后手动 `syncGraph`）或添加临时选中框 `'boundary'` |
+| `{ ignore: true, undo: false }` | 跳过业务处理，仅跑 `ignoredEventHandlers` | 不进入撤销栈 | 拖拽插线预览态、隐匿原边、未落地的自动缩略图刷新与正交分支坐标写回 |
+
+在 `{ ignore: true }` 下**仍然会被放行执行**的 `ignoredEventHandlers` 仅包含以下 5 组视图同步器：
+
+- `...labelVisibility.graph`（包含 `view:render`、`node:change:data`、`node:mousedown`、`box:mousedown`、`node:mouseup`、`box:mouseup`）
+- `edge:added`：`outline.edgeTopologyChangedHandler`
+- `edge:removed`：`outline.edgeTopologyChangedHandler`
+- `edge:change:source`：`outline.edgeSourceChangedHandler`
+- `cell:change:source` 与 `cell:change:target`：`edgeTools.edgeTerminalChangedHandler`
+
+### 关键事件精确执行顺序
+
+以下关键事件严格按照 `registerGraphEvents` 的声明顺序触发各个子系统：
+
+- **`node:added`**：
+  1. `parameters.onAdd(args)`：非 `groupCopy` 时触发 `syncBlockParameterView` 同步块外观参数（如端口数目）。
+  2. `void insertion.nodeAddedHandler(args)`：若带 `{ stencil: true }` 且满足插线节点条件，提交插线预览或吸附邻近端口，未插线则执行 `routeNodeEdges`。
+  3. `subsystem.onAdd(args)`：经 `withNodeGuard('subsystem', ...)` 注册新子系统到 `useSubGraphStore`。
+  4. `syncScrollerBounds(graph, args)`：检测边界并在越界时扩展 `Scroller`。
+  5. `moduleLabels.nodeAddedHandler(args)`：为 `In`/`Out` 或常规模块分配唯一标签（`ensureLabelUnique`）。
+  6. `subsystem.schedulePortSync(args)`：若新增节点为 IO 节点，通过 `setTimeout(0)` 调度 `syncParentSubsystemPorts`。
+- **`node:removed`**：
+  1. `subsystem.onRemove(args)`：注销 `useSubGraphStore` 中的子系统子树。
+  2. `subsystem.schedulePortSync(args)`：调度父子系统端口同步。
+- **`node:moved`**：
+  1. `void insertion.nodeMovedHandler(args)`：提交拖放插线或邻近端口自动连接，否则重新布线并关闭 `'move-routing-node'` 批处理。
+  2. `routes.nodeMovedHandler(args)`：清理拖拽初始位置缓存 `dragPositions`。
+- **`edge:connected`**：
+  1. `edgeConnection.edgeConnectedHandler(args)`：若为从输入端发起的反向拉线则交换端点规整为 `out -> in`、同步外观并调用 `routeEdge`（源端为边时开启 `normalizeBranch: true`）。
+  2. `edgeTools.edgeConnectedHandler(args)`：通过 `queueMicrotask` 刷新边工具显示。
+- **`cell:change:source` / `cell:change:target`**：
+  1. `edgeConnection.edgeSourceChangedHandler` / `edgeTargetChangedHandler`：跳过路由回放、Selection 拖动、插线预览或 `NODE_REMOVAL_DETACH_OPTION` 节点删除场景，其余情况同步外观与分支拓扑。
+  2. `edgeTools.edgeTerminalChangedHandler`：非 `'move-arrowhead'` 批处理期间安排异步更新边工具（即使带有 `ignore: true` 也会执行）。
+- **`history:change` / `history:undo` / `history:redo`**：
+  - `history:change` 调用 `syncGraph(captureCommittedGraph(graph))` 与 `recomputeDirty()` 保持快照同步。
+  - `history:undo` / `history:redo` 交由 `replayHistory` 对受影响的边同步外观、选中恢复的图元，并在 `useConfigStore.historyNoticeEnabled` 开启时汇总变更参数展示 `showHistoryNotice`（经 `useHistoryParamNoticeStore` 通知底部提示条）。
+
+## 自定义插件与补丁详解
+
+| 模块 / 插件 | 注册名或补丁入口 | 核心职责与行为机制 |
+| --- | --- | --- |
+| `EdgeEditTool` | 工具 `'edge-edit'` / `registerEdgeEditTool` | 在边中点（默认 `distance: 0.5`）沿路径法向渲染 HTML `contenteditable="plaintext-only"` 编辑器，随画布缩放并通过 `readLabelFont` 同步字体；双击边聚焦，按 `Enter` 提交（`Shift+Enter` 换行），失焦清空文本则删除标签；重写 `hide()` 防止其他边工具隐藏已有标签；`captureEdgeLabelsForExport` 用于导出时转写为 SVG `<text>`。 |
+| `edgePixelSnap` | 高亮器 `'link-edge-outline'` / `registerEdgePixelSnap` | 重写 `EdgeView.prototype.update`，仅在 DOM 层将正交 `<path>` 的 `M`/`L` 坐标吸附到设备像素中心（`floor(scale * v + offset) + 0.5`）消除 1px 模糊而不改动模型数据；实现带 `ratio` 局部裁剪及独立 `<marker>` 克隆的 7px 粗轮廓高亮器；通过 `syncDanglingBranchPaths` 将含分支的悬空边拆为实线连接段与红色虚线悬空段；监听 `scale`、`translate` 与分支拓扑同步重算。 |
+| `edgeToolVisibility` | DOM 辅助 `setHoverEdgeToolsVisible` | 通过向 `.edge-hover-tool[data-cell-id]` 切换类名 `'edge-hover-tool-visible'` 控制悬停工具（箭头手柄、分支比例锚点）显隐，并提供 `getHoverEdgeToolId` 从鼠标目标元素解析所属边 ID。 |
+| `m2pVerticesTool` | 工具 `'m2p-vertices'` / `registerM2PVerticesTool` | 继承 X6 内置 `vertices` 并禁用默认增删；普通拖拽通过 `moveVertexCorner` 与 `moveVertexPairSegment` 带动相邻正交拐点/线段同步平移，同时通过 `isPortStub` 锁定端口出线短桩（`sourceStub`/`targetStub`），释放后通过 `simplifyEdgeVertices` 合并共线点并在 `finishManualEdgeEdit` 中重算依赖分支（`rerouteDependents: true`）；按住 `Shift` 拖拽时切换为自由移动单个顶点，不联动邻边与分支。 |
+| `ratioAnchorTool` | 工具 `'ratio-anchor'` / `registerRatioAnchorTool` | 挂载在以另一条边为源端（`source` 为边）的分支线上，渲染半径 `5` 的圆点手柄；拖动时实时按父边 `edgeView.getClosestPointRatio(local)` 更新 `source/anchor/args/ratio`，使分支附着点沿父边平滑滑动而不脱离父边，并在 `'move-branch-anchor'` 批处理中调用 `routeEdge(edge, { reason: 'terminal' })`。 |
+| `ShiftResizeTransform` | 插件 class `ShiftResizeTransform` | 继承 X6 `Transform`（内部 `ShiftResizeWidget` 继承 `TransformImpl`）：拖拽节点八向控制点时若按住 `Shift`，则将尺寸增量投影到原始宽高比并受最小/最大尺寸约束，保持严格等比缩放；拖拽过程中设置 CSS 变量 `--link-resize-cursor` 与 `body.link-resizing` 以锁定手型光标。 |
+| `openAutoPan` | `openAutoPan(graph)` | 当用户拖拽红色预览边箭头（`line/stroke === RED` 且 `action === 'drag-arrowhead'`）接近 `.paper-container` 四周 `20px` 边缘区时，启动 `100ms` 定时器按每步 `±20px` 自动滚动画布，并随视口滚动同步修正预览边端点到 `graph.clientToLocal(clientX, clientY)`。 |
+| `openPinDragPaper` | `openPinDragPaper(graph)` | 支持左键直接按住非红边的中间正交线段平移线段位置（排除两端距端口 `PORT_STUB_SIZE + 5/scale` 的保护区，命中容差 `12/scale`）；按下时临时关闭 `Scroller` 拖曳画布以免冲突，借助 `moveVertexPairSegment`、`simplifyEdgeVertices` 与 `beginManualEdgeEdit`/`finishManualEdgeEdit` 在 `'move-segment'` 批处理中完成调整。 |
+| `X6patch` | 原型补丁与生命周期辅助 | 集中包含多项关键补丁：`Model.prototype.removeCell` 在删节点前调用 `detachRemovedPortEdges` 将相连边以当前坐标脱离而非直接级联删除；`SelectionImpl` 用真实路径折线替代 BBox 框选检测并优化多选刚性预览拖拽及外部跨接布线；`EdgeView` 支持反向拖拽源端到父边并在 `onMouseUp` 以 `'route-terminal'` 批处理收尾；`NodeView` 支持从输入口反向拉线；`_patchScrollerOnUpdate` 将滚动同步防抖改为 `60ms` 节流；`mergePortMetadata` 合并组配置与单端口定义。 |
+
+## 视口控制、滚动条、小地图与字体主题
+
+- **初始化视口控制**：`useGraphViewport` 追踪画布初始化阶段（`'initializing' | 'restoring' | 'ready'`），在 `graph` 与布局就绪后等待两帧 `requestAnimationFrame`，先调用 `_patchScrollerForceUpdate` 刷新纸张边界，再视模型是否为空执行 `graph.zoomToFit({ padding: 16, useCellGeometry: true, maxScale: 1.2 })` 或 `zoomTo(1)` + `centerPoint` 居中。
+- **自定义纸张滚动条**：`useScrollListener` 通过 `ResizeObserver` 与 `scroll` 事件监测 `.x6-graph-scroller` 与 `.x6-graph-scroller-content`，为 `.paper-container` 切换 `.has-paper-v-scrollbar` / `.has-paper-h-scrollbar` 及 `500ms` 延迟消失的 `.is-scrolling`，并输出 `--paper-scrollbar-v-top`、`--paper-scrollbar-v-height` 等 CSS 变量驱动半透明滚动滑块。
+- **导航小地图**：`createMinimapService` 挂载 X6 `MiniMap`（无内边距），并通过 `ResizeObserver` 在容器尺寸变化时销毁重建插件实例（`graph.disposePlugins('minimap')` 后重挂）适配尺寸变化。
+- **提交前快照净化**：`captureCommittedGraph(graph)` 在保存或入栈同步前调用 `normalizeGraphLabelFonts`，剥离一切 `data.edgeInsertionPreview === true` 的临时预览边，并将因拖拽插线预览而暂时隐藏的目标边恢复可见及将临时吸附的节点还原至 `originalPosition`。
+- **画布全局字体主题**：`registerCanvasFontTheme(graph)` 为容器打上 `data-link-canvas-font-theme` 属性，订阅 `useConfigStore` 的 `canvasFonts` 及节点的 `labelFontOverrides`，通过 `syncCanvasNodeLabelFont` 将字体族、字号、粗体与斜体属性精准应用至标注节点或普通模块的 `label` SVG 元素（排除图片节点 `ImageNode`）。

@@ -1,0 +1,203 @@
+.subsystem-tab-bar {
+  display: flex;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: stretch;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+  background: var(--toolbar-muted-background);
+}
+.subsystem-tab-bar::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  height: 1px;
+  background: rgb(160, 160, 160);
+  content: '';
+  pointer-events: none;
+}
+
+.subsystem-tab-bar__main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  overflow: clip;
+}
+.subsystem-tab-bar__navigation {
+  display: flex;
+  width: max-content;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0 2px;
+}
+.subsystem-tab-bar__navigation .ant-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+.subsystem-tab-bar__tabs {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  container: subsystem-tabs / inline-size;
+  z-index: 1;
+}
+@container subsystem-tabs (inline-size < 48px) {
+  .subsystem-tabs {
+    visibility: hidden;
+  }
+}
+.subsystem-tab-bar__model-name {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+}
+.subsystem-tab-bar__model-name .ant-tag {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  margin-inline-end: 0;
+}
+.subsystem-tab-bar__name-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.subsystem-tab-bar:not([data-layout='navigation']) .subsystem-tab-bar__tabs {
+  display: none;
+}
+.subsystem-tab-bar:not([data-layout='navigation'])
+  .subsystem-tab-bar__navigation,
+.subsystem-tab-bar[data-layout='name-only'] .subsystem-tab-bar__keyboard {
+  position: absolute;
+  visibility: hidden;
+}
+.subsystem-tab-bar__keyboard {
+  display: inline-flex;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+}
+.subsystem-tab-bar__keyboard img {
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+.virtual-keyboard-window {
+  height: 100%;
+  gap: 0;
+  overflow: hidden;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: 0 0 16px rgba(0, 0, 0, 0.32);
+}
+.virtual-keyboard-window__drag-handle {
+  display: flex;
+  height: 32px;
+  flex-shrink: 0;
+  cursor: move;
+  touch-action: none;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0;
+  background: rgb(211, 227, 253);
+  padding: 0 0 0 12px;
+  user-select: none;
+}
+.virtual-keyboard-window__actions {
+  display: flex;
+  height: 32px;
+  align-self: center;
+}
+.virtual-keyboard-window__actions button {
+  width: 40px;
+  height: 32px;
+  border-radius: 0;
+}
+.virtual-keyboard-window__actions button:last-child:hover {
+  background: var(--destructive);
+  color: var(--card);
+}
+.virtual-keyboard-window__content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+}
+
+.virtual-keyboard-side-tab {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 80;
+  display: flex;
+  width: 38px;
+  align-items: center;
+  gap: 6px;
+  flex-direction: column;
+  border: 1px solid rgb(160, 160, 160);
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+  background: rgb(211, 227, 253);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  color: #2c2c2c;
+  cursor: pointer;
+  padding: 9px 7px;
+  transform: translateY(-50%);
+  touch-action: manipulation;
+}
+.virtual-keyboard-side-tab img {
+  width: 22px;
+  height: 22px;
+}
+.virtual-keyboard-side-tab span {
+  font-size: 12px;
+  line-height: 1.2;
+  writing-mode: vertical-rl;
+}
+
+.subsystem-tabs {
+  height: 100%;
+}
+.subsystem-tabs > .ant-tabs-nav {
+  height: 100%;
+  margin: 0;
+}
+.subsystem-tabs > .ant-tabs-nav::before {
+  border-bottom-color: transparent !important;
+}
+.subsystem-tabs .ant-tabs-nav-wrap,
+.subsystem-tabs .ant-tabs-nav-list {
+  align-items: flex-end;
+}
+.subsystem-tabs .ant-tabs-tab {
+  height: 32px;
+  margin-top: 4px !important;
+  padding: 5px 8px !important;
+  border-color: var(--border) !important;
+}
+.subsystem-tabs .ant-tabs-tab-active {
+  position: relative;
+  z-index: 2;
+  border-bottom-color: var(--background) !important;
+  background: var(--background) !important;
+}
+.subsystem-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: var(--color-text) !important;
+}

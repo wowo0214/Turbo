@@ -1,0 +1,78 @@
+---
+title: 工作区、目录与草稿
+description: 模型目录与权限体系、本地草稿自动保存与恢复、悬浮窗管理及全局设置面板
+---
+
+本页说明用户进入 `/exchange` 后的加载策略、模型列表权限、本地草稿生命周期、导入导出格式、悬浮窗口管理以及全局设置面板的全部配置项。
+
+## 入口路由与性能优化
+
+入口组件采用服务端与客户端协作加载，兼顾首屏性能与水合安全：
+
+- **移动端区分**：`ExchangeClient` 使用 `useSyncExternalStore` 订阅 `isPhoneDevice` 判断结果；服务端快照恒定返回 `false` 以避免 SSR 水合不一致，在手机视口下展示设备提示页，而在桌面端与 iPad 平板下渲染 `ExchangeWorkspace`。
+- **代码拆包**：`ExchangeWorkspace` 通过 `next/dynamic` 懒加载编辑器主体 `BlockDiagram`（`ssr: false`），并配合 `WorkspaceLoadingBoundary` 展示加载态；Simulink 解析器 `buildSlxModel` 与国际化初始化 `intl.init` 均按需进入编辑器或触发导入时才加载执行，减小目录页初始包体积。
+- **样式与布局稳定**：工作区布局在 `/exchange` 启用 `scrollbarGutter: 'stable'`，防止切换目录面板或弹出抽屉时发生横向抖动；AntD 主题主色统一为 `#1264e3`。
+
+## 模型目录与共享权限
+
+模型目录区分为 **公共算法模型**（`public`）与 **私有算法模型**（`private`）两组，由 `useNcslabContextStore` 从宿主窗口传入当前 `userId` 与管理员标志 `isAdmin`（开发环境下默认管理员 ID 为 `'8848'`）。
+
+- **HTTP 客户端约定**：`requestDiagramModel` 与所有接口调用（`listDiagramModels`、`getDiagramModel`、`createDiagramModel`、`updateDiagramModel`、`shareDiagramModel`、`unshareDiagramModel`、`deleteDiagramModel`、`saveModel`）统一携带 `?userId=...` 查询参数、设置 `credentials: 'omit'`、通过 Zod 校验响应体，并将 HTTP 错误封装为 `DiagramModelRequestError`；保存内容时从响应头 `MODEL_REVISION_HEADER` 提取最新版本号。接口响应统一设置 `Cache-Control: private, no-cache`。
+- **列表双显与所有权保留**：管理员通过 `POST .../share` 将私有模型分享后，该模型在 **公共算法模型** 与 **私有算法模型** 中同时可见；原所有者仍可在自身列表中对其执行重命名、保存内容、删除，以及通过 `DELETE .../share` 取消共享。非所有者对公共模型仅能打开查看（或另存）。
+- **目录交互细节**：顶部导出/导入入口统一收拢为「上传文件」（支持 `.json` 与 `.slx`）；模型卡片与列表中的「上次更新」时间格式化为本地 `YYYY-MM-DD`。
+
+## 本地草稿与防丢机制
+
+编辑器在内存与 `localStorage` 之间建立双层草稿保护，由 `startModelDraftSession`、`useModelAutosave` 与 `model-autosave` 协同维护：
+
+- **存储键格式**：本地草稿以 `'antv-link:autosave:v2:<encodeURIComponent(userId)>:<encodeURIComponent(modelId)>'` 写入 `localStorage`，并通过 `draftSchema` 校验 `{ id, baseRevision, savedAt, content }` 结构（解析失败时自动清理损坏键值）。
+- **防抖与即时刷盘**：`useModelAutosave` 监听 `useSubGraphStore` 的图数据/图层/名称可见性与 `useInterpreterStore` 配置变化，以 `800ms` 防抖执行 `session.flush()`；当 `isDirty` 变为 `false`、`recovered` 首次落地、`visibilitychange` 进入 `'hidden'` 状态或触发 `pagehide` 时立即同步刷新草稿。
+- **打开恢复校验**：打开模型时调用 `getModelRecovery(userId, detail)`，若发现本地草稿但 `isSameModelContent(draft.content, detail)` 为 `true`（与数据库版本等价），则调用 `removeModelAutosave` 自动删除冗余草稿，不打扰用户；否则弹出 `ModelRecoveryDialog` 供用户选择恢复草稿或加载服务器版本。
+- **保留与放弃逻辑**：若用户选择暂不恢复而加载数据库版本（`recovered === false`），原草稿被记录在 `preservedDraft` 中；若用户未产生实际新修改便离开，且原草稿未被覆盖，退出时会恢复保留原有的本地草稿。
+- **多窗口冲突检测**：`updateDraft` 在写入或清理前校验 `localStorage` 中现有草稿的 `id` 是否与当前会话期望的 `expectedId` 一致；若不一致且存在有效草稿，则抛出 `'另一个窗口已更新这个模型的本地草稿'`，并在 UI 中仅提醒一次以避免静默覆盖他人编辑。
+- **保存竞态协调**：保存远端前调用 `session.beginSave(submitted)` 在 `pendingModelSaves` 中登记 `Promise`，完成后触发 `session.saved(revision, submitted)` 更新基准版本并清理已落盘草稿（若保存期间用户继续产生新改动，则只更新草稿而不删除）。
+
+## 离开编辑器清理顺序
+
+退出模型画布或切换模型时调用 `endModelEditorSession`，按严格顺序释放非受控资源与 Store 状态：
+
+1. 若 `graph` 存在且未销毁，调用 `finishKeyboardMove(graph)` 立即收敛未提交的方向键移动 `'move'` 批处理。
+2. 调用 `leaveActiveModelDraft()` 对当前 `activeDraft` 执行 `flush()` 与 `release()`。
+3. 调用 `resetFloatingWindows()` 关闭所有追踪中的悬浮窗（`trackFloatingWindowClose`）并清空窗口锚点与 `useFloatingWindowStore`。
+4. 调用 `resetCanvasInteraction()` 将 `isSelectionByKey`、`pasteTarget`、`activeToolEdgeId`、`rightEdgeDragging`、`currentNode`、`isTransforming` 重置为初始值。
+5. 依次将 `useBottomPanelStore`、`useHistoryParamNoticeStore` 与 `useSimulationStore` 恢复为 `getInitialState()`。
+
+## 主题与模型文件导入导出
+
+Link 定义了统一的 JSON 文件协议（版本号 `VERSION = 1`），由 `link-file` 模块负责导出下载与上传校验：
+
+- **文件封装类型**：`readLinkFile` 支持三类 JSON 载荷：仅包含主题配置的 `'link-theme'`、同时包含模型与主题的 `'link-model-and-theme'`，以及原始的 `{ graphModel, config }` 对象。
+- **导出入口**：`downloadLinkTheme` 导出全局画布字体、侧边栏位置及视觉参数；`downloadLinkModel` 导出完整 `ModelContent` 及主题配置。
+- **导入校验**：`parseImportedLinkModel` 使用 Zod 校验模型结构后，调用 `isModelTreeValid`（验证父子层级与 `childrenIds` 一致性）和 `isModelMarkupSafe`（拦截危险 SVG/HTML 节点与事件属性）防止恶意文件注入；`getImportedModelName` 从文件名剥离扩展名并规整默认模型名。
+
+## 悬浮窗层级与任务栏
+
+模块参数窗与示波器窗口基于 `FloatingWindow` 与 `useFloatingWindowStore` 运行，按 `graphId` 隔离窗口层级：
+
+- **独立 Z-Index 栈**：`assignZIndexes` 按窗口 `graphId` 过滤并重排堆叠顺序，基准层级为 `FLOATING_WINDOW_Z_INDEX_BASE`（`50`）。调用 `registerWindow`、`activateWindow` 或 `restoreWindow` 会将目标窗口置顶并更新 `activeIds[graphId]`。
+- **最小化与聚焦恢复**：最小化窗口通过 `getFloatingWindowTaskbarAnchor` 与 `setFloatingWindowTaskbarAnchor` 关联底部任务栏按钮坐标，`focusOrRestoreFloatingWindow(id)` 可一键唤醒并聚焦已最小化或非置顶窗口（在下一帧调用 `surface.focus({ preventScroll: true })`）。
+- **生命周期追踪**：通过 `trackFloatingWindowClose` 注册关闭回调，保障切换模型时由 `endModelEditorSession` 一次性卸载。
+
+## 全局设置面板
+
+`SettingModal` 弹窗（宽度 `760`，垂直选项卡布局）将运行偏好分为四组并实时读写 `useConfigStore`：
+
+| 选项卡 | 设置项（Store 字段） | 说明与默认值 |
+| --- | --- | --- |
+| 库函数 | 默认展开全部模块组（`stencilDefaultExpand`） | 开关，控制左侧库面板初始是否全部展开（默认 `false`） |
+| 库函数 | 悬停预览与默认参数（`stencilPreviewEnabled`） | 开关，启用后鼠标悬停模块库项弹出 260×160 离屏渲染预览与参数表（默认 `false`） |
+| 库函数 | 分组显示过滤（`hiddenStencilGroups`） | 折叠穿梭框 `Transfer`，展示可见数与总数并支持「全部显示」一键重置（默认空数组） |
+| 性能 | 框选拖动回退正交路由（`selectionMovingRouterFallbackEnabled`） | 开关，控制多选框拖拽期间 X6 Selection `movingRouterFallback` 是否启用正交路由（默认 `false`） |
+| 外观 | 侧边栏位置（`sidebarPosition`） | 下拉选择 `'left'` 或 `'right'`（默认 `'left'`） |
+| 外观 | 自动排列算法（`autoLayoutAlgorithm`） | 下拉选择 `'dagre'`、`'elk'` 或 `'signal'`（默认 `'signal'`） |
+| 外观 | 撤销/重做属性通知（`historyNoticeEnabled`） | 开关，是否在撤销/重做修改参数或属性时显示底部提示浮窗（默认 `true`） |
+| 外观 | 画布全局字体（`canvasFonts`） | 点击按钮打开 `scope="canvas"` 的 `FontPropertiesDialog`，分别配置模块、连线与注释的默认字体 |
+| 外观 | 视觉参数（`moduleLabelGap` / `moduleLabelSize`） | 折叠区 `<details>` 内配置：模块名称间距（`0`–`20` px）与字号（`FONT_SIZE_OPTIONS`） |
+| 开发者模式 | 打印传输 DTO（`printDtoEnabled`） | 仅非生产环境可用（`NODE_ENV === 'production'` 时禁用页签），运行/编译/保存时打印 DTO |
+| 开发者模式 | 本地求解器调试（`localSolverDebugEnabled`） | 启用后仿真 WebSocket 指向本机 `localhost`（默认 `false`） |
+| 开发者模式 | 本地调试端口（`localSolverPort`） | 端口输入（`1`–`65535`，占位提示 `'8071'`），仅开启本地求解器调试时可编辑 |

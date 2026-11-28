@@ -1,0 +1,6284 @@
+{
+  "templates": {
+    "rect": {
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "label_middle"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "fill": "#FFFFFF",
+        "stroke": "#000000",
+        "refWidth": "100%",
+        "refHeight": "100%",
+        "strokeWidth": 2
+      }
+    },
+    "ellipse": {
+      "markup": [
+        {
+          "tagName": "ellipse",
+          "selector": "body"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "fill": "white",
+        "refCx": "50%",
+        "refCy": "50%",
+        "refRx": "50%",
+        "refRy": "50%",
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    "triangle": {
+      "markup": [
+        {
+          "tagName": "polygon",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "label_middle"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "fill": "#FFFFFF",
+        "stroke": "#000000",
+        "strokeWidth": 2,
+        "refPoints": "0,0 100,50 0,100"
+      }
+    },
+    "rect-2": {
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body",
+          "attributes": {
+            "d": "M -2 90 -2 10 4 10 4 90 z"
+          }
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "label_middle"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "fill": "#000000",
+        "stroke": "#000000",
+        "refWidth": "100%",
+        "refHeight": "100%",
+        "strokeWidth": 2
+      }
+    },
+    "image-only": {
+      "markup": [
+        {
+          "tagName": "image",
+          "selector": "body"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        },
+        {
+          "tagName": "text",
+          "selector": "label_middle"
+        }
+      ],
+      "body": {
+        "refWidth": "100%",
+        "refHeight": "100%",
+        "preserveAspectRatio": "xMidYMid meet"
+      }
+    },
+    "circle": {
+      "markup": [
+        {
+          "tagName": "circle",
+          "selector": "body"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "fill": "white",
+        "refR": "50%",
+        "refX": "50%",
+        "refY": "50%",
+        "stroke": "#000000",
+        "strokeWidth": 2
+      }
+    },
+    "rect-3": {
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "label_middle"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "fill": "#FFFFFF",
+        "stroke": "#000000",
+        "refWidth": "100%",
+        "refHeight": "100%",
+        "fillOpacity": 0,
+        "strokeWidth": 2
+      }
+    },
+    "subsystem": {
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "thumb"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "refWidth": "100%",
+        "refHeight": "100%",
+        "fill": "#ffffff"
+      }
+    },
+    "rect-4": {
+      "markup": [
+        {
+          "tagName": "rect",
+          "selector": "body"
+        },
+        {
+          "tagName": "image",
+          "selector": "image"
+        },
+        {
+          "tagName": "text",
+          "selector": "label_middle"
+        },
+        {
+          "tagName": "foreignObject",
+          "selector": "foreignObject",
+          "children": [
+            {
+              "tagName": "div",
+              "ns": "http://www.w3.org/1999/xhtml",
+              "selector": "label"
+            }
+          ]
+        }
+      ],
+      "body": {
+        "strokeWidth": 2,
+        "rx": 13,
+        "ry": 13
+      }
+    }
+  },
+  "blocks": [
+    {
+      "type": "IntegratorBlock",
+      "label": "Integrator",
+      "template": "rect",
+      "solver": {
+        "blockType": "Integrator",
+        "srcBlock": "simulink/Continuous/Integrator"
+      },
+      "parameters": {
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial Condition"
+        }
+      },
+      "metadata": {
+        "description": "Continuous time intergration for the input signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refWidth": "80%",
+            "refHeight": "80%",
+            "refX": "10%",
+            "refY": "10%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/integrator-block.png"
+    },
+    {
+      "type": "DerivativeBlock",
+      "label": "Derivative",
+      "template": "rect",
+      "solver": {
+        "blockType": "Derivative",
+        "srcBlock": "simulink/Continuous/Derivative"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Numerical derivative for the input signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-83%",
+            "refDy": "-83%",
+            "refWidth": "66%",
+            "refHeight": "66%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/derivative-block.png"
+    },
+    {
+      "type": "StateSpaceBlock",
+      "label": "State-Space",
+      "template": "rect",
+      "solver": {
+        "blockType": "State-Space",
+        "srcBlock": "simulink/Continuous/State-Space"
+      },
+      "parameters": {
+        "A": {
+          "default": "1",
+          "label": "A"
+        },
+        "B": {
+          "default": "1",
+          "label": "B"
+        },
+        "C": {
+          "default": "1",
+          "label": "C"
+        },
+        "D": {
+          "default": "1",
+          "label": "D"
+        },
+        "X0": {
+          "default": "0",
+          "label": "Initial Condition"
+        }
+      },
+      "metadata": {
+        "description": "State Space Model:\ndx/dt=Ax+Bu, y=Cx+Du.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/state-space-block.png"
+    },
+    {
+      "type": "TransferFcnBlock",
+      "label": "Transfer\tFcn",
+      "template": "rect",
+      "solver": {
+        "blockType": "Transfer Fcn",
+        "srcBlock": "simulink/Continuous/Transfer Fcn"
+      },
+      "parameters": {
+        "Numerator": {
+          "default": "[1]",
+          "label": "Numerator"
+        },
+        "Denominator": {
+          "default": "[1 1]",
+          "label": "Denominator"
+        }
+      },
+      "metadata": {
+        "description": "This is a transfer function block. The Numerator and Denominator coefficient \nvectors of the transfer function are entered in Numerator and Denominator \nwith input parameters separated by commas or spaces.You should specify the \ncoefficients in descending order of powers of s.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-98%",
+            "refDy": "-98%",
+            "refWidth": "96%",
+            "refHeight": "96%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/transfer-fcn-block.png"
+    },
+    {
+      "type": "TransportDelayBlock",
+      "label": "Transport\nDelay",
+      "template": "rect",
+      "solver": {
+        "blockType": "Transport Delay",
+        "srcBlock": "simulink/Continuous/Transport Delay"
+      },
+      "parameters": {
+        "DelayTime": {
+          "default": "1",
+          "label": "Time delay"
+        },
+        "InitialOutput": {
+          "default": "0",
+          "label": "Initial output"
+        }
+      },
+      "metadata": {
+        "description": "Apply specified delay to the input signal.  Best accuracy is\n achieved when the delay is larger than the simulation step size.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-90%",
+            "refDy": "-90%",
+            "refWidth": "80%",
+            "refHeight": "80%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/transport-delay-block.png"
+    },
+    {
+      "type": "PIDControllerBlock(s)",
+      "label": "PID\nController\t(s)",
+      "template": "rect",
+      "solver": {
+        "blockType": "PID Controller (s)",
+        "srcBlock": "simulink/Continuous/PID Controller"
+      },
+      "parameters": {
+        "P": {
+          "default": "0.0001",
+          "label": "Propertional"
+        },
+        "I": {
+          "default": "0.0001",
+          "label": "Integral"
+        },
+        "D": {
+          "default": "0",
+          "label": "Derivative"
+        },
+        "N": {
+          "default": "100",
+          "label": "Derivative divisor (N)"
+        },
+        "LimitOutput": {
+          "default": "off",
+          "label": "LimitOutput",
+          "options": [
+            "off",
+            "on"
+          ]
+        },
+        "UpperSaturationLimit": {
+          "default": "inf",
+          "label": "UpperSaturationLimit"
+        },
+        "LowerSaturationLimit": {
+          "default": "-inf",
+          "label": "LowerSaturationLimit"
+        },
+        "AntiWindupMode": {
+          "default": "none",
+          "label": "AntiWindupMode",
+          "options": [
+            "none",
+            "back-calculation",
+            "clamping"
+          ]
+        },
+        "Kb": {
+          "default": "1",
+          "label": "Kb"
+        },
+        "ZeroCross": {
+          "default": "on",
+          "label": "ZeroCross",
+          "options": [
+            "on",
+            "off"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "This block implements continuous- and discrete-time PID control\n algorithms and includes advanced features such as anti-windup,\nexternal reset, and signal tracking.\nA simple PID Controller: P+I/s+Ds/((1/N)s+1).",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refWidth": "80%",
+            "refHeight": "80%",
+            "refDx": "-90%",
+            "refDy": "-90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/pidcontroller-block-s-.png"
+    },
+    {
+      "type": "SaturationBlock",
+      "label": "Saturation",
+      "template": "rect",
+      "solver": {
+        "blockType": "Saturate",
+        "srcBlock": "simulink/Discontinuities/Saturation"
+      },
+      "parameters": {
+        "LowerLimit": {
+          "default": "-0.5",
+          "label": "Lower Limit"
+        },
+        "UpperLimit": {
+          "default": "0.5",
+          "label": "Upper Limit"
+        }
+      },
+      "metadata": {
+        "description": "Limit the input signal to the lower or upper saturation values.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/saturation-block.png"
+    },
+    {
+      "type": "RelayBlock",
+      "label": "Relay",
+      "template": "rect",
+      "solver": {
+        "blockType": "Relay",
+        "srcBlock": "simulink/Discontinuities/Relay"
+      },
+      "parameters": {
+        "OnOutputValue": {
+          "default": "1",
+          "label": "Output when on"
+        },
+        "OnSwitchValue": {
+          "default": "eps",
+          "label": "Switch on point"
+        },
+        "OffOutputValue": {
+          "default": "0",
+          "label": "Output when off"
+        },
+        "OffSwitchValue": {
+          "default": "eps",
+          "label": "Switch off point"
+        }
+      },
+      "metadata": {
+        "description": "Output the specified 'on' or 'off' values.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/relay-block.png"
+    },
+    {
+      "type": "BacklashBlock",
+      "label": "Backlash",
+      "template": "rect",
+      "solver": {
+        "blockType": "Backlash",
+        "srcBlock": "simulink/Discontinuities/Backlash"
+      },
+      "parameters": {
+        "BacklashWidth": {
+          "default": "1",
+          "label": "Deadband width"
+        },
+        "InitialOutput": {
+          "default": "0",
+          "label": "Initial output"
+        }
+      },
+      "metadata": {
+        "description": "Model backlash where the deadband width specifies \nthe amount of play in the system.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/backlash-block.png"
+    },
+    {
+      "type": "DeadZoneBlock",
+      "label": "Dead\tZone",
+      "template": "rect",
+      "solver": {
+        "blockType": "Dead Zone",
+        "srcBlock": "simulink/Discontinuities/Dead Zone"
+      },
+      "parameters": {
+        "LowerValue": {
+          "default": "-0.5",
+          "label": "Start of dead zone"
+        },
+        "UpperValue": {
+          "default": "0.5",
+          "label": "End of dead zone"
+        }
+      },
+      "metadata": {
+        "description": "Output zero for inputs within the dead zone.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/dead-zone-block.png"
+    },
+    {
+      "type": "CoulombViscousFrictionBlock",
+      "label": "Coulomb &\nViscous Friction",
+      "template": "rect",
+      "solver": {
+        "blockType": "Coulomb Viscous Friction",
+        "srcBlock": "simulink/Discontinuities/Coulomb & Viscous Friction"
+      },
+      "parameters": {
+        "gain": {
+          "default": "1",
+          "label": "Coefficient of viscous friction (Gain)"
+        },
+        "offset": {
+          "default": "0",
+          "label": "Coulomb friction value (Offset)"
+        }
+      },
+      "metadata": {
+        "description": "A discontinuity offset at zero models coulomb friction. \nLinear gain models viscous friction.\ny = sign(x) * (Gain * abs(x) + Offset)",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/coulomb-viscous-friction-block.png"
+    },
+    {
+      "type": "Zero-OrderHoldBlock",
+      "label": "Zero-Order\nHold",
+      "template": "rect",
+      "solver": {
+        "blockType": "Zero-Order Hold",
+        "srcBlock": "simulink/Discrete/Zero-Order Hold"
+      },
+      "parameters": {
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample time(-1 for inherited)"
+        }
+      },
+      "metadata": {
+        "description": "Zero-order hold.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/zero-order-hold-block.png"
+    },
+    {
+      "type": "DiscreteTransferFcnBlock",
+      "label": "Discrete\nTransfer\tFcn",
+      "template": "rect",
+      "solver": {
+        "blockType": "Discrete Transfer Fcn",
+        "srcBlock": "simulink/Discrete/Discrete Transfer Fcn"
+      },
+      "parameters": {
+        "Numerator": {
+          "default": "[1]",
+          "label": "Numerator"
+        },
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample time(-1 for inherited)"
+        },
+        "Denominator": {
+          "default": "[1 0.5]",
+          "label": "Denominator"
+        },
+        "InitialStates": {
+          "default": "0",
+          "label": "Initial states"
+        }
+      },
+      "metadata": {
+        "description": "Implement a z-transform transfer function. Specify\nthe numerator and denominator coefficients in descending\npowers of z. The order of the denominator must be greater\nthan or equal to the order of the numerator.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-85%",
+            "refDy": "-85%",
+            "refWidth": "70%",
+            "refHeight": "70%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/discrete-transfer-fcn-block.png"
+    },
+    {
+      "type": "Discrete-TimeIntegratorBlock",
+      "label": "Discrete-Time\nIntegrator",
+      "template": "rect",
+      "solver": {
+        "blockType": "Discrete-Time Integrator",
+        "srcBlock": "simulink/Discrete/Discrete-Time Integrator"
+      },
+      "parameters": {
+        "gainval": {
+          "default": "1.0",
+          "label": "Gain value"
+        },
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample time(-1 for inherited)"
+        },
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial condition"
+        },
+        "IntegratorMethod": {
+          "default": "Integration: Forward Euler",
+          "label": "Integrator method",
+          "options": [
+            "Integration: Forward Euler",
+            "Integration: Backward Euler",
+            "Integration: Trapezoidal",
+            "Accumulation: Forward Euler",
+            "Accumulation: Backward Euler",
+            "Accumulation: Trapezoidal"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Discrete-time integration or accumulation of the input signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-85%",
+            "refDy": "-85%",
+            "refWidth": "70%",
+            "refHeight": "70%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/discrete-time-integrator-block.png"
+    },
+    {
+      "type": "UnitDelayBlock",
+      "label": "Unit\tDelay",
+      "template": "rect",
+      "solver": {
+        "blockType": "Unit Delay",
+        "srcBlock": "simulink/Discrete/Unit Delay"
+      },
+      "parameters": {
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample time(-1 for inherited)"
+        },
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial condition"
+        }
+      },
+      "metadata": {
+        "description": "Sample and hold with one sample period delay.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-85%",
+            "refDy": "-85%",
+            "refWidth": "70%",
+            "refHeight": "70%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/unit-delay-block.png"
+    },
+    {
+      "type": "DelayBlock",
+      "label": "Delay",
+      "template": "rect",
+      "solver": {
+        "blockType": "Delay",
+        "srcBlock": "simulink/Commonly Used Blocks/Delay"
+      },
+      "parameters": {
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample time(-1 for inherited)"
+        },
+        "DelayLength": {
+          "default": "1",
+          "label": "Delay length"
+        },
+        "InitialCondition": {
+          "default": "0.0",
+          "label": "Initial condition"
+        },
+        "InitialConditionSource": {
+          "default": "Dialog",
+          "label": "Initial Condition Source",
+          "options": [
+            "Dialog",
+            "Input port"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Delay input signal by a specified number of samples.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "z-1",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DiscreteTransferFcnBlock(z)",
+      "label": "Discrete\nTransfer\tFcn\t(z)",
+      "template": "rect",
+      "solver": {
+        "blockType": "Discrete Transfer Fcn (z)",
+        "srcBlock": "NCSLib/DiscreteTransferFcn"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Implement a z-transform transfer function. Specify\nthe numerator and denominator coefficients in descending\npowers of z. The order of the denominator must be greater\nthan or equal to the order of the numerator.\nPort In2: Num;\nIn3: Den.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refWidth": "70%",
+            "refHeight": "70%",
+            "refDx": "-85%",
+            "refDy": "-85%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/discrete-transfer-fcn-block.png"
+    },
+    {
+      "type": "SumBlock",
+      "label": "Sum",
+      "template": "ellipse",
+      "solver": {
+        "blockType": "Sum",
+        "srcBlock": "simulink/Math Operations/Sum"
+      },
+      "parameters": {
+        "Inputs": {
+          "default": "+-",
+          "label": "List of signs"
+        }
+      },
+      "metadata": {
+        "description": "Add or substract inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "AddBlock",
+      "label": "Add",
+      "template": "rect",
+      "solver": {
+        "blockType": "Add",
+        "srcBlock": "simulink/Math Operations/Add"
+      },
+      "parameters": {
+        "Inputs": {
+          "default": "++",
+          "label": "List of signs"
+        }
+      },
+      "metadata": {
+        "description": "Add or substract inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ProductBlock",
+      "label": "Product",
+      "template": "rect",
+      "solver": {
+        "blockType": "Product",
+        "srcBlock": "simulink/Math Operations/Product"
+      },
+      "parameters": {
+        "Inputs": {
+          "default": "**",
+          "label": "List of signs"
+        },
+        "Multiplication": {
+          "default": "Element-wise(.*)",
+          "label": "Multiplication",
+          "options": [
+            "Element-wise(.*)",
+            "Matrix(*)"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Multiply or divide inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "GainBlock",
+      "label": "Gain",
+      "template": "triangle",
+      "solver": {
+        "blockType": "Gain",
+        "srcBlock": "simulink/Math Operations/Gain"
+      },
+      "parameters": {
+        "Gain": {
+          "default": "1",
+          "label": "Gain"
+        },
+        "Multiplication": {
+          "default": "Element-wise(K.*u)",
+          "label": "Multiplication",
+          "options": [
+            "Element-wise(.*)",
+            "Matrix(*)"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Element wise gain y=K.*u or matrix gain y=k*u or y=u*K.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "35%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "SignBlock",
+      "label": "Sign",
+      "template": "rect",
+      "solver": {
+        "blockType": "Sign",
+        "srcBlock": "simulink/Math Operations/Sign"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "For real inputs, output 1 for positive input, -1\nfor negative input, and 0 for 0 input.  For complex\nfloating point inputs, the outputs follow: \nsign(u) = u ./ abs(u)",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/sign-block.png"
+    },
+    {
+      "type": "TrigonometricFunctionBlock",
+      "label": "Trigonometric\nFunction",
+      "template": "rect",
+      "solver": {
+        "blockType": "Trigonometric Function",
+        "srcBlock": "simulink/Math Operations/Trigonometric Function"
+      },
+      "parameters": {
+        "Function": {
+          "default": "sin",
+          "label": "Function",
+          "options": [
+            "sin",
+            "cos",
+            "tan"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Trigonometric and hyperbolic functions.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "sin",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "MathFunctionBlock",
+      "label": "Math\nFunction",
+      "template": "rect",
+      "solver": {
+        "blockType": "Math",
+        "srcBlock": "simulink/Math Operations/Math Function"
+      },
+      "parameters": {
+        "Operator": {
+          "default": "transpose",
+          "label": "Function",
+          "options": [
+            "exp",
+            "log",
+            "transpose",
+            "10^u",
+            "log10",
+            "magnitude^2",
+            "square",
+            "pow"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Math functions.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "transpose",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "AbsBlock",
+      "label": "Abs",
+      "template": "rect",
+      "solver": {
+        "blockType": "Abs",
+        "srcBlock": "simulink/Math Operations/Abs"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Calculate the absolute value.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "|u|",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "MuxBlock",
+      "label": "Mux",
+      "template": "rect-2",
+      "solver": {
+        "blockType": "Mux",
+        "srcBlock": "simulink/Signal Routing/Mux"
+      },
+      "parameters": {
+        "Inputs": {
+          "default": "2",
+          "label": "Number of inputs:"
+        }
+      },
+      "metadata": {
+        "description": "Multiplex scalar or vector signals.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 8,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DemuxBlock",
+      "label": "Demux",
+      "template": "rect-2",
+      "solver": {
+        "blockType": "Demux",
+        "srcBlock": "simulink/Signal Routing/Demux"
+      },
+      "parameters": {
+        "Outputs": {
+          "default": "2",
+          "label": "Number of outputs:"
+        }
+      },
+      "metadata": {
+        "description": "Split vector signals into scalars or smaller vectors.\nCheck 'Bus Selection Mode' to split bus signals.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 8,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "SwitchBlock",
+      "label": "Switch",
+      "template": "rect",
+      "solver": {
+        "blockType": "Switch",
+        "srcBlock": "simulink/Signal Routing/Switch"
+      },
+      "parameters": {
+        "Threshold": {
+          "default": "1",
+          "label": "Threshold"
+        }
+      },
+      "metadata": {
+        "description": "Pass through input 1 when input 2 satisfies the selected criterion; otherwise,\n pass through input 3. The inputs are numbered top to bottom (or left to right).\n The first and third input ports are data ports, and the second input port is the\n control port. The criteria for control port 2 are u2 >= Threshold, u2 > Threshold\n or u2 ~= 0.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ScopeBlock",
+      "label": "Scope",
+      "template": "rect",
+      "solver": {
+        "blockType": "Scope",
+        "srcBlock": "simulink/Sinks/Out1"
+      },
+      "parameters": {},
+      "metadata": {
+        "isScope": true,
+        "description": "This block can be used to add test point to port,\nyou can watch the signal connected to it. ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/scope-block.png"
+    },
+    {
+      "type": "TerminatorBlock",
+      "label": "Terminator",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Terminator",
+        "srcBlock": "simulink/Sinks/Terminator"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Used to 'terminate' output signals. (Prevents warnings\n about unconnected output ports).",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/terminator-block.png"
+    },
+    {
+      "type": "ConstantBlock",
+      "label": "Constant",
+      "template": "rect",
+      "solver": {
+        "blockType": "Constant",
+        "srcBlock": "simulink/Sources/Constant"
+      },
+      "parameters": {
+        "Value": {
+          "default": "1",
+          "label": "Constant Value"
+        }
+      },
+      "metadata": {
+        "description": "Output a constant value.",
+        "paramChecks": {
+          "Value": "s|v"
+        },
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StepBlock",
+      "label": "Step",
+      "template": "rect",
+      "solver": {
+        "blockType": "Step",
+        "srcBlock": "simulink/Sources/Step"
+      },
+      "parameters": {
+        "Time": {
+          "default": "1",
+          "label": "Step time"
+        },
+        "After": {
+          "default": "1",
+          "label": "Final value"
+        },
+        "Before": {
+          "default": "0",
+          "label": "Initial value"
+        },
+        "SampleTime": {
+          "default": "0",
+          "label": "Sample time"
+        }
+      },
+      "metadata": {
+        "description": "Output a step.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/step-block.png"
+    },
+    {
+      "type": "SineWaveBlock",
+      "label": "Sine\tWave",
+      "template": "rect",
+      "solver": {
+        "blockType": "Sin",
+        "srcBlock": "simulink/Sources/Sine Wave"
+      },
+      "parameters": {
+        "Bias": {
+          "default": "0",
+          "label": "Bias"
+        },
+        "Phase": {
+          "default": "0",
+          "label": "Phase (rad)"
+        },
+        "Amplitude": {
+          "default": "1",
+          "label": "Amplitude"
+        },
+        "Frequency": {
+          "default": "1",
+          "label": "Frequency (rad/sec)"
+        },
+        "SampleTime": {
+          "default": "0",
+          "label": "Sample time"
+        }
+      },
+      "metadata": {
+        "description": "Output a sine wave signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/sine-wave-block.png"
+    },
+    {
+      "type": "RampBlock",
+      "label": "Ramp",
+      "template": "rect",
+      "solver": {
+        "blockType": "Ramp",
+        "srcBlock": "simulink/Sources/Ramp"
+      },
+      "parameters": {
+        "X0": {
+          "default": "0",
+          "label": "Initial Output"
+        },
+        "slope": {
+          "default": "1",
+          "label": "Slope"
+        },
+        "start": {
+          "default": "0",
+          "label": "Start time"
+        }
+      },
+      "metadata": {
+        "description": "Output a ramp signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/ramp-block.png"
+    },
+    {
+      "type": "PulseGeneratorBlock",
+      "label": "Pulse\nGenerator",
+      "template": "rect",
+      "solver": {
+        "blockType": "Pulse Generator",
+        "srcBlock": "simulink/Sources/Pulse Generator"
+      },
+      "parameters": {
+        "Period": {
+          "default": "10",
+          "label": "Period (secs)"
+        },
+        "Amplitude": {
+          "default": "1",
+          "label": "Amplitude"
+        },
+        "PhaseDelay": {
+          "default": "0",
+          "label": "PhaseDelay (secs)"
+        },
+        "PulseWidth": {
+          "default": "5",
+          "label": "PulseWidth (% of period)"
+        }
+      },
+      "metadata": {
+        "description": "Output pulses:\n if (t >= PhaseDelay) && Pulse is on\n   Y(t) = Amplitude\n else\n   Y(t) = 0\n end",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/pulse-generator-block.png"
+    },
+    {
+      "type": "RepeatingSequenceBlock",
+      "label": "Repeating\nSequence",
+      "template": "rect",
+      "solver": {
+        "blockType": "Repeating Sequence",
+        "srcBlock": "simulink/Sources/Repeating Sequence"
+      },
+      "parameters": {
+        "rep_seq_t": {
+          "default": "[0 2]",
+          "label": "Time Value: "
+        },
+        "rep_seq_y": {
+          "default": "[0 2]",
+          "label": "Output Value: "
+        },
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample Time: "
+        }
+      },
+      "metadata": {
+        "description": "Output a constant value.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/repeating-sequence-block.png"
+    },
+    {
+      "type": "ClockBlock",
+      "label": "Clock",
+      "template": "circle",
+      "solver": {
+        "blockType": "Clock",
+        "srcBlock": "Simulink/Sources/Clock"
+      },
+      "parameters": {
+        "Decimation": {
+          "default": "10",
+          "label": "Decimation"
+        }
+      },
+      "metadata": {
+        "description": "Output the current simulation time.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "Band-LimitedWhiteNoiseBlock",
+      "label": "Noise",
+      "template": "circle",
+      "solver": {
+        "blockType": "Band-Limited White Noise",
+        "srcBlock": "simulink/Sources/Band-Limited\nWhite Noise"
+      },
+      "parameters": {
+        "Ts": {
+          "default": "0.1",
+          "label": "Ts"
+        },
+        "Cov": {
+          "default": "0.1",
+          "label": "Cov"
+        },
+        "Seed": {
+          "default": "23341",
+          "label": "Seed"
+        }
+      },
+      "metadata": {
+        "description": "The Band-Limited White Noise block generates normally distributed random numbers that are suitable for use in continuous or hybrid systems.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "GotoBlock",
+      "label": "Goto",
+      "template": "rect",
+      "solver": {
+        "blockType": "Goto",
+        "srcBlock": "simulink/Signal Routing/Goto"
+      },
+      "parameters": {
+        "GotoTag": {
+          "default": "A",
+          "label": "Tag"
+        }
+      },
+      "metadata": {
+        "isScope": true,
+        "description": "This block can be used to add test point to port,\nyou can watch the signal connected to it. ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "A",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "FromBlock",
+      "label": "From",
+      "template": "rect",
+      "solver": {
+        "blockType": "From",
+        "srcBlock": "simulink/Signal Routing/From"
+      },
+      "parameters": {
+        "GotoTag": {
+          "default": "A",
+          "label": "Tag"
+        }
+      },
+      "metadata": {
+        "description": "From a signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "A",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "BallBeamSystem",
+      "label": "BallBeamSystem",
+      "template": "rect",
+      "solver": {
+        "blockType": "BallBeamSystem",
+        "srcBlock": "NCSLib/BallBeam"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1:控制量；\nport out1: Position-小球的实际位置（小球到到顶点的距离）；\nout2: Angle-齿轮的角度；\nout3: dr-小球的速度.",
+        "portTexts": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DoubleTank",
+      "label": "DoubleTank",
+      "template": "rect",
+      "solver": {
+        "blockType": "DoubleTank",
+        "srcBlock": "NCSLib/DoubleTank"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1: U-控制信号，PID输出量；\nport out1: ssh1-水箱1的液位高度的百分之一；\nout2：ssh2-水箱2的液位高度的百分之一.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "Fan",
+      "label": "Fan",
+      "template": "rect",
+      "solver": {
+        "blockType": "Fan",
+        "srcBlock": "NCSLib/MyFan"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/MyFanSimu",
+        "description": "port in1: PWM;\nout1: Speed.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "L1IP",
+      "label": "L1IP",
+      "template": "rect",
+      "solver": {
+        "blockType": "L1IP",
+        "srcBlock": "NCSLib/L1IP"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1: u - 控制量；\nport out1: Position-小车的真实位移；\nout2: xdot-小车的速度；\nout3: Angle-摆杆的转角（°）；\nout4: thetadot-摆杆的角速度.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "L2IP",
+      "label": "L2IP",
+      "template": "rect",
+      "solver": {
+        "blockType": "L2IP",
+        "srcBlock": "NCSLib/L2IP"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1: input-控制量；\nport out1: Position-小车的真实位移；\nout2：theta1-一阶摆杆（下摆杆）的转角（°）；\nout3: theta2-二阶摆杆（上摆杆）的转角（°）；\nout4: xdot-小车的速度;\nout5: theta1dot-一阶摆杆（下摆杆）角速度；\nout6: theta2dot-二阶摆杆（上摆杆）角速度.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "MagneticLevitationSystem",
+      "label": "MagneticLevitationSystem",
+      "template": "rect",
+      "solver": {
+        "blockType": "MagneticLevitationSystem",
+        "srcBlock": "NCSLib/MagneticLevitationSystem"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1: control signal;\nout1: Ball Position;\nout2: Ball Velocity.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "R1IP",
+      "label": "R1IP",
+      "template": "rect",
+      "solver": {
+        "blockType": "R1IP",
+        "srcBlock": "NCSLib/R1IP"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1: 控制量；\nport out1: Horizontal_Angle-水平连接杆的转角（°）；\nout2: Pole_Angle-水平摆杆的转角(°)；\nout3: theta1dot-水平连接杆的角速度；\nout4: theta2dot-一阶摆杆的角速度.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "R2IP",
+      "label": "R2IP",
+      "template": "rect",
+      "solver": {
+        "blockType": "R2IP",
+        "srcBlock": "NCSLib/R2IP"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in: u-系统控制量；\nport out1: x1-水平连接杆的转角（°）；\nout2: x2-一阶摆杆（下摆杆）的转角（°）；\nout3: x3-二阶摆杆（上摆杆）的转角（°）；\nout4: x4-水平连接杆的角速度；\nout5：x5-一阶摆杆（下摆杆）的角速度；\nout6: x6-二阶摆杆（上摆杆）的角速度；\n",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "Fans",
+      "label": "Fans",
+      "template": "rect",
+      "solver": {
+        "blockType": "Fans",
+        "srcBlock": "NCSLib/Fans"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/FansSimu",
+        "description": "port in1: PWM;\nout1: Speed.",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "FanRasp",
+      "label": "FanRasp",
+      "template": "rect",
+      "solver": {
+        "blockType": "FanRasp",
+        "srcBlock": "NCSLib/FanRasp"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/FanRaspSimu",
+        "description": "port in1: PWM;\nout1: Speed.",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DCMotorAngle",
+      "label": "DC Motor Angle",
+      "template": "rect",
+      "solver": {
+        "blockType": "DCMotorAngle",
+        "srcBlock": "NCSLib/DCMotorAngle"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/DCMotorAngleSimu",
+        "description": "In: PWM;\nOut1: Speed(°/s);\nout2: Angle(°).",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "newMotor",
+      "label": "DC Motor",
+      "template": "rect",
+      "solver": {
+        "blockType": "newMotor",
+        "srcBlock": "NCSLib/DC_Motor"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/DC_MotorSimu",
+        "description": "port in1：In1-占空比；\nout1: speed-电机转速.",
+        "portTexts": [
+          "+",
+          "-"
+        ],
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "WaterLevel",
+      "label": "Single Tank",
+      "template": "rect",
+      "solver": {
+        "blockType": "WaterLevel",
+        "srcBlock": "NCSLib/WaterLevel"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/WaterLevelSimu",
+        "description": "In PumpPWM: 水泵控制信号PWM\nOut1 PumpRPM: 水泵转速RPM；\nOut2 WaterLevel：-水箱的液位高度.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ALP",
+      "label": "Air Levitation Plant",
+      "template": "rect",
+      "solver": {
+        "blockType": "ALP",
+        "srcBlock": "NCSLib/ALP"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/ALPSimu",
+        "description": "In PWM: 风扇控制信号PWM\nOut1 Speed: 风扇转速RPM；\nOut2 Position：小球高度.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ServoMotorSlider",
+      "label": "ServoMotorSlider",
+      "template": "rect",
+      "solver": {
+        "blockType": "ServoMotorSlider",
+        "srcBlock": "NCSLib/ServoMotorSlider"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/ServoMotorSliderSimu",
+        "description": "In DA: 控制信号电压\nOut Pos: 指针当前位置 ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DualTank3D",
+      "label": "DualTank3D",
+      "template": "rect",
+      "solver": {
+        "blockType": "DoubleTank",
+        "srcBlock": "NCSLib/DoubleTank"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1: U-控制信号，PID输出量；\nport out1: ssh1-水箱1的液位高度的百分之一；\nout2：ssh2-水箱2的液位高度的百分之一.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "S-FunctionBlock",
+      "label": "S-Function",
+      "template": "rect",
+      "solver": {
+        "blockType": "S-Function",
+        "srcBlock": "simulink/User-Defined Functions/S-Function"
+      },
+      "parameters": {
+        "Parameters": {
+          "default": "",
+          "label": "S-Function parameters"
+        },
+        "FunctionName": {
+          "default": "untitled",
+          "label": "S-Function name"
+        },
+        "SFunctionModules": {
+          "default": "",
+          "label": "S-Function modules"
+        }
+      },
+      "metadata": {
+        "description": "User-definable block.  Blocks can be written in C,\nMATLAB (Level-1), and Fortran and must conform to\nS-function standards.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "20%",
+            "refY": "50%",
+            "text": "untitled",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ResistorBlock",
+      "label": "Resistor",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Resistor",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Resistor"
+      },
+      "parameters": {
+        "R": {
+          "default": "1",
+          "label": "Resistance (Ohm)"
+        }
+      },
+      "metadata": {
+        "description": "The voltage-current (V-I) relationship for a linear\n resistoris V=I*R, where R is the constant resistance\n in ohms.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/resistor-block.png"
+    },
+    {
+      "type": "VariableResistorBlock",
+      "label": "Variable\nResistor",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Variable Resistor",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Variable Resistor"
+      },
+      "parameters": {
+        "Rmin": {
+          "default": "0",
+          "label": "Rmin>=0 (Ohm)"
+        }
+      },
+      "metadata": {
+        "description": "Models a linear variable resistor. The relationship between\nvoltage V and current I is V=I*R where R is the numerical\nvalue presented at the physical signal port R. The Minimum\n resistance parameter prevents negative resistance values.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/variable-resistor-block.png"
+    },
+    {
+      "type": "InductorBlock",
+      "label": "Inductor",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Inductor",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Inductor"
+      },
+      "parameters": {
+        "g": {
+          "default": "1e-9",
+          "label": "Parallel conductance (1/Ohm)"
+        },
+        "l": {
+          "default": "1e-6",
+          "label": "Inductance (H)"
+        },
+        "r": {
+          "default": "0",
+          "label": "Series resistance (Ohm)"
+        }
+      },
+      "metadata": {
+        "description": "Models a linear inductor. The relationship between\nvoltage V and current I is V=L*dI/dt where L is the\ninductance in henries (H).",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/inductor-block.png"
+    },
+    {
+      "type": "CapacitorBlock",
+      "label": "Capacitor",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Capacitor",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Capacitor"
+      },
+      "parameters": {
+        "c": {
+          "default": "1e-6",
+          "label": "Capacitance (F)"
+        },
+        "g": {
+          "default": "1e-9",
+          "label": "Parallel conductance (1/Ohm)"
+        },
+        "r": {
+          "default": "1e-6",
+          "label": "Series resistance (Ohm)"
+        }
+      },
+      "metadata": {
+        "description": "Models a linear capacitor. The relationship between\n voltage V and and current I is I=C*dV/dt where C is\n the capacitance in farads.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/capacitor-block.png"
+    },
+    {
+      "type": "ElectricalReferenceBlock",
+      "label": "Electrical\nReference",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Electrical Reference",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Electrical Reference"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Electrical reference port. A model must contain\nat least one electrical reference port (electrical\nground).",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/electrical-reference-block.png"
+    },
+    {
+      "type": "OpAmpBlock",
+      "label": "Op-Amp",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Op-Amp",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Op-Amp"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Models an ideal Operational Amplifier (Op-Amp).\nIf the voltage at the positive pin is denoted by\nVp, and the voltage at the negative pin by Vm,\n then an ideal op-amp behavior is defined by\nVp = Vm.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/op-amp-block.png"
+    },
+    {
+      "type": "SolverConfigurationBlock",
+      "label": "Solver\nConfiguration",
+      "template": "rect-3",
+      "solver": {
+        "blockType": "Solver Configuration",
+        "srcBlock": "nesl_utility/Solver Configuration"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Defines solver settings to use for simulation.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "f(x)=0",
+            "fontSize": 18,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "Simulink-PSConverterBlock",
+      "label": "Simulink-PS\nConverter",
+      "template": "rect-3",
+      "solver": {
+        "blockType": "Simulink-PS Converter",
+        "srcBlock": "nesl_utility/Simulink-PS Converter"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Converts the unitless Simulink input signal\n to a Physical Signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "S->PS",
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "PS-SimulinkConverterBlock",
+      "label": "PS-Simulink\nConverter",
+      "template": "rect-3",
+      "solver": {
+        "blockType": "PS-Simulink Converter",
+        "srcBlock": "nesl_utility/PS-Simulink Converter"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Converts the input Physical Signal to a unitless\nSimulink output signal.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "PS->S",
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ControlledVoltageSourceBlock",
+      "label": "Controlled\nVoltage\tSource",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Controlled Voltage Source",
+        "srcBlock": "fl_lib/Electrical/Electrical Sources/Controlled Voltage Source"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "The block represents an ideal voltage source\n that is powerful enough to maintain the specified\n voltage at its output regardless of the current\n passing through it.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/controlled-voltage-source-block.png"
+    },
+    {
+      "type": "ACVoltageSourceBlock",
+      "label": "AC\tVoltage\nSource",
+      "template": "image-only",
+      "solver": {
+        "blockType": "AC Voltage Source",
+        "srcBlock": "fl_lib/Electrical/Electrical Sources/AC Voltage Source"
+      },
+      "parameters": {
+        "amp": {
+          "default": "1",
+          "label": "Peak amplitude (V)"
+        },
+        "shift": {
+          "default": "0",
+          "label": "Phase shift (deg)"
+        },
+        "frequency": {
+          "default": "60",
+          "label": "Frequency (Hz)"
+        }
+      },
+      "metadata": {
+        "portTexts": [
+          "+",
+          "-"
+        ],
+        "description": "The ideal AC voltage source maintains the\n sinusoidal voltage across its output terminals,\nindependent of the current flowing through the\nsource.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/acvoltage-source-block.png"
+    },
+    {
+      "type": "DCVoltageSourceBlock",
+      "label": "DC\tVoltage\nSource",
+      "template": "image-only",
+      "solver": {
+        "blockType": "DC Voltage Source",
+        "srcBlock": "fl_lib/Electrical/Electrical Sources/DC Voltage Source"
+      },
+      "parameters": {
+        "v0": {
+          "default": "1",
+          "label": "Constant voltage (V)"
+        }
+      },
+      "metadata": {
+        "portTexts": [
+          "+",
+          "-"
+        ],
+        "description": "The ideal voltage source maintains a constant\n voltage across its output terminals, independent\n of the current flowing through the source.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/dcvoltage-source-block.png"
+    },
+    {
+      "type": "VoltageSensorBlock",
+      "label": "Voltage\tSensor",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Voltage Sensor",
+        "srcBlock": "fl_lib/Electrical/Electrical Sensors/Voltage Sensor"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "A device that converts voltage measured between\n any electrical connections into a physical signal\n proportional to the voltage.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "52%",
+            "text": "V",
+            "fontSize": 30,
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      },
+      "image": "/stencil/icons/voltage-sensor-block.png"
+    },
+    {
+      "type": "VariableCapacitorBlock",
+      "label": "Variable\nCapacitor",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Variable Capacitor",
+        "srcBlock": "elec_lib/Passive Devices/Variable Capacitor"
+      },
+      "parameters": {
+        "r": {
+          "default": "1e-6",
+          "label": "Series resistance (Ohm)"
+        },
+        "v0": {
+          "default": "0",
+          "label": "Initial voltage (V)"
+        },
+        "Cmin": {
+          "default": "1e-9",
+          "label": "Cmin>0 (F)"
+        }
+      },
+      "metadata": {
+        "description": "This block models a linear time-varying capacitor.The capacitance\nis set by the value of the physical input signal C.The Minimum\ncapacitance parameter prevents zero or negative capacitance values.\nThe Series resistance parameter can be used to represent component\ninternal resistance.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/variable-capacitor-block.png"
+    },
+    {
+      "type": "DiodeBlock",
+      "label": "Diode",
+      "template": "image-only",
+      "solver": {
+        "blockType": "Diode",
+        "srcBlock": "fl_lib/Electrical/Electrical Elements/Diode"
+      },
+      "parameters": {
+        "Vf": {
+          "default": "0.6",
+          "label": "Forward voltage (V)"
+        },
+        "Ron": {
+          "default": "0.3",
+          "label": "On resistance (Ohm)"
+        },
+        "Goff": {
+          "default": "1e-8",
+          "label": "Off conductance (1/Ohm)"
+        }
+      },
+      "metadata": {
+        "description": "Piecewise linear model of a diode. If the voltage\n across the diode is bigger than the Forward voltage\n Vf, then the diode behaves like a linear resistor\n with low On resistance plus a series voltage source.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      },
+      "image": "/stencil/icons/diode-block.png"
+    },
+    {
+      "type": "SubsystemBlock",
+      "label": "Subsystem",
+      "template": "subsystem",
+      "solver": {
+        "blockType": "Subsystem",
+        "srcBlock": "simulink/Ports & Subsystems/Subsystem"
+      },
+      "parameters": {},
+      "metadata": {
+        "portTexts": [
+          "In",
+          "Out"
+        ],
+        "description": "Subsystem",
+        "level": 10
+      },
+      "view": {
+        "shape": "text-block",
+        "width": 100,
+        "height": 60,
+        "attrs": {
+          "thumb": {
+            "refWidth": "100%",
+            "refHeight": "100%",
+            "preserveAspectRatio": "xMidYMid meet",
+            "pointerEvents": "none"
+          }
+        }
+      }
+    },
+    {
+      "type": "InBlock",
+      "label": "In",
+      "template": "rect-4",
+      "solver": {
+        "blockType": "In",
+        "srcBlock": "simulink/Ports & Subsystems/In1"
+      },
+      "parameters": {
+        "No": {
+          "default": "1",
+          "label": "No."
+        }
+      },
+      "metadata": {
+        "description": "Provide an input port for a subsystem or model.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 52,
+        "height": 26,
+        "x": 60,
+        "y": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "OutBlock",
+      "label": "Out",
+      "template": "rect-4",
+      "solver": {
+        "blockType": "Out",
+        "srcBlock": "simulink/Ports & Subsystems/Out1"
+      },
+      "parameters": {
+        "No": {
+          "default": "1",
+          "label": "No."
+        }
+      },
+      "metadata": {
+        "description": "Provide an output port for a subsystem or model.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 52,
+        "height": 26,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "UDPRecvBlock",
+      "label": "UDP Recv",
+      "template": "rect",
+      "solver": {
+        "blockType": "UDPReceive",
+        "srcBlock": "NCSLib/androidUDPR"
+      },
+      "parameters": {
+        "port": {
+          "default": "1245",
+          "label": "port"
+        },
+        "width": {
+          "default": "1",
+          "label": "width"
+        },
+        "address": {
+          "default": "127.0.0.1",
+          "label": "address"
+        },
+        "timeSample": {
+          "default": "0.04",
+          "label": "timeSample"
+        }
+      },
+      "metadata": {
+        "description": "This is a UDP Receive block.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "UDPSendBlock",
+      "label": "UDP Send",
+      "template": "rect",
+      "solver": {
+        "blockType": "UDPSend",
+        "srcBlock": "NCSLib/androidUDPS"
+      },
+      "parameters": {
+        "port": {
+          "default": "1245",
+          "label": "port"
+        },
+        "width": {
+          "default": "1",
+          "label": "width"
+        },
+        "address": {
+          "default": "127.0.0.1",
+          "label": "address"
+        },
+        "timeSample": {
+          "default": "0.04",
+          "label": "timeSample"
+        }
+      },
+      "metadata": {
+        "description": "This is a UDP send block. ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "NetWaterLevel",
+      "label": "Net Single Tank",
+      "template": "rect",
+      "solver": {
+        "blockType": "NetWaterLevel",
+        "srcBlock": "NCSLib/NetWaterLevel"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/WaterLevelSimu",
+        "description": "In PumpPWM: 水泵控制信号PWM\nOut1 PumpRPM: 水泵转速RPM；\nOut2 WaterLevel：-水箱的传感器液位高度；\nOut3 CameraLevel：-水箱的视频液位高度.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "LogicalOperatorBlock",
+      "label": "Logical\nOperator",
+      "template": "rect",
+      "solver": {
+        "blockType": "Logical Operator",
+        "srcBlock": "simulink/Logic and Bit Operations/Logical Operator"
+      },
+      "parameters": {
+        "Inputs": {
+          "default": "2",
+          "label": "Number of input ports"
+        },
+        "Operator": {
+          "default": "AND",
+          "label": "Operator",
+          "options": [
+            "AND",
+            "OR",
+            "NAND",
+            "NOR",
+            "XOR",
+            "NXOR",
+            "NOT"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Logical operators.For multiple inputs, operators are applied across the inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "AND",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "CompareToZeroBlock",
+      "label": "Compare\nTo\tZero",
+      "template": "rect",
+      "solver": {
+        "blockType": "Compare To Zero",
+        "srcBlock": "simulink/Logic and Bit Operations/Compare To Zero"
+      },
+      "parameters": {
+        "relop": {
+          "default": "<=",
+          "label": "Operater",
+          "options": [
+            ">",
+            "==",
+            "~=",
+            "<",
+            ">=",
+            "<="
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Determine how a signal compares to Zero.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "<=0",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "CompareToConstantBlock",
+      "label": "Compare\nTo\tConstant",
+      "template": "rect",
+      "solver": {
+        "blockType": "Compare To Constant",
+        "srcBlock": "simulink/Logic and Bit Operations/Compare To Constant"
+      },
+      "parameters": {
+        "const": {
+          "default": "3.0",
+          "label": "Value"
+        },
+        "relop": {
+          "default": ">=",
+          "label": "Operater",
+          "options": [
+            ">",
+            "==",
+            "~=",
+            "<",
+            ">=",
+            "<="
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Determine how a signal compares to a constant.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": ">=",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ShiftArithmeticBlock",
+      "label": "Shift\nArithmetic",
+      "template": "rect",
+      "solver": {
+        "blockType": "Shift Arithmetic",
+        "srcBlock": "simulink/Logic and Bit Operations/Shift Arithmetic"
+      },
+      "parameters": {
+        "BitShiftNumber": {
+          "default": "3",
+          "label": "Number"
+        },
+        "BitShiftDirection": {
+          "default": "Left",
+          "label": "Direction",
+          "options": [
+            "Left",
+            "Right"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "This block can arothmetically shift the bit.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "Qy=\nQu<<3",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "RelationalOperatorBlock",
+      "label": "Relational\nOperator",
+      "template": "rect",
+      "solver": {
+        "blockType": "Relational Operator",
+        "srcBlock": "simulink/Logic and Bit Operations/Relational Operator"
+      },
+      "parameters": {
+        "Operator": {
+          "default": "<=",
+          "label": "Relational operator",
+          "options": [
+            "<=",
+            "~=",
+            "<",
+            "==",
+            ">=",
+            ">",
+            "<"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Applies the selected relational operator to the inputs and outputs the result.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "<=",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "BiasBlock",
+      "label": "Bias",
+      "template": "rect",
+      "solver": {
+        "blockType": "Bias",
+        "srcBlock": "simulink/Math Operations/Bias"
+      },
+      "parameters": {
+        "Bias": {
+          "default": "0",
+          "label": "Bias"
+        }
+      },
+      "metadata": {
+        "description": "Add bias to input,\nY = U + Bias.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "u+0",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "Kirchhoff",
+      "label": "Kirchhoff",
+      "template": "rect",
+      "solver": {
+        "blockType": "Kirchhoff",
+        "srcBlock": "NCSLib/Kirchhoff"
+      },
+      "parameters": {
+        "AD1": {
+          "default": "1",
+          "label": "AD1"
+        },
+        "AD2": {
+          "default": "2",
+          "label": "AD2"
+        },
+        "AD3": {
+          "default": "3",
+          "label": "AD3"
+        },
+        "AD4": {
+          "default": "4",
+          "label": "AD4"
+        },
+        "AD5": {
+          "default": "5",
+          "label": "AD5"
+        },
+        "AD6": {
+          "default": "6",
+          "label": "AD6"
+        },
+        "AD7": {
+          "default": "7",
+          "label": "AD7"
+        },
+        "BCM": {
+          "default": "4",
+          "label": "BCM"
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/Kirchhoff",
+        "description": " ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "Telegenic",
+      "label": "DC Motor Angle",
+      "template": "rect",
+      "solver": {
+        "blockType": "Telegenic",
+        "srcBlock": "NCSLib/Telegenic"
+      },
+      "parameters": {
+        "DA": {
+          "default": "0",
+          "label": "DA"
+        },
+        "AD1": {
+          "default": "1",
+          "label": "AD1"
+        },
+        "AD2": {
+          "default": "2",
+          "label": "AD2"
+        },
+        "AD3": {
+          "default": "3",
+          "label": "AD3"
+        },
+        "AD4": {
+          "default": "4",
+          "label": "AD4"
+        },
+        "AD5": {
+          "default": "5",
+          "label": "AD5"
+        },
+        "AD6": {
+          "default": "6",
+          "label": "AD6"
+        },
+        "AD7": {
+          "default": "7",
+          "label": "AD7"
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/Telegenic",
+        "description": " ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "Superposition",
+      "label": "DC Motor Angle",
+      "template": "rect",
+      "solver": {
+        "blockType": "Superposition",
+        "srcBlock": "NCSLib/Superposition"
+      },
+      "parameters": {
+        "AD1": {
+          "default": "1",
+          "label": "AD1"
+        },
+        "AD2": {
+          "default": "2",
+          "label": "AD2"
+        },
+        "BCM1": {
+          "default": "4",
+          "label": "BCM1"
+        },
+        "BCM2": {
+          "default": "15",
+          "label": "BCM2"
+        },
+        "BCM3": {
+          "default": "24",
+          "label": "BCM3"
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/Superposition",
+        "description": " ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "Substitution",
+      "label": "DC Motor Angle",
+      "template": "rect",
+      "solver": {
+        "blockType": "Substitution",
+        "srcBlock": "NCSLib/Substitution"
+      },
+      "parameters": {
+        "DA": {
+          "default": "0",
+          "label": "DA"
+        },
+        "AD1": {
+          "default": "1",
+          "label": "AD1"
+        },
+        "AD2": {
+          "default": "2",
+          "label": "AD2"
+        },
+        "AD3": {
+          "default": "3",
+          "label": "AD3"
+        },
+        "AD4": {
+          "default": "4",
+          "label": "AD4"
+        },
+        "AD5": {
+          "default": "5",
+          "label": "AD5"
+        },
+        "AD6": {
+          "default": "6",
+          "label": "AD6"
+        },
+        "AD7": {
+          "default": "7",
+          "label": "AD7"
+        },
+        "BCM": {
+          "default": "4",
+          "label": "BCM"
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/Substitution",
+        "description": " ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "SqrtBlock",
+      "label": "Sqrt",
+      "template": "rect",
+      "solver": {
+        "blockType": "Sqrt",
+        "srcBlock": "simulink/Math Operations/Sqrt"
+      },
+      "parameters": {
+        "Function": {
+          "default": "sqrt",
+          "label": "Function",
+          "options": [
+            "sqrt",
+            "signedSqrt",
+            "rSqrt"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Calculate the square root.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "image": {
+            "refDx": "-95%",
+            "refDy": "-95%",
+            "refWidth": "90%",
+            "refHeight": "90%",
+            "pointerEvents": "none"
+          }
+        }
+      },
+      "image": "/stencil/icons/sqrt-block.png"
+    },
+    {
+      "type": "BytePackBlock",
+      "label": "Byte Pack",
+      "template": "rect",
+      "solver": {
+        "blockType": "Byte pack",
+        "srcBlock": "etargetslib/Byte Pack"
+      },
+      "parameters": {
+        "byteAlign": {
+          "default": "1",
+          "label": "Byte Align",
+          "options": [
+            "1",
+            "2",
+            "4",
+            "8"
+          ]
+        },
+        "datatypes": {
+          "default": "{'int16'}",
+          "label": "Data Types"
+        }
+      },
+      "metadata": {
+        "description": "Pack input data into a single output vector of type uint8. Insert before a UDP Send block to produce a uint8 byte vector from multiple vectors of varying data type.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ByteUnpackBlock",
+      "label": "Byte Unpack",
+      "template": "rect",
+      "solver": {
+        "blockType": "Byte Unpack",
+        "srcBlock": "etargetslib/Byte Unpack"
+      },
+      "parameters": {
+        "byteAlign": {
+          "default": "1",
+          "label": "Byte Align",
+          "options": [
+            "1",
+            "2",
+            "4",
+            "8"
+          ]
+        },
+        "datatypes": {
+          "default": "{'int16'}",
+          "label": "Data Types"
+        },
+        "dimensions": {
+          "default": "{[1]}",
+          "label": "Dimensions"
+        }
+      },
+      "metadata": {
+        "description": "Unpack a binary byte vector to extract data. Insert after a UDP Recv block to break-up a UDP packet into its constituent data vectors.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DataConversionBlock",
+      "label": "Data Conversion",
+      "template": "rect",
+      "solver": {
+        "blockType": "DataTypeConversion",
+        "srcBlock": "simulink/Commonly Used Blocks/Data Type Conversion"
+      },
+      "parameters": {
+        "RndMeth": {
+          "default": "Round",
+          "label": "Integer rounding mode:",
+          "options": [
+            "Ceiling",
+            "Convergent",
+            "Floor",
+            "Nearest",
+            "Round",
+            "Simplest",
+            "Zero"
+          ]
+        },
+        "OutDataTypeStr": {
+          "default": "int16",
+          "label": "Output Data Type",
+          "options": [
+            "int8",
+            "int16",
+            "int32",
+            "int64",
+            "uint8",
+            "uint16",
+            "uint32",
+            "uint64",
+            "float",
+            "double"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Convert the input to the data type and scaling of the output. \nThe conversion has two possible goals. One goal is to have the Real World Values of the input and the output be equal.  The other goal is to have the Stored Integer Values of the input and the output be equal.  Overflows and quantization errors can prevent the goal from being fully achieved.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "int16",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "RoundingBlock",
+      "label": "Rounding\nFunction",
+      "template": "rect",
+      "solver": {
+        "blockType": "Rounding",
+        "srcBlock": "simulink/Math Operations/Rounding Function"
+      },
+      "parameters": {
+        "Operator": {
+          "default": "floor",
+          "label": "Function",
+          "options": [
+            "floor",
+            "ceil",
+            "round",
+            "fix"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Math functions.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "floor",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "LoongarchPLC",
+      "label": "Loongarch PLC",
+      "template": "rect",
+      "solver": {
+        "blockType": "LoongarchPLC",
+        "srcBlock": "NCSLib/BallBeam"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "port in1:控制量；\nport out1: Position-小球的实际位置（小球到到顶点的距离）；\nout2: Angle-齿轮的角度；\nout3: dr-小球的速度.",
+        "portTexts": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DCMotorAngleNew",
+      "label": "DC Motor Angle",
+      "template": "rect",
+      "solver": {
+        "blockType": "DCMotorAngleNew",
+        "srcBlock": "NCSLib/DCMotorAngle"
+      },
+      "parameters": {},
+      "metadata": {
+        "srcBlockSimu": "NCSLib/DCMotorAngleSimu",
+        "description": "In: PWM;\nOut1: Speed(°/s);\nout2: Angle(°).",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "DisplayBlock",
+      "label": "Display",
+      "template": "rect",
+      "solver": {
+        "blockType": "Display",
+        "srcBlock": "simulink/Sinks/Display"
+      },
+      "parameters": {},
+      "metadata": {
+        "isScope": true,
+        "description": "This block can be used to add test point to port,\nyou can watch the signal connected to it. ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "SerialRecvBlock",
+      "label": "Serail Recv",
+      "template": "rect",
+      "solver": {
+        "blockType": "SerialReceive",
+        "srcBlock": "NCSLib/SerialReceive"
+      },
+      "parameters": {
+        "Port": {
+          "default": "SerialConfig1",
+          "label": "Port Configuration"
+        },
+        "Header": {
+          "default": "",
+          "label": "Header Bytes (hex)"
+        },
+        "Blocking": {
+          "default": "on",
+          "label": "Blocking Mode",
+          "options": [
+            "on",
+            "off"
+          ]
+        },
+        "DataSize": {
+          "default": "1",
+          "label": "Data Size (vector length)"
+        },
+        "Terminator": {
+          "default": "",
+          "label": "Terminator Bytes (hex)"
+        },
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample Time (seconds)"
+        }
+      },
+      "metadata": {
+        "description": "Receive data from serial port. Requires SerialConfiguration block.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "SerialSendBlock",
+      "label": "Serial Send",
+      "template": "rect",
+      "solver": {
+        "blockType": "SerialSend",
+        "srcBlock": "NCSLib/SerialSend"
+      },
+      "parameters": {
+        "Port": {
+          "default": "SerialConfig1",
+          "label": "Port Configuration"
+        },
+        "Header": {
+          "default": "",
+          "label": "Header Bytes (hex)"
+        },
+        "Blocking": {
+          "default": "on",
+          "label": "Blocking Mode",
+          "options": [
+            "on",
+            "off"
+          ]
+        },
+        "Terminator": {
+          "default": "",
+          "label": "Terminator Bytes (hex)"
+        },
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample Time (seconds)"
+        }
+      },
+      "metadata": {
+        "description": "Send data over serial port. Requires SerialConfiguration block.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "BitwiseOperatorBlock",
+      "label": "Bitwise\nOperator",
+      "template": "rect",
+      "solver": {
+        "blockType": "Bitwise Operator",
+        "srcBlock": "simulink/Logic and Bit Operations/Bitwise Operator"
+      },
+      "parameters": {
+        "Inputs": {
+          "default": "2",
+          "label": "Number of input ports"
+        },
+        "Operator": {
+          "default": "AND",
+          "label": "Operator",
+          "options": [
+            "AND",
+            "OR",
+            "NAND",
+            "NOR",
+            "XOR",
+            "NXOR",
+            "NOT"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Bitwise operators.For multiple inputs, operators are applied across the inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "AND",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "SumOfElementsBlock",
+      "label": "SumOfElements",
+      "template": "rect",
+      "solver": {
+        "blockType": "SumOfElements",
+        "srcBlock": "simulink/Math Operations/SumOfElements"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Calculate the sum of all inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "∑",
+            "fontSize": 20,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ProductOfElementsBlock",
+      "label": "ProductOfElements",
+      "template": "rect",
+      "solver": {
+        "blockType": "ProductOfElements",
+        "srcBlock": "simulink/Math Operations/ProductOfElements"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Calculate the product of all inputs.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "∏",
+            "fontSize": 20,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "SerialBidirectionalBlock",
+      "label": "Serial BiDir",
+      "template": "rect",
+      "solver": {
+        "blockType": "SerialBidirectional",
+        "srcBlock": "NCSLib/androidUDPS"
+      },
+      "parameters": {
+        "Parity": {
+          "default": "None",
+          "label": "parity",
+          "options": [
+            "none",
+            "even",
+            "odd"
+          ]
+        },
+        "BaudRate": {
+          "default": "9600",
+          "label": "baudrate"
+        },
+        "DataBits": {
+          "default": "1",
+          "label": "databits",
+          "options": [
+            "8",
+            "7",
+            "6",
+            "5"
+          ]
+        },
+        "PortName": {
+          "default": "COM1",
+          "label": "port name"
+        },
+        "StopBits": {
+          "default": "1",
+          "label": "stopbits",
+          "options": [
+            "1",
+            "1.5",
+            "2"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "This is a serial port send/recv block. ",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "StringConstant",
+      "label": "String\nConstant",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringConstant",
+        "srcBlock": "simulink/Sources/Constant"
+      },
+      "parameters": {
+        "String": {
+          "default": "Hello!",
+          "label": "String value"
+        },
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample time (-1 for inherited)"
+        }
+      },
+      "metadata": {
+        "description": "Outputs a constant string value",
+        "category": "String/Source",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "text": "Hello!",
+            "textVerticalAnchor": "middle",
+            "textAnchor": "middle",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "fill": "#000000",
+            "textRotation": 0,
+            "transform": "rotate(0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringToASCII",
+      "label": "StringToASCII",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringToASCII",
+        "srcBlock": "simulink/Signal Attributes/Data Type Conversion"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Converts string to uint8 vector of ASCII values",
+        "category": "String/Conversion",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "text": "string → ASCII",
+            "textVerticalAnchor": "middle",
+            "textAnchor": "middle",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "fill": "#000000",
+            "textRotation": 0,
+            "transform": "rotate(0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "ASCIIToString",
+      "label": "ASCIIToString",
+      "template": "rect",
+      "solver": {
+        "blockType": "ASCIIToString",
+        "srcBlock": "simulink/Signal Attributes/Data Type Conversion"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Converts uint8 vector to string signal",
+        "category": "String/Conversion",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "text": "ASCII → string",
+            "textVerticalAnchor": "middle",
+            "textAnchor": "middle",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "fill": "#000000",
+            "textRotation": 0,
+            "transform": "rotate(0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringLength",
+      "label": "String\nLength",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringLength",
+        "srcBlock": "simulink/String/String Length"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Outputs character count of input string",
+        "category": "String/Measurement",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ComposeString",
+      "label": "ComposeString",
+      "template": "rect",
+      "solver": {
+        "blockType": "ComposeString",
+        "srcBlock": "simulink/Signal Attributes/Data Type Conversion"
+      },
+      "parameters": {
+        "Format": {
+          "default": "%d",
+          "label": "format"
+        },
+        "NumberOfInputs": {
+          "default": "1",
+          "label": "number of inputs"
+        }
+      },
+      "metadata": {
+        "description": "Converts string to uint8 vector of ASCII values",
+        "category": "String/Conversion",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "text": "%d",
+            "textVerticalAnchor": "middle",
+            "textAnchor": "middle",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "fill": "#000000",
+            "textRotation": 0,
+            "transform": "rotate(0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "ScanString",
+      "label": "ScanString",
+      "template": "rect",
+      "solver": {
+        "blockType": "ScanString",
+        "srcBlock": "simulink/Signal Attributes/Data Type Conversion"
+      },
+      "parameters": {
+        "Format": {
+          "default": "%d",
+          "label": "format"
+        },
+        "NumberOfOutputs": {
+          "default": "1",
+          "label": "number of outputs"
+        }
+      },
+      "metadata": {
+        "description": "Converts string to uint8 vector of ASCII values",
+        "category": "String/Conversion",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "text": "%d",
+            "textVerticalAnchor": "middle",
+            "textAnchor": "middle",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "fill": "#000000",
+            "textRotation": 0,
+            "transform": "rotate(0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "Substring",
+      "label": "Substring",
+      "template": "rect",
+      "solver": {
+        "blockType": "Substring",
+        "srcBlock": "simulink/Signal Attributes/Data Type Conversion"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Converts string to uint8 vector of ASCII values",
+        "category": "String/Conversion",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "text": "[]",
+            "textVerticalAnchor": "middle",
+            "textAnchor": "middle",
+            "refX": "50%",
+            "refY": "50%",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "fill": "#000000",
+            "textRotation": 0,
+            "transform": "rotate(0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "SerialConfigurationBlock",
+      "label": "Serial Config",
+      "template": "rect",
+      "solver": {
+        "blockType": "SerialConfiguration",
+        "srcBlock": "NCSLib/SerialConfig"
+      },
+      "parameters": {
+        "Port": {
+          "default": "COM1",
+          "label": "Port"
+        },
+        "Parity": {
+          "default": "none",
+          "label": "Parity",
+          "options": [
+            "none",
+            "odd",
+            "even",
+            "mark",
+            "space"
+          ]
+        },
+        "Timeout": {
+          "default": "10",
+          "label": "Timeout (seconds)"
+        },
+        "BaudRate": {
+          "default": "9600",
+          "label": "Baud Rate"
+        },
+        "DataBits": {
+          "default": "8",
+          "label": "Data Bits",
+          "options": [
+            "8",
+            "7",
+            "6",
+            "5"
+          ]
+        },
+        "StopBits": {
+          "default": "1",
+          "label": "Stop Bits",
+          "options": [
+            "1",
+            "1.5",
+            "2"
+          ]
+        },
+        "ByteOrder": {
+          "default": "LittleEndian",
+          "label": "Byte Order",
+          "options": [
+            "LittleEndian",
+            "BigEndian"
+          ]
+        },
+        "FlowControl": {
+          "default": "none",
+          "label": "Flow Control",
+          "options": [
+            "none",
+            "hardware",
+            "software"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Centralized serial port configuration. Multiple SerialSend/SerialReceive blocks can reference this configuration.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {}
+      }
+    },
+    {
+      "type": "ReciprocalSqrtBlock",
+      "label": "ReciprocalSqrt",
+      "template": "rect",
+      "solver": {
+        "blockType": "ReciprocalSqrt",
+        "srcBlock": "simulink/Math Operations/ReciprocalSqrt"
+      },
+      "parameters": {
+        "Function": {
+          "default": "rsqrt",
+          "label": "Function",
+          "options": [
+            "rsqrt",
+            "sqrt"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Calculate reciprocal square root (1/sqrt(u)).",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "1/√u",
+            "fontSize": 12,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DotProductBlock",
+      "label": "DotProduct",
+      "template": "rect",
+      "solver": {
+        "blockType": "DotProduct",
+        "srcBlock": "simulink/Math Operations/DotProduct"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Calculate dot product of two vectors.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "A·B",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringCompare",
+      "label": "String\nCompare",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringCompare",
+        "srcBlock": "simulink/String/StringCompare"
+      },
+      "parameters": {
+        "CaseSensitive": {
+          "default": "on",
+          "label": "Case sensitive",
+          "options": [
+            "on",
+            "off"
+          ]
+        },
+        "ComparisonOperator": {
+          "default": "==",
+          "label": "Comparison operator",
+          "options": [
+            "==",
+            "~="
+          ]
+        }
+      },
+      "metadata": {
+        "category": "String/Logic",
+        "description": "Compare two string inputs for equality",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "A==B",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringConcatenate",
+      "label": "String\nConcatenate",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringConcatenate",
+        "srcBlock": "simulink/String/StringConcatenate"
+      },
+      "parameters": {
+        "NumberOfInputs": {
+          "default": "2",
+          "label": "Number of inputs"
+        }
+      },
+      "metadata": {
+        "category": "String/Operations",
+        "description": "Concatenate two or more strings",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "A+B",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringLower",
+      "label": "String\nLower",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringLower",
+        "srcBlock": "simulink/String/StringLower"
+      },
+      "parameters": {},
+      "metadata": {
+        "category": "String/Operations",
+        "description": "Convert string to lowercase",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "lower",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringToDouble",
+      "label": "String to\nDouble",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringToDouble",
+        "srcBlock": "simulink/String/StringToDouble"
+      },
+      "parameters": {},
+      "metadata": {
+        "category": "String/Conversion",
+        "description": "Convert string to double precision number",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "str→dbl",
+            "fontSize": 12,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringToEnum",
+      "label": "String to\nEnum",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringToEnum",
+        "srcBlock": "simulink/String/StringToEnum"
+      },
+      "parameters": {
+        "EnumType": {
+          "default": "int",
+          "label": "Enumeration type"
+        }
+      },
+      "metadata": {
+        "category": "String/Conversion",
+        "description": "Convert string to enumerated type",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "str→enum",
+            "fontSize": 12,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringToSingle",
+      "label": "String to\nSingle",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringToSingle",
+        "srcBlock": "simulink/String/StringToSingle"
+      },
+      "parameters": {},
+      "metadata": {
+        "category": "String/Conversion",
+        "description": "Convert string to single precision number",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "str→sgl",
+            "fontSize": 12,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringTrim",
+      "label": "String\nTrim",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringTrim",
+        "srcBlock": "simulink/String/StringTrim"
+      },
+      "parameters": {},
+      "metadata": {
+        "category": "String/Operations",
+        "description": "Remove leading and trailing whitespace from string",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "trim",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "StringUpper",
+      "label": "String\nUpper",
+      "template": "rect",
+      "solver": {
+        "blockType": "StringUpper",
+        "srcBlock": "simulink/String/StringUpper"
+      },
+      "parameters": {},
+      "metadata": {
+        "category": "String/Operations",
+        "description": "Convert string to uppercase",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "UPPER",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ToString",
+      "label": "To String",
+      "template": "rect",
+      "solver": {
+        "blockType": "ToString",
+        "srcBlock": "simulink/String/ToString"
+      },
+      "parameters": {
+        "Format": {
+          "default": "%g",
+          "label": "Format string"
+        }
+      },
+      "metadata": {
+        "category": "String/Conversion",
+        "description": "Convert numeric value to string",
+        "level": 1
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "→str",
+            "fontSize": 14,
+            "transform": "rotate(0)",
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "AD",
+      "label": "AD",
+      "template": "rect",
+      "solver": {
+        "blockType": "AD",
+        "srcBlock": "NCSLib/AD"
+      },
+      "parameters": {
+        "Channel": {
+          "default": "0",
+          "label": "Channel",
+          "options": [
+            "0",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7"
+          ]
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/ADSimu",
+        "description": "Analog to Digital Converter\nChannel: AD channel number (0-7).\nout1: Digital value.",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "AD",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DA",
+      "label": "DA",
+      "template": "rect",
+      "solver": {
+        "blockType": "DA",
+        "srcBlock": "NCSLib/DA"
+      },
+      "parameters": {
+        "Channel": {
+          "default": "0",
+          "label": "Channel",
+          "options": [
+            "0",
+            "1"
+          ]
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/DASimu",
+        "description": "Digital to Analog Converter\nChannel: DA channel number (0-1).\nin1: Digital value.",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "DA",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "GPIO",
+      "label": "GPIO",
+      "template": "rect",
+      "solver": {
+        "blockType": "GPIO",
+        "srcBlock": "NCSLib/GPIO"
+      },
+      "parameters": {
+        "Bcm": {
+          "default": "18",
+          "label": "Bcm",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "12",
+            "13",
+            "16",
+            "17",
+            "18",
+            "19",
+            "20",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27"
+          ]
+        },
+        "Mode": {
+          "default": "Output",
+          "label": "Mode",
+          "options": [
+            "Output",
+            "Input",
+            "Interrupt"
+          ]
+        },
+        "Edge": {
+          "default": "Rising",
+          "label": "Edge",
+          "options": [
+            "Rising",
+            "Falling",
+            "Both"
+          ]
+        },
+        "PullMode": {
+          "default": "None",
+          "label": "PullMode",
+          "options": [
+            "PullUp",
+            "PullDown",
+            "None"
+          ]
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/GPIOSimu",
+        "description": "General Purpose I/O\nBcm: BCM pin number.\nin1: Digital signal.",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "GPIO",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "PWM",
+      "label": "PWM",
+      "template": "rect",
+      "solver": {
+        "blockType": "PWM",
+        "srcBlock": "NCSLib/PWM"
+      },
+      "parameters": {
+        "Pin": {
+          "default": "13",
+          "label": "Pin",
+          "options": [
+            "13"
+          ]
+        },
+        "Clock": {
+          "default": "3",
+          "label": "Clock"
+        },
+        "Range": {
+          "default": "1000",
+          "label": "Range"
+        },
+        "Mode": {
+          "default": "MS",
+          "label": "Mode",
+          "options": [
+            "MS"
+          ]
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/PWMSimu",
+        "description": "Pulse Width Modulation\nport: PWM channel (0-1).\nin1: Duty cycle.",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "PWM",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "FromWorkspaceBlock",
+      "label": "FromWorkspace",
+      "template": "rect",
+      "solver": {
+        "blockType": "FromWorkspace",
+        "srcBlock": "simulink/Sources/From Workspace"
+      },
+      "parameters": {
+        "VariableName": {
+          "default": "simIn",
+          "label": "Variable Name"
+        },
+        "SampleTime": {
+          "default": "0",
+          "label": "Sample Time"
+        }
+      },
+      "metadata": {
+        "description": "Load signal data from workspace.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "From\nWS",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ToWorkspaceBlock",
+      "label": "ToWorkspace",
+      "template": "rect",
+      "solver": {
+        "blockType": "ToWorkspace",
+        "srcBlock": "simulink/Sinks/To Workspace"
+      },
+      "parameters": {
+        "SaveFormat": {
+          "default": "Timeseries",
+          "label": "Save Format",
+          "options": [
+            "Timeseries"
+          ]
+        },
+        "VariableName": {
+          "default": "out",
+          "label": "Variable Name"
+        }
+      },
+      "metadata": {
+        "description": "Save signal data to workspace.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "To\nWS",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "FromFileBlock",
+      "label": "FromFile",
+      "template": "rect",
+      "solver": {
+        "blockType": "FromFile",
+        "srcBlock": "simulink/Sources/From File"
+      },
+      "parameters": {
+        "FileName": {
+          "default": "data.mat",
+          "label": "File Name"
+        },
+        "SampleTime": {
+          "default": "0",
+          "label": "Sample Time"
+        }
+      },
+      "metadata": {
+        "description": "Load data from MAT file into Simulink model.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "From\nFile",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ToFileBlock",
+      "label": "ToFile",
+      "template": "rect",
+      "solver": {
+        "blockType": "ToFile",
+        "srcBlock": "simulink/Sinks/To File"
+      },
+      "parameters": {
+        "FileName": {
+          "default": "output.mat",
+          "label": "File Name"
+        },
+        "Decimation": {
+          "default": "1",
+          "label": "Decimation"
+        },
+        "MatrixName": {
+          "default": "data",
+          "label": "Variable Name"
+        },
+        "SaveFormat": {
+          "default": "Timeseries",
+          "label": "Save Format",
+          "options": [
+            "Array",
+            "Timeseries"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Write data to MAT file.",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "To\nFile",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "UnaryMinusBlock",
+      "label": "Unary Minus",
+      "template": "rect",
+      "solver": {
+        "blockType": "UnaryMinus",
+        "srcBlock": "simulink/Math Operations/Unary Minus"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Negate the input: y = -u",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "-u",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "QuantizerBlock",
+      "label": "Quantizer",
+      "template": "rect",
+      "solver": {
+        "blockType": "Quantizer",
+        "srcBlock": "simulink/Discontinuities/Quantizer"
+      },
+      "parameters": {
+        "QuantizationInterval": {
+          "default": "0.5",
+          "label": "Quantization Interval"
+        }
+      },
+      "metadata": {
+        "description": "Quantize input to specified interval: y = q * round(u / q)",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "Q",
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DigitalClockBlock",
+      "label": "Digital Clock",
+      "template": "rect",
+      "solver": {
+        "blockType": "DigitalClock",
+        "srcBlock": "simulink/Sources/Digital Clock"
+      },
+      "parameters": {
+        "SampleTime": {
+          "default": "1",
+          "label": "Sample Time"
+        }
+      },
+      "metadata": {
+        "description": "Output simulation time at specified sample rate",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "t",
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DiscreteDerivativeBlock",
+      "label": "Discrete Derivative",
+      "template": "rect",
+      "solver": {
+        "blockType": "DiscreteDerivative",
+        "srcBlock": "simulink/Discrete/Discrete Derivative"
+      },
+      "parameters": {
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample Time"
+        },
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial Condition"
+        },
+        "Gain": {
+          "default": "1",
+          "label": "Gain"
+        }
+      },
+      "metadata": {
+        "description": "Compute discrete-time derivative: y[n] = (u[n] - u[n-1]) / Ts",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "du/dt",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DifferenceBlock",
+      "label": "Difference",
+      "template": "rect",
+      "solver": {
+        "blockType": "Difference",
+        "srcBlock": "simulink/Discrete/Difference"
+      },
+      "parameters": {
+        "SampleTime": {
+          "default": "-1",
+          "label": "Sample Time"
+        },
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial Condition"
+        }
+      },
+      "metadata": {
+        "description": "Compute difference between current and previous input: y[n] = u[n] - u[n-1]",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "Δu",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "IntegratorLimitedBlock",
+      "label": "Integrator Limited",
+      "template": "rect",
+      "solver": {
+        "blockType": "IntegratorLimited",
+        "srcBlock": "simulink/Continuous/Integrator Limited"
+      },
+      "parameters": {
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial Condition"
+        },
+        "UpperLimit": {
+          "default": "1",
+          "label": "Upper Saturation Limit"
+        },
+        "LowerLimit": {
+          "default": "-1",
+          "label": "Lower Saturation Limit"
+        },
+        "LimitOutput": {
+          "default": "on",
+          "label": "Limit Output"
+        }
+      },
+      "metadata": {
+        "description": "Integrate input signal with saturation limits",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "1/s",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "ZeroPoleBlock",
+      "label": "Zero-Pole",
+      "template": "rect",
+      "solver": {
+        "blockType": "ZeroPole",
+        "srcBlock": "simulink/Continuous/Zero-Pole"
+      },
+      "parameters": {
+        "Zeros": {
+          "default": "[]",
+          "label": "Zeros"
+        },
+        "Poles": {
+          "default": "[-1]",
+          "label": "Poles"
+        },
+        "Gain": {
+          "default": "1",
+          "label": "Gain"
+        }
+      },
+      "metadata": {
+        "description": "Transfer function in zero-pole-gain form: H(s) = K * prod(s-z) / prod(s-p)",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "ZPK",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "SecondOrderIntegratorBlock",
+      "label": "Second-Order Integrator",
+      "template": "rect",
+      "solver": {
+        "blockType": "SecondOrderIntegrator",
+        "srcBlock": "simulink/Continuous/Second-Order Integrator"
+      },
+      "parameters": {
+        "InitialConditionX": {
+          "default": "0",
+          "label": "Initial Condition (x)"
+        },
+        "InitialConditionDxDt": {
+          "default": "0",
+          "label": "Initial Condition (dx/dt)"
+        }
+      },
+      "metadata": {
+        "description": "Double integration: yu0027u0027 = u",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "1/s²",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DiscretePIDControllerBlock",
+      "label": "Discrete PID Controller",
+      "template": "rect",
+      "solver": {
+        "blockType": "DiscretePIDController",
+        "srcBlock": "simulink/Discrete/Discrete PID Controller"
+      },
+      "parameters": {
+        "P": {
+          "default": "1",
+          "label": "Proportional (P)"
+        },
+        "I": {
+          "default": "1",
+          "label": "Integral (I)"
+        },
+        "D": {
+          "default": "0",
+          "label": "Derivative (D)"
+        },
+        "N": {
+          "default": "100",
+          "label": "Filter Coefficient (N)"
+        },
+        "SampleTime": {
+          "default": "0.01",
+          "label": "Sample Time"
+        },
+        "IntegratorMethod": {
+          "default": "ForwardEuler",
+          "label": "Integrator Method",
+          "options": [
+            "ForwardEuler",
+            "BackwardEuler",
+            "Trapezoidal"
+          ]
+        },
+        "FilterMethod": {
+          "default": "ForwardEuler",
+          "label": "Filter Method",
+          "options": [
+            "ForwardEuler",
+            "BackwardEuler",
+            "Trapezoidal"
+          ]
+        },
+        "InitialCondition": {
+          "default": "0",
+          "label": "Initial Condition"
+        }
+      },
+      "metadata": {
+        "description": "Discrete-time PID controller with configurable discretization methods",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "PID(z)",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "CounterFreeRunningBlock",
+      "label": "Counter Free-Running",
+      "template": "rect",
+      "solver": {
+        "blockType": "CounterFreeRunning",
+        "srcBlock": "simulink/Sources/Counter Free-Running"
+      },
+      "parameters": {
+        "CountDirection": {
+          "default": "Up",
+          "label": "Count Direction",
+          "options": [
+            "Up",
+            "Down"
+          ]
+        },
+        "InitialCount": {
+          "default": "0",
+          "label": "Initial Count"
+        },
+        "SampleTime": {
+          "default": "1",
+          "label": "Sample Time"
+        },
+        "NumBits": {
+          "default": "16",
+          "label": "Number of Bits"
+        }
+      },
+      "metadata": {
+        "description": "Generate free-running count",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "n++",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "CounterLimitedBlock",
+      "label": "Counter Limited",
+      "template": "rect",
+      "solver": {
+        "blockType": "CounterLimited",
+        "srcBlock": "simulink/Sources/Counter Limited"
+      },
+      "parameters": {
+        "CountDirection": {
+          "default": "Up",
+          "label": "Count Direction",
+          "options": [
+            "Up",
+            "Down"
+          ]
+        },
+        "InitialCount": {
+          "default": "0",
+          "label": "Initial Count"
+        },
+        "MaxCount": {
+          "default": "10",
+          "label": "Max Count"
+        },
+        "SampleTime": {
+          "default": "1",
+          "label": "Sample Time"
+        }
+      },
+      "metadata": {
+        "description": "Generate limited count with wrap-around",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "n%",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "HitCrossingBlock",
+      "label": "Hit Crossing",
+      "template": "rect",
+      "solver": {
+        "blockType": "HitCrossing",
+        "srcBlock": "simulink/Discontinuities/Hit Crossing"
+      },
+      "parameters": {
+        "HitCrossingOffset": {
+          "default": "0",
+          "label": "Hit Crossing Offset"
+        },
+        "HitCrossingDirection": {
+          "default": "either",
+          "label": "Hit Crossing Direction",
+          "options": [
+            "rising",
+            "falling",
+            "either"
+          ]
+        },
+        "ShowOutputPort": {
+          "default": "on",
+          "label": "Show Output Port"
+        }
+      },
+      "metadata": {
+        "description": "Detect when signal crosses specified value",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "↗",
+            "fontSize": 20,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "SaturationDynamicBlock",
+      "label": "Saturation Dynamic",
+      "template": "rect",
+      "solver": {
+        "blockType": "SaturationDynamic",
+        "srcBlock": "simulink/Discontinuities/Saturation Dynamic"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Limit signal to dynamic upper and lower bounds from input ports",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "⊏⊐",
+            "fontSize": 16,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "DeadZoneDynamicBlock",
+      "label": "Dead Zone Dynamic",
+      "template": "rect",
+      "solver": {
+        "blockType": "DeadZoneDynamic",
+        "srcBlock": "simulink/Discontinuities/Dead Zone Dynamic"
+      },
+      "parameters": {},
+      "metadata": {
+        "description": "Dead zone with dynamic upper and lower limits from input ports",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "DZ",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "NDLookupTableBlock",
+      "label": "n-D Lookup Table",
+      "template": "rect",
+      "solver": {
+        "blockType": "NDLookupTable",
+        "srcBlock": "simulink/Lookup Tables/n-D Lookup Table"
+      },
+      "parameters": {
+        "NumberOfTableDimensions": {
+          "default": "2",
+          "label": "Number of Table Dimensions"
+        },
+        "Table": {
+          "default": "[0 1; 2 3]",
+          "label": "Table Data"
+        },
+        "BreakpointsForDimension1": {
+          "default": "[0 1]",
+          "label": "Breakpoints for Dimension 1"
+        },
+        "InterpMethod": {
+          "default": "Linear",
+          "label": "Interpolation Method",
+          "options": [
+            "Flat",
+            "Linear",
+            "Cubic spline"
+          ]
+        },
+        "ExtrapMethod": {
+          "default": "Clip",
+          "label": "Extrapolation Method",
+          "options": [
+            "Clip",
+            "Linear"
+          ]
+        }
+      },
+      "metadata": {
+        "description": "Multi-dimensional table interpolation",
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 1,
+        "height": 1,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "n-D T",
+            "fontSize": 12,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    },
+    {
+      "type": "FREQ",
+      "label": "FREQ",
+      "template": "rect",
+      "solver": {
+        "blockType": "FREQ",
+        "srcBlock": "NCSLib/FREQ"
+      },
+      "parameters": {
+        "Pin": {
+          "default": "0",
+          "label": "Pin",
+          "options": [
+            "6"
+          ]
+        },
+        "PullMode": {
+          "default": "PullUp",
+          "label": "Pull Mode",
+          "options": [
+            "PullUp",
+            "PullDown"
+          ]
+        },
+        "Edge": {
+          "default": "Falling",
+          "label": "Edge",
+          "options": [
+            "Rising",
+            "Falling",
+            "Both"
+          ]
+        }
+      },
+      "metadata": {
+        "srcBlockSimu": "NCSLib/FREQSimu",
+        "description": "Return the sampled frequency ",
+        "paramVisible": true,
+        "level": 10
+      },
+      "view": {
+        "shape": "rect",
+        "width": 60,
+        "height": 60,
+        "attrs": {
+          "label_middle": {
+            "fill": "#000000",
+            "refX": "50%",
+            "refY": "50%",
+            "text": "PWM",
+            "fontSize": 14,
+            "fontWeight": "bold",
+            "textAnchor": "middle",
+            "textRotation": 0,
+            "textVerticalAnchor": "middle"
+          }
+        }
+      }
+    }
+  ],
+  "memberships": [
+    {
+      "libraryId": 2,
+      "blocks": [
+        {
+          "type": "IntegratorBlock"
+        },
+        {
+          "type": "DerivativeBlock"
+        },
+        {
+          "type": "StateSpaceBlock"
+        },
+        {
+          "type": "TransferFcnBlock",
+          "label": "Transfer Fcn"
+        },
+        {
+          "type": "TransportDelayBlock",
+          "label": "Transport Delay"
+        },
+        {
+          "type": "PIDControllerBlock(s)",
+          "label": "PID Controller(s)"
+        },
+        {
+          "type": "IntegratorLimitedBlock"
+        },
+        {
+          "type": "ZeroPoleBlock"
+        },
+        {
+          "type": "SecondOrderIntegratorBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 3,
+      "blocks": [
+        {
+          "type": "SaturationBlock"
+        },
+        {
+          "type": "RelayBlock"
+        },
+        {
+          "type": "BacklashBlock"
+        },
+        {
+          "type": "DeadZoneBlock",
+          "label": "Dead Zone"
+        },
+        {
+          "type": "CoulombViscousFrictionBlock"
+        },
+        {
+          "type": "QuantizerBlock"
+        },
+        {
+          "type": "HitCrossingBlock"
+        },
+        {
+          "type": "SaturationDynamicBlock"
+        },
+        {
+          "type": "DeadZoneDynamicBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 4,
+      "blocks": [
+        {
+          "type": "Zero-OrderHoldBlock"
+        },
+        {
+          "type": "DiscreteTransferFcnBlock"
+        },
+        {
+          "type": "Discrete-TimeIntegratorBlock"
+        },
+        {
+          "type": "UnitDelayBlock"
+        },
+        {
+          "type": "DelayBlock"
+        },
+        {
+          "type": "DiscreteTransferFcnBlock(z)"
+        },
+        {
+          "type": "DiscreteDerivativeBlock"
+        },
+        {
+          "type": "DifferenceBlock"
+        },
+        {
+          "type": "DiscretePIDControllerBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 5,
+      "blocks": [
+        {
+          "type": "AddBlock"
+        },
+        {
+          "type": "ProductBlock"
+        },
+        {
+          "type": "SumBlock"
+        },
+        {
+          "type": "GainBlock"
+        },
+        {
+          "type": "SignBlock"
+        },
+        {
+          "type": "TrigonometricFunctionBlock"
+        },
+        {
+          "type": "MathFunctionBlock"
+        },
+        {
+          "type": "AbsBlock"
+        },
+        {
+          "type": "BiasBlock"
+        },
+        {
+          "type": "SqrtBlock"
+        },
+        {
+          "type": "RoundingBlock"
+        },
+        {
+          "type": "SumOfElementsBlock"
+        },
+        {
+          "type": "ProductOfElementsBlock"
+        },
+        {
+          "type": "ReciprocalSqrtBlock"
+        },
+        {
+          "type": "DotProductBlock"
+        },
+        {
+          "type": "UnaryMinusBlock"
+        },
+        {
+          "type": "NDLookupTableBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 8,
+      "blocks": [
+        {
+          "type": "MuxBlock"
+        },
+        {
+          "type": "DemuxBlock"
+        },
+        {
+          "type": "SwitchBlock"
+        },
+        {
+          "type": "GotoBlock"
+        },
+        {
+          "type": "FromBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 6,
+      "blocks": [
+        {
+          "type": "ScopeBlock"
+        },
+        {
+          "type": "TerminatorBlock"
+        },
+        {
+          "type": "DisplayBlock"
+        },
+        {
+          "type": "ToWorkspaceBlock"
+        },
+        {
+          "type": "ToFileBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 7,
+      "blocks": [
+        {
+          "type": "ConstantBlock"
+        },
+        {
+          "type": "StepBlock"
+        },
+        {
+          "type": "SineWaveBlock",
+          "label": "Sine Wave"
+        },
+        {
+          "type": "RampBlock"
+        },
+        {
+          "type": "PulseGeneratorBlock"
+        },
+        {
+          "type": "RepeatingSequenceBlock"
+        },
+        {
+          "type": "ClockBlock"
+        },
+        {
+          "type": "Band-LimitedWhiteNoiseBlock",
+          "label": "Band-Limited\nWhite Noise"
+        },
+        {
+          "type": "FromWorkspaceBlock"
+        },
+        {
+          "type": "FromFileBlock"
+        },
+        {
+          "type": "DigitalClockBlock"
+        },
+        {
+          "type": "CounterFreeRunningBlock"
+        },
+        {
+          "type": "CounterLimitedBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 1,
+      "blocks": [
+        {
+          "type": "BallBeamSystem",
+          "label": "Ball\tBeam\nSystem"
+        },
+        {
+          "type": "DoubleTank",
+          "label": "Double\tTank"
+        },
+        {
+          "type": "Fan"
+        },
+        {
+          "type": "L1IP",
+          "label": "Inverted\nPendulum"
+        },
+        {
+          "type": "L2IP",
+          "label": "Double\tInverted\nPendulum"
+        },
+        {
+          "type": "MagneticLevitationSystem",
+          "label": "Magnetic\nLevitation\nSystem"
+        },
+        {
+          "type": "R1IP",
+          "label": "Rotary\tInverted\nPendulum"
+        },
+        {
+          "type": "R2IP",
+          "label": "Rotary\tDouble\tInverted\nPendulum"
+        },
+        {
+          "type": "Fans"
+        },
+        {
+          "type": "FanRasp",
+          "label": "Fan"
+        },
+        {
+          "type": "DCMotorAngle",
+          "label": "DCMotorAngle"
+        },
+        {
+          "type": "newMotor",
+          "label": "DC\tMotor"
+        },
+        {
+          "type": "WaterLevel",
+          "label": "Water\tLevel"
+        },
+        {
+          "type": "ALP"
+        },
+        {
+          "type": "ServoMotorSlider",
+          "label": "ServoMotor\tSlider"
+        },
+        {
+          "type": "DualTank3D",
+          "label": "Double\tTank"
+        },
+        {
+          "type": "NetWaterLevel",
+          "label": "Net\nWater\tLevel"
+        },
+        {
+          "type": "Kirchhoff"
+        },
+        {
+          "type": "Telegenic",
+          "label": "Telegenic"
+        },
+        {
+          "type": "Superposition",
+          "label": "Superposition"
+        },
+        {
+          "type": "Substitution",
+          "label": "Substitution"
+        },
+        {
+          "type": "LoongarchPLC"
+        },
+        {
+          "type": "DCMotorAngleNew",
+          "label": "DCMotorAngle"
+        }
+      ]
+    },
+    {
+      "libraryId": 9,
+      "blocks": [
+        {
+          "type": "S-FunctionBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 10,
+      "blocks": [
+        {
+          "type": "ResistorBlock"
+        },
+        {
+          "type": "VariableResistorBlock"
+        },
+        {
+          "type": "InductorBlock"
+        },
+        {
+          "type": "CapacitorBlock"
+        },
+        {
+          "type": "ElectricalReferenceBlock"
+        },
+        {
+          "type": "OpAmpBlock"
+        },
+        {
+          "type": "SolverConfigurationBlock"
+        },
+        {
+          "type": "Simulink-PSConverterBlock"
+        },
+        {
+          "type": "PS-SimulinkConverterBlock"
+        },
+        {
+          "type": "ControlledVoltageSourceBlock"
+        },
+        {
+          "type": "ACVoltageSourceBlock"
+        },
+        {
+          "type": "DCVoltageSourceBlock"
+        },
+        {
+          "type": "VoltageSensorBlock"
+        },
+        {
+          "type": "VariableCapacitorBlock"
+        },
+        {
+          "type": "DiodeBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 11,
+      "blocks": [
+        {
+          "type": "SubsystemBlock"
+        },
+        {
+          "type": "InBlock"
+        },
+        {
+          "type": "OutBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 13,
+      "blocks": [
+        {
+          "type": "UDPRecvBlock",
+          "label": "UDPReceive"
+        },
+        {
+          "type": "UDPSendBlock",
+          "label": "UDPSend"
+        },
+        {
+          "type": "BytePackBlock"
+        },
+        {
+          "type": "ByteUnpackBlock"
+        },
+        {
+          "type": "DataConversionBlock",
+          "label": "Data Type Conversion"
+        },
+        {
+          "type": "SerialRecvBlock",
+          "label": "SerialReceive"
+        },
+        {
+          "type": "SerialSendBlock",
+          "label": "SerialSend"
+        },
+        {
+          "type": "SerialBidirectionalBlock",
+          "label": "SerialBidrectional"
+        },
+        {
+          "type": "SerialConfigurationBlock",
+          "label": "SerialConfiguration"
+        }
+      ]
+    },
+    {
+      "libraryId": 12,
+      "blocks": [
+        {
+          "type": "LogicalOperatorBlock"
+        },
+        {
+          "type": "CompareToZeroBlock"
+        },
+        {
+          "type": "CompareToConstantBlock"
+        },
+        {
+          "type": "ShiftArithmeticBlock"
+        },
+        {
+          "type": "RelationalOperatorBlock"
+        },
+        {
+          "type": "BitwiseOperatorBlock"
+        }
+      ]
+    },
+    {
+      "libraryId": 15,
+      "blocks": [
+        {
+          "type": "StringCompare",
+          "label": "String Compare"
+        },
+        {
+          "type": "StringConcatenate",
+          "label": "String Concatenate"
+        },
+        {
+          "type": "StringLower",
+          "label": "String Lower"
+        },
+        {
+          "type": "StringToDouble",
+          "label": "String to Double"
+        },
+        {
+          "type": "StringToEnum",
+          "label": "String to Enum"
+        },
+        {
+          "type": "StringToSingle",
+          "label": "String to Single"
+        },
+        {
+          "type": "StringTrim",
+          "label": "String Trim"
+        },
+        {
+          "type": "StringUpper",
+          "label": "String Upper"
+        },
+        {
+          "type": "ToString"
+        },
+        {
+          "type": "StringConstant",
+          "label": "String Constant"
+        },
+        {
+          "type": "StringToASCII",
+          "label": "String to ASCII"
+        },
+        {
+          "type": "ASCIIToString",
+          "label": "ASCII to String"
+        },
+        {
+          "type": "ComposeString"
+        },
+        {
+          "type": "ScanString"
+        },
+        {
+          "type": "Substring"
+        },
+        {
+          "type": "StringLength",
+          "label": "String Length"
+        }
+      ]
+    },
+    {
+      "libraryId": 16,
+      "blocks": [
+        {
+          "type": "AD"
+        },
+        {
+          "type": "DA"
+        },
+        {
+          "type": "GPIO"
+        },
+        {
+          "type": "PWM"
+        },
+        {
+          "type": "FREQ"
+        }
+      ]
+    }
+  ]
+}
