@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <rect x="3.5" y="3.5" width="13" height="6" rx="1" fill="#EDF2F5" stroke="#253747" />
+  <text x="10" y="16.5" fill="#A64717" font-family="Arial, sans-serif" font-size="9" font-weight="700" text-anchor="middle" textLength="19" lengthAdjust="spacingAndGlyphs">name</text>
+</svg>

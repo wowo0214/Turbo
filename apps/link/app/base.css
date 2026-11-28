@@ -1,0 +1,124 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  /* @tailwind @layer base 中已重置 margin 和 padding */
+  /* margin: 0; */
+  /* padding: 0; */
+}
+
+html,
+body {
+  height: 100%;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 24px;
+  font-family: var(--font-sans);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+.x6-graph foreignObject ::selection {
+  background-color: #0078d7;
+  color: #fff;
+}
+
+.x6-graph foreignObject [contenteditable] {
+  caret-color: rgb(32, 227, 142);
+  caret-shape: block;
+}
+
+/* 对齐 .x6-node foreignObject 的行为, 使 edge label fo 也可自适应内容 */
+.x6-edge foreignObject {
+  display: block;
+  overflow: visible;
+}
+
+/* 防止缩放时 SVG 描边产生亚像素抗锯齿光晕 */
+.x6-edge > path {
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+
+:root {
+  color-scheme: only light;
+  --font-size-base: 14px;
+  /* 默认最小字号 */
+  --line-height-base: 22px;
+  /* 对应14px 的标准行高 */
+  /* 占位符 — 后期按需指定哪些组件使用 */
+  /* --font-size-md: 16px;   */
+  /* --line-height-md: 24px; */
+  /* Brand color — 明青 cyan-6，Ant Design 规范功能键用 6 级色 */
+  --color-primary: #08979c;
+  --color-primary-hover: #e6fffb;
+  /* cyan-0：轻量悬停背景 */
+  --color-primary-active: #b5f5ec;
+  /* cyan-1：按下/激活背景 */
+  /* Text — Ant Design 中性色板 */
+  --color-text: #262626;
+  /* gray-9：一级文本/标题 */
+  --color-text-secondary: #595959;
+  /* gray-7：二级文本 */
+  /* Layout */
+  --bg-app: #fafafa;
+  --workspace-background: #f7f7fc;
+  --toolbar-muted-background: #f0f0f0;
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  /* Stencil panel */
+  --stencil-border: #d9e1ea;
+  --stencil-border-strong: rgb(200, 200, 200);
+  --stencil-text-main: #2f3a45;
+}
+
+.x6-widget-transform {
+  margin: -1px 0 0 -1px;
+  padding: 0;
+}
+
+.x6-widget-transform > div {
+  width: 10px;
+  height: 10px;
+  border: 1px solid rgb(140, 140, 140);
+  background-color: rgba(255, 255, 255, 0.5);
+  /* &:hover { */
+  /*   background-color: rgba(21, 255, 0, 0.9); */
+  /* } */
+}
+
+.x6-widget-transform-resize {
+  border-radius: 0;
+}
+
+/* Fix: resize 拖拽期间将对应方向的光标锁定到 body，防止鼠标离开小柄后光标复原 */
+body.link-resizing,
+body.link-resizing * {
+  cursor: var(--link-resize-cursor) !important;
+}
+
+/* Fix: 画布默认/拖拽平移时用 default 箭头，不显示 grab/grabbing 手型 */
+body:not(.link-resizing)
+  .x6-graph-scroller:is(
+    .x6-graph-scroller-pannable,
+    .x6-graph-scroller-panning
+  ) {
+  cursor: default !important;
+}
+
+/* Edge hover 工具只切换显隐，避免 addTools/removeTools 重建常驻 EdgeEdit。 */
+.edge-hover-tool {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.edge-hover-tool.edge-hover-tool-visible {
+  visibility: visible;
+  pointer-events: auto;
+}

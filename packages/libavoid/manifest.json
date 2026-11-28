@@ -1,0 +1,14 @@
+{
+  "nativeRevision": "0ab3467b4ed3523bb3e404a0dd7da7647d9eb13d",
+  "emscripten": "3.1.36",
+  "inputs": {
+    "bindings.cpp": "44b88e173c783c5fcf2f6017746266c0fce3859352a5490109dab82110b74b15",
+    "build.py": "8b3c615edb6350c2f573fd47b3214edbd0c561a4b72d67a7c3f812177c3bf8ef"
+  },
+  "sha256": {
+    "avoid-node.js": "9b5fc9cc448129817ae4819f0ce808849f9abfed745ec837bb3731ff45e24c2a",
+    "avoid-node.wasm": "c8039576dc4d0d53cdb93ca9c14c1a5281c817e7224f313d152eaa225a9ffbb2",
+    "avoid-web.js": "888eba4468acd00942df0550c8a264893f34596289cfbdbd94232afe7461e615",
+    "avoid-web.wasm": "c8039576dc4d0d53cdb93ca9c14c1a5281c817e7224f313d152eaa225a9ffbb2"
+  }
+}

@@ -1,0 +1,78 @@
+.canvas-mode-hint {
+  position: absolute;
+  z-index: 21;
+  inset-inline: 0;
+  inset-block-start: 8px;
+  inline-size: max-content;
+  max-inline-size: calc(100% - 16px);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block: 2px;
+  padding-inline: 8px 4px;
+  border: 1px solid var(--stencil-border);
+  border-radius: 6px;
+  background: var(--bg-app);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+html:has(.link-context-toolbar) {
+  overflow: clip;
+}
+
+.link-context-menu
+  :is(.ant-dropdown-menu-item-disabled, .ant-btn:disabled)
+  .link-context-menu-icon {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.link-context-menu
+  .ant-dropdown-menu
+  .link-context-menu-name-group
+  > .ant-dropdown-menu-item-group-title {
+  background-color: var(--toolbar-muted-background);
+  color: #000;
+  text-align: center;
+}
+
+.link-context-menu
+  .ant-dropdown-menu
+  .link-context-menu-name-group
+  > .ant-dropdown-menu-item-group-list {
+  margin-inline: 0;
+}
+
+.link-context-transparent-swatch {
+  background: repeating-conic-gradient(#a3a3a3 0% 25%, #fff 0% 50%) 0 0 / 6px
+    6px;
+  forced-color-adjust: none;
+}
+
+@media (any-hover: hover) {
+  .link-context-toolbar .ant-btn.ant-btn-variant-text:enabled:hover {
+    border-color: currentColor;
+  }
+}
+
+@media (any-pointer: coarse) {
+  .canvas-mode-hint .ant-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
+.link-context-menu[data-input='touch']
+  :is(.ant-dropdown-menu-item, .ant-dropdown-menu-submenu-title) {
+  min-block-size: 44px;
+}
+
+.paper-container .x6-graph {
+  -webkit-touch-callout: none;
+}
+
+.paper-container .x6-graph :is(input, textarea, select, [contenteditable]) {
+  -webkit-touch-callout: default;
+}

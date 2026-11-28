@@ -23,6 +23,7 @@ export default defineConfig({
       '**/coverage/**',
       '**/next-env.d.ts',
       'docs/**',
+      'packages/libavoid/**',
     ],
     overrides: [
       {
@@ -91,6 +92,7 @@ export default defineConfig({
       'docs/**',
       'packages/ui/**',
       'packages/logger/**',
+      'packages/libavoid/**',
     ],
   },
   staged: {

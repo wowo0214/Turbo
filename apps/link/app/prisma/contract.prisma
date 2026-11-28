@@ -1,0 +1,45 @@
+// use prisma-8
+
+model BlockTemplate {
+  name       String         @id
+  definition Json
+  blocks     CatalogBlock[]
+
+  @@map("block_template")
+}
+
+model CatalogBlock {
+  id             Uuid          @id @default(sql`gen_random_uuid()`)
+  type           String        @unique
+  template       String        @map("template_name")
+  definition     Json
+  visualTemplate BlockTemplate @relation(fields: [template], references: [name], onDelete: Restrict, onUpdate: Cascade)
+
+  @@map("catalog_block")
+}
+
+model CatalogLibrary {
+  id        Int     @id
+  name      String
+  ownerId   String  @map("owner_id")
+  kind      Int?
+  isPublic  Boolean @map("is_public")
+  position  Int     @map("display_order")
+
+  @@map("catalog_library")
+}
+
+model DiagramModel {
+  id          Int                 @id @default(autoincrement())
+  creatorId   String              @map("creator_id")
+  modelName   String              @map("model_name")
+  graphModel  Json                @map("graph_model")
+  config      Json
+  plantId     Int?                @map("plant_id")
+  isPublic    Boolean             @default(false) @map("is_public")
+  description String              @default("")
+  lastUpdate  TimestamptzString(3) @default(now()) @map("last_update")
+
+  @@unique([creatorId, modelName])
+  @@map("diagram_model")
+}

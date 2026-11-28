@@ -1,0 +1,220 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.block_template",
+    "label": "Create table \"block_template\"",
+    "summary": "Creates table \"block_template\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "block_template"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"block_template\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"block_template\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"block_template\"",
+        "sql": "CREATE TABLE \"public\".\"block_template\" (\n  \"definition\" json NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"name\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"block_template\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"block_template\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.catalog_block",
+    "label": "Create table \"catalog_block\"",
+    "summary": "Creates table \"catalog_block\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "catalog_block"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"catalog_block\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"catalog_block\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"catalog_block\"",
+        "sql": "CREATE TABLE \"public\".\"catalog_block\" (\n  \"definition\" json NOT NULL,\n  \"id\" uuid DEFAULT (gen_random_uuid()) NOT NULL,\n  \"template_name\" text NOT NULL,\n  \"type\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"catalog_block\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"catalog_block\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.catalog_block.catalog_block_type_key",
+    "label": "Add unique constraint on \"catalog_block\" (type)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "catalog_block_type_key",
+        "table": "catalog_block"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"catalog_block_type_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "catalog_block_type_key",
+          "public",
+          "\"public\".\"catalog_block\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"catalog_block_type_key\"",
+        "sql": "ALTER TABLE \"public\".\"catalog_block\" ADD CONSTRAINT \"catalog_block_type_key\" UNIQUE (\"type\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"catalog_block_type_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "catalog_block_type_key",
+          "public",
+          "\"public\".\"catalog_block\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.catalog_block.catalog_block_template_name_idx_7eef8b61",
+    "label": "Create index \"catalog_block_template_name_idx_7eef8b61\" on \"catalog_block\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "catalog_block_template_name_idx_7eef8b61",
+        "table": "catalog_block"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"catalog_block_template_name_idx_7eef8b61\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"catalog_block_template_name_idx_7eef8b61\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"catalog_block_template_name_idx_7eef8b61\"",
+        "sql": "CREATE INDEX \"catalog_block_template_name_idx_7eef8b61\" ON \"public\".\"catalog_block\" (\"template_name\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"catalog_block_template_name_idx_7eef8b61\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"catalog_block_template_name_idx_7eef8b61\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.catalog_block.catalog_block_template_name_fkey",
+    "label": "Add foreign key \"catalog_block_template_name_fkey\" on \"catalog_block\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "catalog_block_template_name_fkey",
+        "table": "catalog_block"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"catalog_block_template_name_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "catalog_block_template_name_fkey",
+          "public",
+          "\"public\".\"catalog_block\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"catalog_block_template_name_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"catalog_block\"\nADD CONSTRAINT \"catalog_block_template_name_fkey\"\nFOREIGN KEY (\"template_name\")\nREFERENCES \"public\".\"block_template\" (\"name\")\nON DELETE RESTRICT\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"catalog_block_template_name_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "catalog_block_template_name_fkey",
+          "public",
+          "\"public\".\"catalog_block\""
+        ]
+      }
+    ]
+  }
+]

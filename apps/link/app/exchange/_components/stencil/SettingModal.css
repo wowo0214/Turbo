@@ -1,0 +1,11 @@
+.link-settings-tabs .ant-tabs-tab:has([aria-selected='true']) {
+  background: var(--muted);
+}
+
+.link-settings-summary {
+  list-style: none;
+}
+
+.link-settings-summary::-webkit-details-marker {
+  display: none;
+}

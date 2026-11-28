@@ -1,0 +1,69 @@
+---
+title: 子系统、封装与参数传播
+description: 多层子系统架构、unmergeSubsystem 展开拆解、IO 端口双向同步、Simulink 风格封装与数字参数作用域解析
+---
+
+本页说明 Link 的层级化子系统建模体系，包含多选项卡视图导航、合并与展开子系统、端口与自动名称同步、封装箭头与自定义图标，以及分层封装参数求值传播规则。
+
+## 层级视图与多选项卡导航
+
+编辑器以 `useSubGraphStore` 保存整棵子系统树（`subGraphs`），并通过 `useSubSystemTabStore` 维护与浏览器标签页一致的多视图浏览状态：
+
+- **独立视图与历史栈**：每个选项卡记录 `key`、当前停留的 `currentSubGraphId` 与该标签页私有的图层访问历史 `history[]` / `historyIndex`。`navigateWithin` 会在激活选项卡内压栈并切换视图（若目标子系统已在其他选项卡中打开，则直接跳转激活该已有选项卡避免重复）；`openOrSwitch`（菜单「在新选项卡打开」）在找不到已打开页签时新建一个页签。
+- **浏览动作**：提供 `goBack`、`goForward`、`goUp`（按 `parentId` 跳回父级）、`reorderTabs`、`closeTab`（至少保留 1 个选项卡）与 `closeOtherTabs`。当子系统被删除或展开注销时，`removeHistory(subGraphIds)` 会自动从所有页签历史中剔除失效 ID 并用 `compactHistory` 去重压缩连续相同项，必要时合并重复页签。
+- **视图切换与分图层撤销栈**：核心函数 `changeGraphView(subGraphId, graph, options)` 在切层前先调用 `finishKeyboardMove(graph)` 收敛待决移动批处理，将当前图层的 `GraphHistory` `undoStack` / `redoStack` 保存进模块级 `layerHistoryStacks` Map（以保留各子系统图层彼此独立的撤销重做栈），再提交当前层画布并加载目标层内容与还原该层历史栈；同时同步触发异步缩略图刷新 `syncParentSubsystemSnapshot`。
+
+## 创建与展开子系统
+
+### 合并选中内容为子系统
+
+通过多选框顶部按钮或右键菜单「基于所选内容创建子系统 → 常规子系统」触发 `mergeToSubsystem(cells, graph)`：
+
+- **端口抽取与边界重连**：遍历所选节点与跨边界信号线，在子系统内部对应边界自动生成 `Inport` / `Outport` 模块，在外部保留对子系统新端口的连接，并精确迁移所有内部连线与嵌套子系统子树。
+- **批处理与预览**：新生成的 `Subsystem` 节点按规则生成唯一名称与渐变背景，加入 `useSubGraphStore` 并纳入历史记录以支持一步完整撤销。
+
+### 原地展开子系统
+
+右键子系统节点点击「**展开**」会触发异步函数 `unmergeSubsystem(subsystemNode, graph)`，将子系统内部的所有计算模块、连线及更深层的嵌套子系统原地拆解平铺回当前父图层：
+
+1. **前置刷新与布局准备**：先调用 `flushParentSubsystemPortSync` 确保 IO 同步队列无积压；过滤出内部非 IO 节点与连线；若包含内部实体，则以内部图元包围盒中心对齐到原子系统节点在父画布的几何中心，计算全局平移偏移 `(offsetX, offsetY)` 逐一平移内部节点与连线拐点；对内部已有嵌套 `Subsystem` 递归调用 `shiftSubsystemTreeDepth(id, -1, ...)` 将整个后代子树的 `deep` 层级减 `1`（同时保持各自原有的 `parentId` 与 `childrenIds`）。
+2. **跨边界连线重构**：映射子系统内的 `In` / `Out` 端口各自连接的内外部端点：
+   - **穿透直连与分支延续**：若原接入子系统某输入端口的多条外部信号线接到内部单个/多个计算节点，拆解时以各端口内外边的源/目标端重新直连（对多出边扇出使用分支重接或直接生成新正式边）；
+   - **子系统内 IO 直连场景**：若子系统内部存在 `In -> Out` 不经过计算块的直通边，或需要保留外部/内部原边属性，算法会按端口映射表逐对跨端口重接并清理冗余的 `In`/`Out` 节点。
+3. **单批处理与完整 Undo/Redo**：整个展开流程包裹在单个 `'unmerge-subsystem'` 批处理中：保存展开前的 `captureSubGraphHistory([subsystemNode])`（含 IO 信息 `ioBySubsystem`），同步刷新当前图元后更新 `useSubGraphStore`（将内部原本直接子系统的 `parentId` 改挂到当前父图层并踢出原 `subsystemNode.id`），随后清理原外部跨越边与原 `subsystemNode`（携带 `{ ignore: true, [SUBGRAPH_HISTORY_OPTION]: ... }`）。因此展开之后只需一次 `Primary + Z`，即可无缝连同原本的外部连线与嵌套子树树形结构一并还原。
+
+## 端口双向同步与自动模块名称
+
+- **IO 节点驱动父端口**：当在某个子系统图层内新增、删除 `Inport`/`Outport` 或修改其 `attrs/label/text` 时，`useGraphListener` 在 `node:added`、`node:removed` 与 `node:change:attrs` 结束时均会调度 `subsystem.schedulePortSync`（即 `setTimeout(0)` 调用 `syncParentSubsystemPorts`）。
+- **合法性保护与排序**：`validateIOLabels` 检查子系统内所有 IO 标签非空且全局互不重名（若用户在 `IONodeChangeAttrsHandler` 中误改为重名或空名称，会被即时拦截提示并回滚，必要时保留编辑状态）；`withSyncedSubsystemPorts` 同步重写父图层及 `subGraphs` 中对应子系统节点的端口列表，并在回到父图层时自动补齐并重算受影响的外部连线路由。
+- **自动模块名称与标签可见性**：`moduleLabelEvents` 在拖拽放置或复制节点时调用 `assignUniqueIOLabel` / `ensureLabelUnique` 自动递增尾缀防止重名；双击模块名称或右键可通过 `module-label-visibility` 在 `'auto' | 'show' | 'hide'` 三态间切换，其中勾选/取消「隐藏自动模块名称」直接更新 `useSubGraphStore.hideAutomaticModuleNames`，单个节点开关可见性时故意传 `{ undo: false }` 后手动触发 `syncGraph` 与 `recomputeDirty()`，使视图响应即时且不污染画布结构撤销栈。
+
+## 封装箭头与图像图标
+
+Link 为子系统与普通模块提供了统一且符合 Simulink 习惯的封装视觉与右键操作体系：
+
+- **尖锐黑色封装箭头**：调用 `useSubGraphStore.getState().addMaskToSubsystem(node)` 后，会在子系统节点的 `markup` 中注入 `MASK_SELECTOR`（`[data-mask="subsystem"]`）并写入 `maskArrowAttrs`——在节点角落渲染黑色尖锐多边形箭头图标（取代普通子系统默认的浅色标识）。
+- **封装箭头专属右键菜单**：在 `[data-mask="subsystem"]` 箭头元素上右键直接进入独立的 `'mask'` 上下文菜单，仅提供与封装相关的 4 项功能：**编辑封装 (feat)**（禁用占位）、**添加图标图像**（调用 `addSubsystemImage` 上传自定义封面）、**封装参数**（打开 `SubsystemParamWindow`）与**查看封装内部**（等价于双击或打开子系统图层）。
+- **节点「封装」统一子菜单**：对画布中任何模块或子系统右键，均有统一的「**封装**」二级菜单：
+  - 普通节点仅启用「添加图像」（当 `canSetModuleIcon` 为真时可用，底层调用 `canSetNodeIcon` 判断是否为 `body` 标签为 `rect` 的非注释节点）；「创建封装」「查看封装内部」「封装参数」「删除图像」在普通节点上保持禁用展示。
+  - 子系统节点在未封装前可点击「创建封装」，封装后自动解锁「封装参数」；若已设置自定义图标，则解锁「删除图像」（调用 `removeSubsystemImage` 还原自动生成的内容预览缩略图）。
+- **子系统缩略图策略**：常规子系统在开启内容预览（`isSubsystemContentPreviewEnabled`）且未设置自定义图像（`imageMode !== 'custom'`）时，会在退出子系统时调用 `snapshotToDataURL` 生成内部结构缩略图；此类自动生成的 `thumb` 与 `imageMode` 在保存脏检查函数 `isSameGraphModel` 中会被自动剥离忽略。
+
+## 封装参数定义与作用域传播
+
+每个带有封装的子系统均可声明一组键值对参数 `data.maskParam`，由 `SubsystemParamWindow` 进行编辑，由 `NodeParamWindow` 与 `mask-param` 引擎负责预览与最终求值。
+
+### 父作用域查找规则
+
+在模块内部参数栏或子系统封装参数栏中输入一个标识符（通过 `isMaskParamReference` 校验匹配 `/^[A-Za-z_]\w*$/`）时，底层调用 `getMaskScopes(subsystemId, subGraphs, overrides)` 从指定 `subsystemId` 出发沿着 `parentId` 链条逐级向根图层 `'root'` 收集所有带封装的子系统作用域（附带环形引用保护）：
+
+- **自底向上、首次命中即停**：`resolveMaskParamValue(value, subsystemId, subGraphs, overrides)` 从最近层（`index = 0`）开始寻找参数名；若找不到则继续向外查找；若在某一层找到了对应名字，但该层填写的值**本身又是一个标识符引用**，则继续向更外层（`index + 1` 起）递归解析（防止同层互指死循环），直到算出数字字面量或抛出 `MaskParamResolutionError`。
+- **防止自身遮蔽（关键设计）**：当打开某个**已封装子系统自身**的 `SubsystemParamWindow`（例如编辑外层 `SubA` 的参数并试图引用更外层 `RootSub` 的参数 `K`）时，弹窗评估传入的查找起点是 **`target.graphId`**（即 `SubA` 所在的父图层 ID）而非 `SubA` 自身的 `nodeId`——因此外层参数引用在父作用域中求解，绝不会被当前子系统同名字段错误遮蔽。
+
+### 严格数字校验与实时预览
+
+- **两类参数窗的边界区分**：
+  - **子系统封装参数窗 `SubsystemParamWindow`**：对每项封装参数的值通过 `resolveMaskParamValue(rawValue, target.graphId, subGraphs)` 执行实时 `validator` 校验，因此**封装参数本身的结果必须为合法数字常量**（直接字面量或逐级指向外层数字引用），匹配 `NUMERIC_PATTERN`（`/^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/`）且 `Number.isFinite` 为真，否则即时标红提示并抛出 `MaskParamResolutionError`。
+  - **普通模块参数窗 `BlockParamWindow`**：不对非引用输入强制执行数字字面量校验（除 `Sum`、`Add`、`Product` 的 `Inputs` 字段正则校验外，其余普通参数保留自由文本以兼容表达式交由后端求解）；仅当 `isMaskParamReference(currentValue)` 为真时调用 `resolveMaskParamValue` 计算解析值，并在输入框右侧渲染 `<span aria-label="解析值">` 实时预览（订阅 `useSubGraphStore` 中的 `subGraphs` 热更新）。
+- **一致性修剪**：`SubsystemParamWindow` 与 `BlockParamWindow` 在保存与读取时均对参数名和参数值统一执行 `.trim()`（下拉枚举选项参数 `paramOptions` 除外）。
+- **模型导出替换行为**：在仿真/编译提交前的 `resolveSubGraphMaskParams(subGraphs)` 阶段，会对整份 `subGraphs` 克隆副本执行静态替换——跳过所有下拉枚举型参数，对其余模块参数尝试调用 `resolveModuleParamValue`：成功求值则替换为数字字符串，未找到封装引用或非引用文本则保持原样输出交由后端求解器进一步校验处理；工作区内的原始引用表达式始终完好保留，不被覆盖。

@@ -1,10 +1,80 @@
 ---
-title: Link
-description: 基于 React + Vite 的前端应用
+title: Link 概览与架构
+description: 图形化建模、仿真与编译编辑器的整体分层、状态管理与核心数据结构
 ---
 
-Link 使用 React 构建界面，使用 Vite 进行开发与构建。这里作为 Link 的独立文档入口，后续按功能补充实现说明与开发接入方式。
+Link 是基于 Next.js（App Router）、Ant Design、AntV X6 与 `libavoid-js/x6` 构建的图形化建模与仿真编辑器。本文档面向开发者与代码检索场景，重点说明功能行为、交互机制、事件流转与关键符号名。
 
-**界面框架：[React](https://react.dev/learn)。**
+## 分层架构
 
-**开发与构建工具：[Vite](https://vite.dev/guide/)。**
+编辑器按职责划分为五个层次，各层通过 Zustand Store、X6 事件总线与 `Graph` 插件协作：
+
+1. **目录与工作区层**：入口路由渲染 `ExchangeClient`，通过 `useSyncExternalStore` 调用 `isPhoneDevice` 识别手机端；非手机端进入 `ExchangeWorkspace`（左侧或可切换位置的模型目录 `ExchangeDiagram`）并通过 `next/dynamic` 懒加载编辑器核心 `BlockDiagram`。模型列表与内容经 `listDiagramModels`、`getDiagramModel`、`saveModel` 等客户端方法读写，并由 `startModelDraftSession` 与 `useModelAutosave` 维护本地草稿与恢复能力。
+2. **图引擎与插件层**：由 `createGraph` 与 `createAndSetupGraph` 装配 AntV X6 `Graph`，挂载 `Snapline`、`Export`、`Selection`、`Scroller`、`ShiftResizeTransform`、`Clipboard`、`GraphHistory` 等插件，并通过 `X6patch`、`edgePixelSnap`、`EdgeEditTool`、`m2pVerticesTool`、`ratioAnchorTool`、`openAutoPan`、`openPinDragPaper` 等补丁与自定义工具接管正交路由、亚像素吸附、自由拖拽与按图层隔离的撤销/重做栈。
+3. **事件调度与交互层**：`useGraphListener` 通过 `registerListeners` 统一编排 X6 画布事件的业务执行顺序，并联合 `registerKeyboard`（快捷键与方向键移动）、`registerDomListener`（右键/修饰键手势）、`useCanvasActions`（互斥交互模式与触控点击）、`listenForFormatPainter`、`startAnnotationPlacement`、`startImageNodePlacement` 与 `VirtualKeyboard` 覆盖桌面与 iPad 触控端操作。
+4. **领域建模层**：围绕 `EntryGraphModel` 与 `SubGraphMap` 实现子系统嵌套与「展开」（`mergeToSubsystem` / `unmergeSubsystem`）、IO 端口双向同步（`syncParentSubsystemPorts`）、Simulink 风格封装箭头（`addMaskToSubsystem` / `maskArrowAttrs`）与父作用域数字参数传播（`resolveMaskParamValue` / `resolveSubGraphMaskParams`）、模块库元数据构建（`createBlockMetadata` / `createStencilService`）以及 `.slx` 模型导入管线（`readSlxModel` / `buildSlxModel`）。
+5. **求解与自动化层**：由 `buildGraphModelDTO` 经 `resolveSubGraphMaskParams` 与 `flatGraph` 将多层子系统展平为求解器 DTO，经 WebSocket（`startSimulation` / `startCompilation`）驱动实时仿真与本机编译，并将结果流式渲染到 `ScopeWindow`、`ScopeChart`（支持多示波器对齐与 CSV 导出）及 `SignalAnalysisPanel`；本机 Agent 自动化可通过 `registerCatalogPlacement` 挂载的 `window.linkBlockCatalog` 向画布注入模块。
+
+## 全局状态分布
+
+编辑器共使用十个 Zustand Store 以及一组不触发 React 重渲染的运行时标志位。
+
+### 核心状态仓库
+
+| Store 符号 | 核心状态与职责 |
+| --- | --- |
+| `useGraphStore` | 持有当前激活的 AntV X6 `Graph` 实例及画布缩放百分比 `zoom`（默认 `100`） |
+| `useSubGraphStore` | 维护模型名称 `modelName`、`hideAutomaticModuleNames`、`currentGraphId`、`currentPathIds`、`rootId`（固定 `'root'`）、`subGraphs`、保存快照 `savedSnapshot` / `savedConfig`、`isDirty` 标记与 `syncGraph` / `syncSubGraph` / `recomputeDirty` |
+| `useSubSystemTabStore` | 管理子系统顶部选项卡列表 `tabs`、当前激活 tab `activeKey`，以及各自独立的前进/后退历史栈（`navigateWithin`、`openOrSwitch`、`closeTab`、`closeOtherTabs`、`reorderTabs`、`goBack`、`goForward`、`goUp`、`removeHistory`） |
+| `useConfigStore` | 使用 `zustand/middleware` 的 `persist` 持久化为 `'antv-link-config'`，保存 `canvasFonts`、`sidebarPosition`（`'left' \| 'right'`）、`moduleLabelGap`、`moduleLabelSize`、`historyNoticeEnabled`、`autoLayoutAlgorithm`（`'dagre' \| 'elk' \| 'signal'`）、`betaGroupEnabled`、`localSolverDebugEnabled`、`localSolverPort`、`printDtoEnabled`、`stencilDefaultExpand`、`stencilPreviewEnabled`、`selectionMovingRouterFallbackEnabled`、`hiddenStencilGroups` |
+| `useInterpreterStore` | 维护当前模型的仿真与编译参数 `config: InterpreterConfig`（默认 `DEFAULT_INTERPRETER_CONFIG`），变更时自动触发 `useSubGraphStore.getState().recomputeDirty()` |
+| `useSimulationStore` | 维护 `isRunning`、`progress`、`results`、`config`、`error` 与当前打开的示波器 ID 列表 `openScopeIds` |
+| `useFloatingWindowStore` | 按 `graphId` 隔离管理悬浮窗 `windows` 与 `activeIds`，控制 `zIndex`（基准 `FLOATING_WINDOW_Z_INDEX_BASE = 50`）、最小化/恢复、任务栏锚点与焦点迁移 |
+| `useBottomPanelStore` | 控制底部可折叠面板的已打开页签 `openTabs`、当前激活页 `activeTab`（`'search' \| 'hierarchy' \| 'signal-analysis'`）与显隐 `visible` |
+| `useHistoryParamNoticeStore` | 记录撤销/重做触发的模块参数/属性变更通知队列 `notice`（含递增 `revision` 以防定时器误清） |
+| `useNcslabContextStore` | 接收并校验来自宿主平台的 `NCSLAB_CONTEXT_INIT` 上下文消息，保存用户 `id` 与管理员标识 `isAdmin` |
+
+### 运行时非响应式标志
+
+为避免高频指针移动或键盘操作触发 React 渲染，画布交互层使用模块级可变绑定配合显式 setter（由 `endModelEditorSession` 调用 `resetCanvasInteraction` 统一重置）：
+
+- `isSelectionByKey`：标记当前选中是否由方向键导航产生，用于区分"方向键选模块"与"方向键平移模块"
+- `pasteTarget`：记录画布最近点击的画布坐标 `{ x, y }`，供快捷键粘贴对齐锚点
+- `activeToolEdgeId`：约束同一时刻仅允许一条连线展示悬停工具或激活工具
+- `rightEdgeDragging`：右键从边上拉出分支期间临时设为 `true`，供 X6 `interacting.edgeMovable` 回调读取
+- `currentNode`：当前指针所在的节点引用，配合 10px 容差控制 `ShiftResizeTransform` 工具显隐
+- `isTransforming`：标记当前是否处于拖拽缩放或旋转过程中，防止中途清理 Transform 控件
+
+## 核心数据模型
+
+编辑器持久化与导出的完整模型内容定义为 `ModelContent`，即 `{ graphModel: EntryGraphModel, config: InterpreterConfig }`：
+
+- **图模型入口 `EntryGraphModel`**：包含 `currentGraphId`、`rootId`（固定 `'root'`）、全局自动名称隐藏开关 `hideAutomaticModuleNames`（默认 `true`），以及以图 ID 为键的平坦映射 `subGraphs: SubGraphMap`。
+- **子图层项 `SubGraphItem`**：每条记录保存 `id`、`name`、`deep`（根层为 `0`，每深入一层子系统加 `1`）、`parentId`（根层为 `null`）、直接子系统列表 `childrenIds` 与本层 X6 图序列化结果 `graphJson: GraphJSON`。
+- **序列化压缩与脏检查**：`exportEntryGraphModel` 与快照生成统一通过 `zipGraphModelJson` 递归移除对象中的 `null` 与 `undefined` 字段。`isSameGraphModel` 在对比 `left` 与 `right` 是否等价时，会统一将 `currentGraphId` 归一化为 `'root'`，并忽略 `imageMode !== 'custom'` 子系统的自动预览 `attrs.thumb` 与 `data.imageMode`；因此单纯切换查看子系统或自动刷新缩略图不会导致 `isDirty` 变为 `true`。
+
+## 文档导航
+
+<Cards>
+  <Card title="工作区、目录与草稿" href="/docs/link/workspace">
+    模型列表双栏共享权限、本地草稿防冲突与崩溃恢复、悬浮窗栈及全局设置项说明。
+  </Card>
+  <Card title="图引擎、事件与插件" href="/docs/link/graph-engine">
+    X6 装配、useGraphListener 事件顺序、ignore/undo 语义、9 个核心插件与补丁、视口与小地图。
+  </Card>
+  <Card title="快捷键、鼠标手势与画布操作" href="/docs/link/interactions">
+    快捷键全表、方向键双模式、Ctrl+Click 连线、右键分支与复制、插线、剪贴板、自动布局与格式刷。
+  </Card>
+  <Card title="触控、iPad 与虚拟键盘" href="/docs/link/touch-and-mobile">
+    手机端拦截、500ms 长按菜单与套索、触控"从此模块连线"流程及悬浮虚拟键盘派发机制。
+  </Card>
+  <Card title="子系统、封装与参数传播" href="/docs/link/subsystems-and-masks">
+    多选项卡历史、合并与 unmergeSubsystem 展开、IO 双向同步、封装箭头、图像图标与作用域解析。
+  </Card>
+  <Card title="模块库、SLX 导入与面板" href="/docs/link/catalog-slx-and-panels">
+    Prisma 8 目录加载、Stencil 拖拽预览、Simulink SLX 安全解析与信号流重构、底栏三面板。
+  </Card>
+  <Card title="求解器、示波器与 Agent" href="/docs/link/simulation-and-agent">
+    buildGraphModelDTO 管线、仿真与编译 WebSocket 协议、多 Scope 对齐 CSV 导出与 Eve 注入入口。
+  </Card>
+</Cards>

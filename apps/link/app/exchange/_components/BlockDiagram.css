@@ -1,0 +1,504 @@
+@keyframes edge-dash-flow {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.x6-edge, .link-edge-line-preview) > path[stroke-dasharray='6 4'] {
+    animation: edge-dash-flow 30s infinite linear;
+  }
+}
+
+.link-cell-copy-preview,
+.link-cell-copy-preview * {
+  pointer-events: none !important;
+}
+
+/* 注册可动画的自定义属性，用于滚动条 thumb 渐显/渐隐 */
+/* Chrome 85+ 支持；transition 写在父元素上，避免伪元素 transition 不触发的已知问题 */
+@property --x6-thumb-alpha {
+  syntax: '<number>';
+  initial-value: 0;
+  inherits: true;
+}
+
+/* 版心 */
+.workspace-splitter > .workspace-sidebar-panel {
+  display: flex;
+  flex-shrink: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.workspace-splitter > .canvas-panel-host {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.workspace-sidebar-tabs {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--workspace-tabs-width);
+  border-top: 1px solid var(--stencil-border);
+  background: var(--bg-app);
+  box-shadow: inset -1px 0 0 var(--stencil-border);
+}
+.workspace-sidebar-footer {
+  margin-top: auto;
+  padding-bottom: 4px;
+}
+.workspace-sidebar-action.ant-btn {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border-radius: 0;
+  font-size: 18px;
+  touch-action: manipulation;
+}
+.workspace-sidebar-action.ant-btn:focus-visible {
+  outline-offset: -2px;
+}
+.workspace-sidebar-tab.ant-btn {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border-radius: 0;
+  touch-action: manipulation;
+}
+.workspace-sidebar-tabs .workspace-sidebar-tab.ant-btn[aria-expanded='true'],
+.workspace-sidebar-tabs
+  .workspace-sidebar-tab.ant-btn[aria-expanded='true']:is(:hover, :active) {
+  background: var(--card);
+  box-shadow: inset 2px 0 0 var(--color-primary);
+}
+.workspace-sidebar-tab.ant-btn:focus-visible {
+  outline-offset: -2px;
+}
+.workspace-stencil-content {
+  flex: 1 1 var(--workspace-stencil-width);
+  min-width: 0;
+  height: 100%;
+}
+.workspace-stencil-content[inert] {
+  flex-shrink: 0;
+  visibility: hidden;
+}
+.workspace-sidebar-resizer {
+  position: relative;
+  flex: 0 0 4px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  transition: background 0.3s ease;
+}
+.workspace-sidebar-resizer::before {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+.workspace-sidebar-resizer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 20px;
+  border-radius: 1px;
+  background: var(--border);
+  transform: translate(-50%, -50%);
+  transition: background 0.3s ease;
+}
+.workspace-sidebar-resizer:hover {
+  background: rgba(22, 119, 255, 0.18);
+}
+.workspace-sidebar-resizer:hover::after {
+  background: rgba(22, 119, 255, 0.45);
+}
+.workspace-sidebar-resizer--active {
+  background: rgba(22, 119, 255, 0.32);
+}
+.workspace-sidebar-resizer--active::after {
+  background: #57a2e0;
+}
+.workspace-sidebar-resizer--disabled {
+  cursor: default;
+  pointer-events: none;
+}
+.workspace-sidebar-resizer--disabled::after {
+  display: none;
+}
+.diagram-wrapper {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  padding: 8px 12px 0 0;
+  overflow: hidden;
+  background-color: var(--workspace-background);
+  /* background-color: rgb(240, 240, 240); */
+  user-select: none;
+  /* 折叠/展开动画：仅在非拖拽状态下过渡 */
+}
+.diagram-wrapper > .ant-splitter-panel:first-child {
+  /* transition: flex 0.4s ease-out; */
+}
+.diagram-wrapper {
+  /* 拖拽时取消过渡，保证跟手 */
+}
+.diagram-wrapper:has(.ant-splitter-bar-dragger-active)
+  > .ant-splitter-panel:first-child {
+  transition: none;
+}
+.diagram-wrapper .panel-splitter__panel--hidden,
+.diagram-wrapper .ant-splitter-bar:has(+ .panel-splitter__panel--hidden),
+.diagram-wrapper .panel-splitter__panel--hidden + .ant-splitter-bar {
+  display: none;
+}
+.diagram-wrapper {
+  /* 右侧区域（Splitter.Panel 内容） */
+}
+.diagram-wrapper .diagram-canvas-area {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  margin-left: 8px;
+}
+.diagram-wrapper .canvas-panel-host {
+  min-width: 0;
+}
+.diagram-wrapper.workspace-splitter--sidebar-right {
+  flex-direction: row-reverse;
+  padding: 8px 0 0 12px;
+}
+.workspace-splitter--sidebar-right > .workspace-sidebar-panel {
+  flex-direction: row-reverse;
+}
+.workspace-splitter--sidebar-right .workspace-sidebar-tabs {
+  box-shadow: inset 1px 0 0 var(--stencil-border);
+}
+.workspace-splitter--sidebar-right
+  .workspace-sidebar-tabs
+  .workspace-sidebar-tab.ant-btn[aria-expanded='true'],
+.workspace-splitter--sidebar-right
+  .workspace-sidebar-tabs
+  .workspace-sidebar-tab.ant-btn[aria-expanded='true']:is(:hover, :active) {
+  box-shadow: inset -2px 0 0 var(--color-primary);
+}
+.diagram-wrapper.workspace-splitter--sidebar-right .diagram-canvas-area {
+  margin-left: 0;
+  margin-right: 8px;
+}
+.diagram-wrapper {
+  /* 顶部工具栏 */
+}
+.diagram-wrapper .paper-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 45px;
+  padding: 0 8px;
+  margin-bottom: 8px;
+  overflow: clip;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-app) 94%, var(--stencil-border) 6%) 0%,
+    color-mix(in srgb, var(--bg-app) 76%, var(--stencil-border) 24%) 100%
+  );
+  border: 1px solid var(--stencil-border);
+  border-bottom-color: var(--stencil-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--bg-app) 88%, transparent),
+    0 2px 3px color-mix(in srgb, var(--color-text) 8%, transparent);
+  flex-shrink: 0;
+}
+.diagram-wrapper .paper-toolbar > .ant-space {
+  flex-shrink: 0;
+}
+.diagram-wrapper .paper-toolbar .ant-divider-vertical {
+  border-color: var(--stencil-border-strong);
+}
+.diagram-wrapper {
+  /* 画布区域主体（T 字型布局：左侧工具栏 + 画布列） */
+}
+.diagram-wrapper .diagram-body {
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.diagram-wrapper {
+  /* diagram-body 与 bottom-panel 共用的纵向分隔布局。 */
+}
+.diagram-wrapper .diagram-vertical-splitter {
+  min-height: 0;
+  flex: 1;
+  /* Paper 与 SplitterBar 保持间距，SplitterBar 直接贴住 BottomPanel。 */
+}
+.diagram-wrapper .diagram-vertical-splitter > .ant-splitter-panel:first-child {
+  padding-bottom: 8px;
+}
+.diagram-wrapper .bottom-panel-host {
+  min-height: 0;
+}
+.diagram-wrapper {
+  /* 导航横条 + paper，宽度独占剩余空间 */
+}
+.diagram-wrapper .diagram-canvas-right {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.diagram-wrapper .diagram-canvas-frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgb(130, 135, 144);
+}
+.diagram-wrapper {
+  /* 画布容器 */
+}
+.diagram-wrapper .paper-container {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  container: paper / inline-size;
+  background-color: #ffffff;
+  --paper-scrollbar-v-top: 0px;
+  --paper-scrollbar-v-height: 28px;
+  --paper-scrollbar-h-left: 0px;
+  --paper-scrollbar-h-width: 28px;
+}
+
+.paper-container [data-module-label-visibility='hide'],
+.paper-container[data-hide-automatic-module-names='true']
+  [data-module-label-visibility='auto'] {
+  visibility: hidden;
+}
+
+.paper-container[data-hide-automatic-module-names='true']
+  :is(
+    .x6-node:hover [data-module-label-visibility='auto'],
+    [data-module-label-visibility='auto']:focus-within,
+    [data-module-label-visibility='auto'][data-module-label-drag-visible]
+  ) {
+  visibility: visible;
+  color: rgb(0 147 255) !important;
+  fill: rgb(0 147 255) !important;
+}
+
+.paper-container[data-hide-automatic-module-names='true']
+  .x6-node:hover
+  [data-module-label-visibility='auto']:not(
+    :focus-within,
+    [data-module-label-drag-visible]
+  ) {
+  transition: visibility 0s 600ms;
+}
+
+.diagram-wrapper .paper-container .x6-graph-scroller {
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+.diagram-wrapper .paper-container::before,
+.diagram-wrapper .paper-container::after {
+  content: '';
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+.diagram-wrapper .paper-container.has-paper-v-scrollbar::before {
+  top: var(--paper-scrollbar-v-top);
+  right: 0;
+  width: 6px;
+  height: var(--paper-scrollbar-v-height);
+}
+.diagram-wrapper .paper-container.has-paper-h-scrollbar::after {
+  left: var(--paper-scrollbar-h-left);
+  bottom: 0;
+  width: var(--paper-scrollbar-h-width);
+  height: 6px;
+}
+.diagram-wrapper .paper-container.is-scrolling::before,
+.diagram-wrapper .paper-container.is-scrolling::after {
+  opacity: 1;
+  transition: none;
+}
+.diagram-wrapper .paper-container .x6-graph-scroller-background {
+  background-color: #ffffff;
+}
+.diagram-wrapper .paper-container .x6-graph-scroller {
+  overflow: scroll !important;
+  touch-action: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* transition 写在父元素上，驱动 --x6-thumb-alpha 变化 */
+  /* 类移除时 500ms 渐隐；类添加时立即显示 */
+  --x6-thumb-alpha: 0;
+  transition:
+    --x6-thumb-alpha 500ms ease,
+    opacity 180ms ease;
+}
+.diagram-wrapper .paper-container .x6-graph-scroller.is-scrolling {
+  --x6-thumb-alpha: 1;
+  transition: none; /* 出现时无延迟 */
+}
+.diagram-wrapper .paper-container .x6-graph-scroller {
+  /* --- WebKit --- */
+}
+.diagram-wrapper .paper-container .x6-graph-scroller::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.diagram-wrapper .paper-container .x6-widget-selection-box {
+  border: none !important;
+  box-shadow: none !important;
+  background: none !important;
+}
+.diagram-wrapper .paper-container .x6-widget-selection-inner {
+  box-sizing: border-box !important;
+  margin: 0;
+  padding: 0;
+  border: 2px dashed #000;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.diagram-wrapper .paper-container .x6-widget-selection-content {
+  z-index: 1;
+  inset: auto 8px 8px auto;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  pointer-events: auto;
+}
+.diagram-wrapper
+  .paper-container
+  .x6-widget-selection-rubberband
+  .x6-widget-selection-content {
+  display: none;
+}
+.x6-selection-action-button {
+  display: block;
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 1px solid #a4c8ca;
+  border-radius: 6px;
+  background: #f8fdfd;
+  color: #31565a;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .x6-selection-action-button:hover {
+    border-color: #75a8ab;
+    background: #eaf8f8;
+  }
+}
+.x6-selection-action-button:active {
+  background: #d9f1f1;
+}
+.x6-selection-action-button:focus-visible {
+  outline: 2px solid #246b71;
+  outline-offset: 2px;
+}
+.diagram-wrapper .paper-container .link-outline-node {
+  filter: var(--link-outline-node-filter);
+}
+.diagram-wrapper .paper-container .link-outline-edge,
+.diagram-wrapper .paper-container .link-outline-marker {
+  stroke: var(--link-outline-color);
+}
+.diagram-wrapper .paper-container .link-outline-annotation {
+  fill: var(--link-outline-color);
+  fill-opacity: 1;
+  filter: none;
+}
+.diagram-wrapper .paper-container {
+  /* 单选框只标识当前 Cell，让鼠标事件穿透到 NodeView。 */
+  /* 多选时 Selection box 继续接管整体拖动。 */
+}
+.diagram-wrapper
+  .paper-container
+  .x6-widget-selection-inner[data-selection-length='1']
+  ~ .x6-widget-selection-box {
+  pointer-events: none !important;
+}
+.diagram-wrapper .paper-container .x6-widget-transform {
+  border: none;
+}
+.diagram-wrapper
+  .paper-container[data-canvas-mode='format-painter']
+  :is(
+    .x6-widget-selection-box,
+    .x6-widget-selection-inner,
+    .x6-widget-selection-content
+  ) {
+  pointer-events: none !important;
+}
+.paper-container[data-canvas-mode='format-painter'] {
+  --format-painter-cursor: not-allowed;
+
+  &[data-format-painter-target] {
+    --format-painter-cursor: url('/iconfont/format-painter.svg') 8 13, copy;
+  }
+
+  &,
+  & * {
+    cursor: var(--format-painter-cursor) !important;
+  }
+}
+.diagram-wrapper {
+  /* 与 paper-container 同级的可扩展底部面板。 */
+}
+.diagram-wrapper .bottom-panel {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+}
+.diagram-wrapper .bottom-panel > .ant-tabs-nav {
+  min-height: 34px;
+  margin: 0;
+  padding-inline: 8px 4px;
+}
+.diagram-wrapper .bottom-panel .ant-tabs-content-holder,
+.diagram-wrapper .bottom-panel .ant-tabs-content,
+.diagram-wrapper .bottom-panel .ant-tabs-tabpane-active {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+/* Splitter 分隔栏：hover 蓝色，active/dragging 时 ::before 用浅蓝替换 antd 默认浅绿 */
+.diagram-splitter-dragger {
+  --ant-control-item-bg-active-hover: #57a2e0;
+  transition: background 0.3s ease;
+}
+.diagram-splitter-dragger:hover {
+  background: rgba(22, 119, 255, 0.18) !important;
+}
+.diagram-splitter-dragger:hover:not(.ant-splitter-bar-dragger-active)::before {
+  background: rgba(22, 119, 255, 0.32) !important;
+}
+.diagram-splitter-dragger:active {
+  background: rgba(22, 119, 255, 0.32) !important;
+}

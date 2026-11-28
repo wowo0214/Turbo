@@ -1,0 +1,146 @@
+---
+title: 快捷键、鼠标手势与画布操作
+description: 全量快捷键、方向键双模式步进与导航、鼠标右键与修饰键手势、拖放插线、剪贴板、自动排列与画布工具
+---
+
+本页完整记录 Link 桌面端的键盘快捷键、方向键双模式、鼠标与修饰键手势、双端交互入口、连线插入、自动布局及右键菜单矩阵。
+
+## 键盘注册与输入保护
+
+快捷键系统由 `registerKeyboard(graph)` 以 X6 插件 `'link-keyboard'` 挂载：
+
+- **焦点宿主**：优先在 `scroller?.container`（退化为 `graph.container`）上设置 `tabIndex = -1` 以便接收键盘事件（销毁时还原原 `tabindex`），并在画布 `cell:mouseup` / `blank:mouseup` 时通过 `focusCanvas(graph)` 自动回焦（点击表单控件时除外）。
+- **IME 与控件过滤**：`isComposingKey(event)` 兼容检查 `event.isComposing || event.keyCode === 229`（规避 Safari 中文输入法吞键问题）；`isKeyboardControl(target)` 跳过 `contentEditable` 及位于 `input`、`textarea`、`select`、`button`、`a[href]`、`dialog`、`[role="dialog"]`、`[role="combobox"]`、`[role="menuitem"]`、`[role="textbox"]` 内部的目标。
+- **主修饰键判定**：`commonService.getPrimaryModifierKey()` 在 `/^(mac|ipad|iphone|ipod)/i` 平台返回 `'metaKey'`（`Cmd`），其余平台返回 `'ctrlKey'`（`Ctrl`），下文统一简称为 **`Primary`**；若同时按下 `ctrlKey` 与 `metaKey` 则整体拒绝响应。
+- **快捷键动作收尾**：所有非连续类快捷键通过 `runKeyAction` 执行前都会默认阻止浏览器行为、忽略长按连发（`event.repeat`），并立即调用 `finishKeyboardMove(graph)` 提交尚未结束的方向键移动批次。
+
+## 快捷键全表
+
+| 按键组合 | 作用域与触发条件 | 执行行为与调用链 |
+| --- | --- | --- |
+| `Primary + s` | 画布焦点内，无 `Shift`/`Alt` | 触发画布事件 `SAVE_MODEL_EVENT`（`'model:save'`）保存模型 |
+| `Primary + b` | 画布焦点内，无 `Shift`/`Alt` | 触发画布事件 `COMPILE_MODEL_EVENT`（`'model:compile'`）启动编译 |
+| `Primary + c` | 画布焦点内，无 `Shift`/`Alt` | `copySelection(graph)` 复制选中节点及内部关联连线/子系统 |
+| `Primary + v` | 画布焦点内，无 `Shift`/`Alt` | `pasteAndSelect(graph)` 粘贴到 `pasteTarget` 或递进偏移 `32px` |
+| `Primary + x` | 画布焦点内，无 `Shift`/`Alt` | `cutSelection(graph)` 在 `'cut'` 批处理中复制并调用 `removeCellsWithSubGraphHistory` 删除 |
+| `Primary + a` | 画布焦点内，无 `Shift`/`Alt` | 画布非空时 `graph.resetSelection(graph.getCells())` 全选 |
+| `Primary + z` | 画布焦点内，无 `Shift`/`Alt` | `graph.undo()` 撤销当前图层最近一条历史 |
+| `Primary + Shift + z` | 画布焦点内，无 `Alt` | `graph.redo()` 重做 |
+| `Ctrl + y` | 仅 Windows/Linux（`primaryModifierKey === 'ctrlKey'`） | `graph.redo()` 重做 |
+| `Primary + f` | 全局 `document`（仅跳过 IME 与 `[inert]` 对话框） | 切换底部面板 `useBottomPanelStore.togglePanel('search')` |
+| `Delete` / `Backspace` | 画布焦点内，非文本控件 | `removeCellsWithSubGraphHistory` 删除选中图元并清空选中 |
+| `Escape` | 全局模式与浮窗监听 | 由 `useCanvasActions`、`AnnotationEditor`、`AddBlockCommand` 各自取消当前放置/编辑态 |
+| 轻击 `Space` | 按下与松开均在画布内且未按过组合键 | `zoomToFit(graph)`（即 `zoomToFitWithVirtual`，`scaleGrid: 0.05, padding: 20`） |
+| 按住 `Space + 方向键` | 支持长按连发 | 按每次 `5 * GRAPH_GRID`（`50px`）平移 `Scroller` 视口 |
+| 按住 `Space + =` 或 `+` | 允许带 `Shift`（打出 `+` 号），支持连发 | `graph.zoom(0.1)` 放大视图 |
+| 按住 `Space + -` | 支持连发 | `graph.zoom(-0.1)` 缩小视图 |
+| 按住 `Space + 0` | 画布内 | `graph.zoomTo(1)` 重置为 `100%` |
+| 按住 `Space + g` | 画布内 | `zoomToFit(graph)` 全图适应视口 |
+| 按住 `Space + f` | 存在选中图元时 | `graph.zoomToRect(bounds, { padding: 20 })` 缩放聚焦选中范围 |
+| `Ctrl/Meta + 滚轮` | 指针位置为中心 | 沿 `WHEEL_ZOOM_LEVELS` 阶梯（`0.5` 到 `5`）缩放视图 |
+
+<Callout>
+按住 `Space` 的状态会在 `focusout`（物理空格）、`window.blur` 与 `document.visibilitychange` 时自动清除，防止切屏后卡在空格组合模式。
+</Callout>
+
+## 方向键双模式与批处理
+
+当未按住 `Space` 且聚焦在画布内时，方向键允许长按连发（`event.repeat`），并根据当前选中状态与 `isSelectionByKey` 切换两种完全不同的模式：
+
+### 模式一：移动选中模块
+
+- **触发条件**：当前画布至少选中了一个节点且 `!isSelectionByKey`。
+- **步进与坐标更新**：每次按键按网格步长 `GRAPH_GRID`（`10px`）构造平移向量 `MOVE_STEP[direction]`，通过 `node.setPosition(x + dx, y + dy)` 更新位置。
+- **动态路由**：`createKeyboardMoveHandler` 将移动过程中新波及到的连线纳入集合 `movingEdges` 并调用 `captureEdgeRoutes(..., { gesture: true })`，随后按需等待 `ensureRoutingReady()`，在每帧 `requestAnimationFrame` 内对所有关联连线调用 `routeEdgesImmediately(graph, edges, { reason: 'node' })`（WASM 路由尚未就绪时回退为 `fallbackEdgeToManhattan`）。
+- **批处理聚合与即时落盘**：首次按下方向键时调用 `graph.startBatch('move')`；松键后由 `debounce(finish, 700)` 在静止 **`700ms`** 后 flush 挂起路由、调用 `finishEdgeRoutes` 并 `stopBatch('move')` 合成为单条历史记录。若在此前用户按下了其他快捷键、发生 `window.pointerdown`（捕获阶段）、`window.blur`、画布 `focusout` 或离开编辑器（`endModelEditorSession`），都会立即调用 `finishKeyboardMove(graph)` 强制结束并提交当前批次。
+
+### 模式二：键盘无鼠标导航选中
+
+- **触发条件**：未选中任何细胞（或当前本就处于 `isSelectionByKey` 模式）且未选中边。
+- **邻接查找**：`findNeighbor` 从当前参考节点中心出发，筛选在指定方向半平面内（如上方向 `dy < 0`、右方向 `dx > 0`）欧几里得距离 `Math.hypot` 最近的模块；若尚无选中模块则默认选中第一个节点 `nodes[0]`。
+- **视觉高亮与清除**：置 `setIsSelectionByKey(true)`，选定目标节点并添加 `'boundary'` 工具（`{ undo: false }`，不进撤销栈），同时调用 `scroller?.scrollToCell(neighbor)` 滚动入视口。一旦后续发生非键盘引发的选中变更、点击节点或点击空白画布，`isSelectionByKey` 即刻复位并清除所有 `'boundary'` 边框工具。
+
+## 鼠标手势与快捷连线
+
+原生捕获级指针与鼠标手势集中在 `createMouseGestureHandlers` 中，并由 `registerDomListener` 统一挂接。手势入口仅响应 **鼠标右键（`button === 2`）** 或 **`Primary + 左键`（`button === 0 && e[primaryModifierKey]`）**，**不支持** `Alt + 拖拽` 复制模块。系统同时忽略 `.x6-port` 与表单输入区上的事件，并临时扩展 `graphView.guard` 放行边上的右键按下事件以便 X6 派发 `edge:mousedown`。
+
+### Ctrl/Cmd 点击快速连线
+
+当对模块节点按下 `Primary + 左键` 且在松开鼠标时指针移动距离未达到 `RIGHT_DRAG_COPY_THRESHOLD`（`5px`），未触发克隆或插线预览时，手势进入 `finishCtrlClick`：
+
+- **前置条件**：按下前画布上已**单独选中恰好 1 个模块节点**（作为 `connectionSourceNode`），且松开坐标仍落在当前点击节点 `targetNode` 的 `getBBox()` 范围内。
+- **执行动作**：调用 `connectAvailablePorts(graph, connectionSourceNode, targetNode)` 自动匹配可用端口建立正交连线。
+
+### 边上拉出分支线
+
+当在非红色预览边（且未点中端点箭头或 `action !== 'drag-arrowhead'`）触发 `edge:mousedown` 时启动 `'edge-branch'` 手势：
+
+- **起手方式**：`Primary + 左键` 按下时通过 `queueMicrotask` 立即开启分支拉线；`右键` 按下时需拖拽移动至少 **`5px`** 才启动，若未超过 `5px` 则保持为普通右键点选并在松开后补发右键菜单。
+- **内部桥接**：调用 `startEdgeBranch` 临时禁用 `Scroller` 拖曳（`togglePanning(false)`），开启 `'add-edge'` 批处理，以 `edgeView.getClosestPointRatio(startPosition)`（兜底 `0.5`）计算比例锚点创建红色虚线预览边，接着执行 `prepareArrowheadDragging('target', { isNewEdge: true, fallbackAction: 'remove' })` 与 `transferEdgeMouseBatch` 移交拖拽控制权，隐藏父边悬停工具并设 `setRightEdgeDragging(button === 2)`。
+- **松开完成**：`mouseup` 后经 `setTimeout(..., 0)` 调用 `finishEdgeBranch`，若成功落到目标节点则调用 `routeEdge(edge, { reason: 'connect' })` 路由并结束 `'add-edge'` 批处理；若中途取消则执行 `finishInterruptedEdgeMouseDrag` 清理临时边并还原选区。
+
+### 右键或修饰键拖拽复制
+
+在单个模块或 `.x6-widget-selection-inner` 多选框上触发，超过 `5px` 位移后进入克隆：
+
+- **单模块复制**：直接克隆节点加入画布（`addCopiedCells`）并设为当前选区，鼠标移动时以 `{ ignore: true }` 实时随动并驱动 `updateEdgeInsertionPreview` 支持"拖拽副本直接插线"；松开时优先 `commitEdgeInsertion`，否则执行 `connectNearbyPreviewPorts` 与 `routeNodeEdges`。
+- **多图元/带连线复制**：不在模型层立即创建实体节点，而是在 `graph.view.overlay` 中挂载 SVG 克隆组 `<g class="link-cell-copy-preview">`，借助 `requestAnimationFrame` 平滑平移预览（多于 1 个节点时暂时隐藏 `.x6-widget-selection` 选框）；松开时调用 `cloneSelectedCells(..., { preserveRoutes: true })`、`addCopiedCells(..., { groupCopy: true })` 写入画布、刷新渲染并 `restoreBranchJoins`。
+
+### 延迟右键菜单防误触
+
+只要用户以右键（`button === 2`）按下，捕获阶段会记录并暂时吞掉系统原生 `contextmenu`。若松开时未超过 `5px` 且未进入任何手势拖拽，则在 `setTimeout(..., 0)` 之后手动向原目标补派一次合成 `MouseEvent('contextmenu')` 弹出画布菜单；一旦产生过拖拽或中途取消，则置 `suppressLateContextMenu = true` 彻底屏蔽本次右键菜单。
+
+## 双击打开与快速放置
+
+`handleBlankDoubleClick` 与 `handleNodeDoubleClick` 处理画布与图元的双击路由：
+
+- **双击空白画布**：调用 `interactiveService.openAddBlockCommand(x, y, clientX, clientY)`，在指针附近（视口边界内 `336×384`）弹出快速添加搜索浮层 `AddBlockCommand`，选中模块后通过 `addNodeFromBlock` 对齐网格落盘。
+- **双击节点**：
+  - `GUARD_BLOCK_TYPES`（子系统）：委派 `onDoubleClick` 进入下一层子图视图。
+  - `blockType` 大小写不敏感等于 `'scope'`：打开对应 `ScopeWindow`（若双击点在 `.${MODULE_LABEL_CLASS}` 模块文字标签上则跳过以保留原地改名体验）。
+  - `'Annotation'`：调用 `editAnnotationNode` 弹出悬浮注释编辑框。
+  - `'ImageNode'`：调用 `selectImageForNode` 选择本地图片替换画布图像。
+  - 其他计算模块：打开参数设置窗（含封装的子系统进入 `SubsystemParamWindow`，普通模块进入 `BlockParamWindow`，同样排除模块名称标签区域）。
+
+## 拖拽插线机制
+
+当从左侧库面板拖入模块（`startEdgeInsertionPreview`）或在画布内拖动模块（`nodeMovingHandler`）经过已有连线时，会触发自动插线：
+
+- **节点条件**：节点必须通过 `getInsertPorts`，即同时具备**恰好 1 个 `in` 端口与 1 个 `out` 端口**；若节点已存在于画布中，当前还不能带有任何非预览连线。同时在普通 `node:mousemove` 阶段若检测到 `canInsertNodeOnEdge` 为真，会刻意跳过实时避让布线，避免目标连线提前躲开待插入模块。
+- **目标边条件**：`isInsertTargetValid` 要求目标边不是预览边、线条颜色非 `RED`、属于完整节点连线（`isCompleteNodeEdge`）、尚无分支（`!hasBranch`）、满足 `out -> in` 端口方向且分别与新节点两端通过 `isConnectionValid` 校验，且节点中心与连线最近点距离处于 `SNAP_RADIUS` 内。
+- **预览阶段**：隐藏原目标边（`line/visibility: 'hidden'`, `{ ignore: true, undo: false }`），将待插节点吸附对齐到最近点（`snapNode`），同时生成两条带有 `INSERT_PREVIEW: true` 与 `previewLinkAttrs` 的临时预览边，状态存入 `edgeInsertionPreviews` `WeakMap` 并实时调用 `routeEdges(..., { reason: 'preview' })`（库面板拖入的节点借助 `edgeInsertionPreviewTerminals` 维护虚拟端口坐标）。
+- **提交与历史一致性**：落点触发 `commitEdgeInsertion` 时先清理预览并开启 `'insert-node-on-edge'` 批处理；若节点是画布内原本已有且在预览阶段用 `{ ignore: true, undo: false }` 提前吸附了位置，提交前会**先静默恢复 `positionBeforeSnap`**，再以 `recordPosition = true` 执行一次正式吸附 `snapNode`，从而保证 X6 撤销栈能准确记下节点从原始坐标到插线位置的位移；最后重接 `targetEdge` 的 `source` 并补建保留原 `lineStyle` 的上游边 `upstream`，统一按 `reason: 'insert'` 路由。
+
+## 剪贴板、跨层复制与删除
+
+- **克隆与游离端处理**：`cloneSelectedCells` 使用 `graph.model.getSubGraph(nodes)` 与选中图元全集；若一条被复制的边只有一端节点在选中集内（或开启 `preserveRoutes`），会把未复制的一端转换为固定画布坐标并保留路由拐点与 `'normal'` 路由器；遇到子系统节点时，`copySubsystemTrees` 通过 `captureSubGraphHistory` 附带整个子系统后代结构。
+- **跨层子系统粘贴与撤销**：`pasteAndSelect` 计算对齐点（优先 `contextTarget ?? pasteTarget` 对齐节点或边坐标最小左上角，否则按 `PASTE_OFFSET = 32` 递进偏移）。若剪贴板包含 `clipboardSubsystem` 或 `detachedSubsystemPort`，`addCopiedCells` 会调用 `cloneSubsystemTree` 为整棵子系统树重新生成 UUID、依据新容器 `parentDepth` 偏移 `deep`、重写子系统端口来源（`remapSubsystemPortOrigins`）与跨层游离端口绑定（`remapDetachedSubsystemPort`），随后写入 `useSubGraphStore` 并以 `{ ignore: true, [SUBGRAPH_HISTORY_OPTION]: ... }` 加入画布——因此粘贴包含多层子系统的模块**同样支持一步完整的 Undo / Redo**。
+- **含子系统的删除**：键盘 `Delete`/`Backspace` 与剪切/右键删除均调用 `removeCellsWithSubGraphHistory(graph, cells)`，先收集 `captureSubGraphHistory(cells)` 再将 `SUBGRAPH_HISTORY_OPTION` 传给 `graph.removeCells`，确保撤销删除时所有深层子图定义同步还原。
+
+## 自动排列与过渡动画
+
+自动排列由 `arrangeGraph` 协调，内部使用 `arranging` `WeakSet` 防重入，并在异步布局返回前检查 `routing.revision`、`currentGraphId`、`cellCount` 与 `hasActiveBatch()` 以防并发编辑导致错乱写回：
+
+- **四种算法**：
+  - `'grid'`：按 `y`、`x` 排序后按 `ceil(sqrt(n))` 列以 `maxWidth + 80` × `maxHeight + 80` 网格排布。
+  - `'dagre'`：基于 `@dagrejs/dagre` 的左右向多层有向图布局。
+  - `'elk'`：基于 `elkjs` 的正交分层算法（开启 `elk.layered.feedbackEdges` 与 `FIXED_POS` 端口方位约束）。
+  - `'signal'`（默认，`planSignalFlow`）：先用 `dagre.graphlib.alg.findCycles` 结合端口朝向识别向西（反馈）环路节点及专供反馈链路的源模块，将图拆为正向主链（`RIGHT` + `LONGEST_PATH_SOURCE`）与反馈支路（`LEFT`）两个子图分别用 `planElk` 布局，再将反馈部分水平对齐循环入口放置于正向主链下方。
+- **路由与动画取消条件**：布局计算均兼容分支边的溯源解析（`resolveTerminal`）与旋转节点包围盒补偿。在 `'auto-arrange'` 批处理中写回坐标、执行 `routeEdgesImmediately(..., { reason: 'arrange', force: true })` 与 `restoreBranchJoins` 后，调用 Web Animations API `animateAutoArrange`（节点 `320ms` cubic-bezier 平移叠加不超过 `64ms` 的阶梯延迟，随后连线与装饰 `140ms` 淡入）；若期间用户开启了 `prefers-reduced-motion`，或触发 `pointerdown`、`history:undo`/`redo`、`model:reseted`、`cell:change:position`，动画会立即被取消。
+
+## 选区高亮、多选布线与变换路由
+
+- **点击树形与悬空高亮**：`createCellSelectionHandlers` 在点击连线时，结合 `getDanglingTailClickRatio` 判断点击位置：点中含分支悬空边的末端虚线段时进入 `'tail'` 仅高亮悬空尾部，否则进入 `'tree'` 模式。`createOutlineHandlers`（依赖 `createSelectionOutline`）在 `'tree'` 模式下按出边执行 BFS，连带高亮整棵下游信号分支树；拖动分叉线源箭头预览时（`drag-arrowhead`），`updateBranchPreview` 沿祖先分支线回溯读取 `ratio` 锚点并分段高亮父级传导路径。
+- **多选框平滑拖拽与跨接布线**：拖动含多个图元的 Selection 选框时，内部连线保持刚性跟随，外部跨接边通过 `selection-route-preview`、`selection-route-sections` 与 `selection-route-bridge` 切分为框内外段并对外部段执行快速正交/A* 预览与落地提交（若设置开启 `selectionMovingRouterFallbackEnabled`，或依模式回退到 `'orth'`）。
+- **拖拽缩放与旋转布线**：`createTransformHandlers` 在鼠标进入节点且移出当前节点 `10px` 容差外时更新 `ShiftResizeTransform` 控件；开始 `node:resize`/`node:rotate` 时开启 `'transform-routing-node'` 批处理、捕获初始路由并设 `isTransforming(true)`，`node:resizing` 期间持续避让重路由，`node:resized`/`node:rotated` 完成最终对齐与批处理收尾。
+
+## 互斥交互模式与画布工具
+
+`useCanvasActions` 管理一组同一时刻只能激活一个的互斥模式 `mode`（`'connect' | 'format-painter' | 'image' | 'annotation'`）；按 `Escape` 或切换当前图层（`currentGraphId` 变化）时自动取消退出。
+
+- **字体、线型与颜色格式（`cell-format`）**：统一读写节点的 `body/fill`、`body/fillOpacity`（图像体除外）、`body/stroke` 及端口组颜色，连线的 `data.lineStyle`（`color` 与 `dasharray`：`none` / `6 3` / `6 4` 流动虚线），以及按字段粒度的 `data/labelFontOverrides`（边记录在 `defaultLabel/attrs/label/style/*`）。格式提取与刷入通过 `readCellFormat` 与 `applyCellFormat` 完成（其中对 `AnnotationNode` 应用字号变更时会自动调用 `resizeAnnotationToLabel` 通过 2D `<canvas>` `measureText` 重算气泡尺寸）。
+- **格式刷（`listenForFormatPainter`）**：在 `.paper-container` 捕获阶段拦截指针事件，悬停有效节点/连线时设置 `data-format-painter-target`；左键轻击（位移 `<= 8px`）即调用 `applyCellFormat` 且**保持格式刷激活可连续刷取**；按下鼠标右键则阻塞菜单并调用 `onCancel()` 退出格式刷。
+- **注释节点（`annotation`）与图片节点（`image-node`）**：`startAnnotationPlacement` 与 `editAnnotationNode` 挂载基于 `trackFloatingWindowClose` 管理的浮动 `AnnotationEditor`（支持 `8`–`72` 字号、`ColorPicker` 与输入框，`Enter` 确认、`Escape` 取消）；`startImageNodePlacement` 在 `graph.view.overlay` 中挂载随指针移动的 off-model 预览图元并在点击后落盘；非注释且 `body` 为矩形的节点可通过 `selectImageForNode`（限制 `image/*` 且体积不超过 `IMAGE_FILE_MAX_SIZE`）嵌入 `<image>` 图标或更新 `ImageNode` 资源。
+- **右键菜单与悬浮工具栏**：桌面右键与触控长按共用 `ContextMenu`：
+  - **空白处菜单**：包含「求解器设置」、「全选」，以及两个尚未实现的状态占位项「自动连线 (Agent feat)」与「行为学习 (Agent feat)」。
+  - **悬浮工具栏**：根据选中上下文（空白/节点/边）分组展示格式刷、自动排列、模块图标、剪切/复制/粘贴、填充与线条颜色、线型、字体字号与模型全局字体、模块名称可见性、子系统内容预览开关、顺逆时针旋转 90° 与同轴 180° 水平/垂直翻转。

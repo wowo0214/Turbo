@@ -1,0 +1,48 @@
+{
+  "name": "libavoid-js",
+  "version": "0.5.0-beta.5-m2p.3",
+  "type": "module",
+  "license": "LGPL-2.1-or-later",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "node": "./index-node.js",
+      "default": "./index.js"
+    },
+    "./x6": {
+      "types": "./x6/index.d.ts",
+      "default": "./x6/index.js"
+    },
+    "./x6/constants": "./x6/constants.js"
+  },
+  "description": "M2P libavoid WASM bindings with fixed-route corrections",
+  "files": [
+    "dist/",
+    "x6/",
+    "index.js",
+    "index-node.js",
+    "index.d.ts",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node verify.mjs",
+    "prepack": "node verify.mjs && node --test tests/*.test.mjs",
+    "test:link": "node tests/link/run-unit.mjs",
+    "test:link:browser": "node tests/link/browser/run-routing.mjs",
+    "test:all": "npm test && npm run test:link && npm run test:link:browser"
+  },
+  "peerDependencies": {
+    "@antv/x6": "^3.1.8"
+  },
+  "peerDependenciesMeta": {
+    "@antv/x6": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@antv/x6": "^3.1.8",
+    "playwright": "1.62.1",
+    "vite-plus": "1.0.0-rc.0"
+  }
+}
