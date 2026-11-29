@@ -33,6 +33,17 @@ function getSnapshotLabel(snapshot: NodeProperties): string {
   return typeof label === 'string' ? label.trim() : ''
 }
 
+function getNodeRouteSignature(node: Node): string {
+  return JSON.stringify({
+    size: node.getSize(),
+    ports: node.getPorts().map((port) => ({
+      id: port.id ?? '',
+      group: port.group ?? '',
+      args: port.args ?? null,
+    })),
+  })
+}
+
 function activateTargetNode(target: NodeParamWindowTarget): {
   graph: Graph
   node: Node
@@ -126,6 +137,7 @@ function BlockParamWindow({
         ]),
       )
       const { graph, node } = activateTargetNode(target)
+      const beforeRouteSignature = getNodeRouteSignature(node)
       graph.startBatch(UPDATE_BLOCK_PARAMS)
       captureNodeRoutes(graph, [node])
       try {
@@ -133,7 +145,9 @@ function BlockParamWindow({
           { paramValues: nextParamValues },
           { historyAction: UPDATE_BLOCK_PARAMS },
         )
-        await routeNodeEdges(graph, [node], { reason: 'ports' })
+        if (getNodeRouteSignature(node) !== beforeRouteSignature) {
+          await routeNodeEdges(graph, [node], { reason: 'ports' })
+        }
       } finally {
         finishNodeRoutes(graph, [node])
         graph.stopBatch(UPDATE_BLOCK_PARAMS)

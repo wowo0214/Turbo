@@ -25,7 +25,7 @@ type PanelSplitterProps =
 
 const STENCIL_DEFAULT_SIZE = 260
 const WORKSPACE_TAB_WIDTH = 44
-const BOTTOM_PANEL_DEFAULT_SIZE = '35%'
+const BOTTOM_PANEL_DEFAULT_SIZE = '42%'
 
 function WorkspaceSplitter({
   stencil,
@@ -221,7 +221,7 @@ function CanvasBottomSplitter({
           bottomVisible ? 'bottom-panel-host' : 'panel-splitter__panel--hidden'
         }
         size={bottomVisible ? bottomSize : 0}
-        min={bottomVisible ? 180 : 0}
+        min={bottomVisible ? 260 : 0}
         max="70%"
         resizable={bottomVisible}
       >

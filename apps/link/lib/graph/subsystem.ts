@@ -37,6 +37,15 @@ import {
   selectImageFile,
 } from '@/lib/image-file'
 import { finishKeyboardMove } from '@/lib/interaction/keyboard-move'
+import {
+  assertLadderBlock,
+  assertLadderSolver,
+  LADDER_BLOCK_TYPE,
+  type LadderBlockData,
+  ladderPortNumber,
+  validateLadderModel,
+} from '@/lib/ladder/block'
+import { useLadderBlockEditorStore } from '@/lib/ladder/blockEditorStore'
 import { graphModelDtoSchema } from '@/lib/schemas/solver-model'
 import {
   _patchScrollerForceUpdate,
@@ -44,6 +53,7 @@ import {
   mergePortMetadata,
 } from '@/plugin/X6patch'
 import { useInterpreterStore } from '@/store/interpreterStore'
+import { useSimulationStore } from '@/store/simulationStore'
 import {
   buildPaths,
   captureSubGraphHistory,
@@ -85,6 +95,7 @@ import type {
 } from '@antv/x6/lib/plugin/history/type'
 import type { MarkupJSONMarkup } from '@antv/x6/lib/view/markup'
 import type { PortRouteGeometry } from 'libavoid-js/x6'
+import '@/lib/ladder/blockNode'
 
 const commonService = createCommonService()
 const SUBSYSTEM_IO_OFFSET = 160
@@ -251,9 +262,12 @@ function getSubPortLabel(port: PortMetadata): string {
 function getBlockLabel(node: NodeProperties): string {
   const text = node.attrs?.label?.text
   if (typeof text === 'string') return text
-  else {
-    throw new Error('[getBlockLabel]unexpected')
+  if (node.data?.blockType === LADDER_BLOCK_TYPE) {
+    return typeof node.data.title === 'string' && node.data.title
+      ? node.data.title
+      : 'LAD Controller'
   }
+  throw new Error('[getBlockLabel]unexpected')
 }
 /**
  * @description 获取模块指定group的端口
@@ -358,6 +372,9 @@ const layerHistoryStacks = new Map<string, LayerHistory>()
 // ─── 加载模型 ─────────────────────────────────────────────────────────────
 
 function loadEntryGraphModel(model: EntryGraphModel, graph: Graph) {
+  validateLadderModel(model)
+  useLadderBlockEditorStore.getState().close()
+  useSimulationStore.getState().clearLadderSnapshots()
   finishKeyboardMove(graph)
   pendingSubsystemPortRoutes.delete(graph)
   // 清除所有图层的历史栈快照（旧 Cell 引用已失效）
@@ -1319,9 +1336,9 @@ function flatGraph(subGraphs: SubGraphMap): LineDTO[] {
 
     result.push({
       fromBlockName: getBlockLabel(source.block),
-      fromPortNo: source.portId.replace(/\D/g, ''),
+      fromPortNo: ladderPortNumber(source.block.data ?? {}, source.portId),
       toBlockName: getBlockLabel(target.cell),
-      toPortNo: targetPort.id.replace(/\D/g, ''),
+      toPortNo: ladderPortNumber(target.cell.data ?? {}, targetPort.id),
       linePath: edge.id!,
       fromBlockUUID: source.block.id!,
       toBlockUUID: target.cell.id!,
@@ -1380,6 +1397,9 @@ function linesToDTO(lines: LineDTO[], subGraphs: SubGraphMap): DTOResult {
       getCellFromSubGraphs(edge.toBlockUUID, subGraphs)!,
     ]
     block.forEach((b) => {
+      if (b.data?.blockType === LADDER_BLOCK_TYPE) {
+        assertLadderBlock(b.data.ladder)
+      }
       blockSet.set(b.id!, {
         blockType: b.data?.blockType ?? 'error',
         srcBlock: b.data?.srcBlock ?? 'error',
@@ -1387,6 +1407,9 @@ function linesToDTO(lines: LineDTO[], subGraphs: SubGraphMap): DTOResult {
         paramValues: isEmpty(b.data?.paramValues) ? {} : b.data?.paramValues,
         blockPath: edge.linePath,
         blockUUID: b.id!,
+        ...(b.data?.blockType === LADDER_BLOCK_TYPE
+          ? { ladder: structuredClone(b.data.ladder) }
+          : {}),
       })
     })
   }
@@ -2411,6 +2434,13 @@ function syncReplayedSubsystemPorts(
 
 // ─── DTO 导出 ──────────────────────────────────────────────────────────────
 function solve(subGraphs: SubGraphMap) {
+  for (const layer of Object.values(subGraphs)) {
+    for (const cell of layer.graphJson.cells) {
+      if (cell.data?.blockType === LADDER_BLOCK_TYPE) {
+        assertLadderBlock(cell.data.ladder)
+      }
+    }
+  }
   const resolvedSubGraphs = resolveSubGraphMaskParams(subGraphs)
   // 1) 平铺所有边到 remap 结果
   const linesDTO = flatGraph(resolvedSubGraphs)
@@ -2419,6 +2449,29 @@ function solve(subGraphs: SubGraphMap) {
   const validLines = filterValidLines(linesDTO, resolvedSubGraphs)
   // 3) 验证并去噪
   const { lines, blocks } = linesToDTO(validLines, resolvedSubGraphs)
+  for (const layer of Object.values(resolvedSubGraphs)) {
+    for (const cell of layer.graphJson.cells) {
+      if (cell.data?.blockType !== LADDER_BLOCK_TYPE) continue
+      if (!blocks.some((block) => block.blockUUID === cell.id)) {
+        throw new Error(
+          `LAD ${getBlockLabel(cell)} 未连接到完整的源→输出通路，请连接输入和输出后运行`,
+        )
+      }
+      const connectedInputs = new Set(
+        lines
+          .filter((line) => line.toBlockUUID === cell.id)
+          .map((line) => Number(line.toPortNo)),
+      )
+      assertLadderBlock(cell.data.ladder)
+      for (const port of cell.data.ladder.interfacePorts) {
+        if (port.direction === 'input' && !connectedInputs.has(port.order)) {
+          throw new Error(
+            `LAD ${getBlockLabel(cell)} 输入 ${port.variable} 尚未连接`,
+          )
+        }
+      }
+    }
+  }
   return {
     lines,
     blocks,
@@ -2438,6 +2491,13 @@ async function buildGraphModelDTO(
   const { subGraphs, modelName } = useSubGraphStore.getState()
   const { config } = useInterpreterStore.getState()
   const { blocks, lines } = solve(subGraphs)
+  assertLadderSolver(
+    blocks.flatMap((block) =>
+      block.ladder ? [(block.ladder as LadderBlockData).program] : [],
+    ),
+    config,
+    purpose,
+  )
   const solver =
     config.SimSolver === 'auto'
       ? config.Step === 'VariableStep'

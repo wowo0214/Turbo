@@ -121,6 +121,7 @@ const storedGraphModelSchema = z.object({
   rootId: z.string(),
   hideAutomaticModuleNames: z.boolean().default(true),
   subGraphs: subGraphMapSchema,
+  requiredCapabilities: z.array(z.string()).optional(),
 })
 
 type StoredGraphModel = z.infer<typeof storedGraphModelSchema>

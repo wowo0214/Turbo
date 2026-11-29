@@ -31,14 +31,27 @@ export async function withDiagramModelRequest(
   if (!userId.success) return R.error('缺少或无效的 userId', 400)
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const host = request.headers.get('host') ?? requestUrl.host
-    const publicUrl = URL.parse(
-      process.env.LINK_WEB_URL || `${requestUrl.protocol}//${host}`,
-    )
-    if (!publicUrl || !['http:', 'https:'].includes(publicUrl.protocol))
-      return R.error('模型服务公开地址配置无效', 500)
-    if (request.headers.get('origin') !== publicUrl.origin)
-      return R.error('请求来源不受信任', 403)
+    const originHeader = request.headers.get('origin')
+    const originUrl = URL.parse(originHeader ?? '')
+    if (process.env.LINK_WEB_URL) {
+      const publicUrl = URL.parse(process.env.LINK_WEB_URL)
+      if (!publicUrl || !['http:', 'https:'].includes(publicUrl.protocol))
+        return R.error('模型服务公开地址配置无效', 500)
+      if (originHeader !== publicUrl.origin)
+        return R.error('请求来源不受信任', 403)
+    } else {
+      const host =
+        request.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ||
+        request.headers.get('host') ||
+        requestUrl.host
+      if (
+        !originUrl ||
+        !['http:', 'https:'].includes(originUrl.protocol) ||
+        originUrl.host !== host
+      ) {
+        return R.error('请求来源不受信任', 403)
+      }
+    }
   }
 
   try {

@@ -17,6 +17,8 @@ import {
 import { syncBlockParameterView } from '@/lib/graph/block-param'
 import { assignUniqueIOLabel, hasSubsystemMask } from '@/lib/graph/subsystem'
 import { LinkThemeProvider } from '@/lib/interaction/antd-theme'
+import { assertLadderBlock, LADDER_BLOCK_TYPE } from '@/lib/ladder/block'
+import { useLadderBlockEditorStore } from '@/lib/ladder/blockEditorStore'
 import { EDGE_OUTLINE_HIGHLIGHTER } from '@/plugin/edgePixelSnap'
 import {
   focusOrRestoreFloatingWindow,
@@ -225,6 +227,17 @@ function createInteractiveService() {
   }
 
   function openNodeParamWindow(node: Node) {
+    if (node.getData()?.blockType === LADDER_BLOCK_TYPE) {
+      const ladder = node.getData().ladder
+      assertLadderBlock(ladder)
+      useLadderBlockEditorStore.getState().open({
+        graphId: useSubGraphStore.getState().currentGraphId,
+        nodeId: node.id,
+        name: node.attr<string>('label/text') || 'LAD Controller',
+        ladder,
+      })
+      return
+    }
     const windowId = `node-param:${node.id}`
     if (focusOrRestoreFloatingWindow(windowId)) return
     let closed = false

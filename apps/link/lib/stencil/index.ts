@@ -9,6 +9,7 @@ import {
 } from '@/lib/graph/edge-insertion'
 import { assignUniqueIOLabel } from '@/lib/graph/subsystem'
 import { createInteractiveService } from '@/lib/interaction/interactive'
+import { createLadderNode } from '@/lib/ladder/blockNode'
 import {
   createStencilLayoutService,
   type StencilContentArea,
@@ -423,6 +424,7 @@ function createStencilService() {
 
     // ── 测试：push 测试组（独立分组，不干扰后端数据） ──
     libraryWithBlock.set(TEST_GROUP_NAME, [SUBSYSTEM_TEST_BLOCK])
+    libraryWithBlock.set('LAD CONTROL', [createLadderNode()])
 
     // 缓存库名和 Block 列表供外部读取
     loadedLibraryNames = Array.from(libraryWithBlock.keys())

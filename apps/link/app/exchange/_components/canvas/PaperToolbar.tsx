@@ -6,13 +6,13 @@ import {
   FolderOutlined,
   PlayCircleOutlined,
   SaveOutlined,
-  ThunderboltOutlined,
 } from '@ant-design/icons'
 import {
   App as AntdApp,
   Button,
   Divider,
   Dropdown,
+  Input,
   Modal,
   Popover,
   Progress,
@@ -22,7 +22,7 @@ import {
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { COMPILE_MODEL_EVENT, SAVE_MODEL_EVENT } from '@/assets/constant'
 import { startCompilation } from '@/lib/client/compilation'
-import { saveModel } from '@/lib/client/diagram-models'
+import { createDiagramModel, saveModel } from '@/lib/client/diagram-models'
 import { downloadLinkModel, downloadLinkTheme } from '@/lib/client/link-file'
 import { startSimulation } from '@/lib/client/simulation'
 import { createCommonService } from '@/lib/common'
@@ -75,6 +75,9 @@ function PaperToolbar({
   const saveInFlight = useRef(false)
   const compileInFlight = useRef(false)
   const [returnDialogOpen, setReturnDialogOpen] = useState(false)
+  const [saveAsOpen, setSaveAsOpen] = useState(false)
+  const [saveAsName, setSaveAsName] = useState('')
+  const [saveAsReturnAfter, setSaveAsReturnAfter] = useState(false)
   const [compiling, setCompiling] = useState(false)
   const [compilationPercent, setCompilationPercent] = useState(0)
 
@@ -184,10 +187,59 @@ function PaperToolbar({
     )
   }
 
+  function openSaveAsModal(returnAfter: boolean) {
+    if (!graph || saving) return
+    setSaveAsName(`${(modelName || 'model').trim()}_copy`)
+    setSaveAsReturnAfter(returnAfter)
+    setReturnDialogOpen(false)
+    setSaveAsOpen(true)
+  }
+
+  async function handleSaveAsPrivate() {
+    if (!graph || saveInFlight.current) return
+    const trimmedName = saveAsName.trim()
+    if (!trimmedName) {
+      message.warning('请输入模型名称')
+      return
+    }
+
+    const currentGraphJson = captureCommittedGraph(graph)
+    const store = useSubGraphStore.getState()
+    store.syncGraph(currentGraphJson)
+    const submitted = {
+      graphModel: store.exportEntryGraphModel(),
+      config: structuredClone(useInterpreterStore.getState().config),
+    }
+
+    saveInFlight.current = true
+    setSaving(true)
+    try {
+      await createDiagramModel({
+        modelName: trimmedName,
+        description: '',
+        ...submitted,
+      })
+      onModelSaved()
+      syncGraph(captureCommittedGraph(graph))
+      store.markSaved(submitted)
+      setSaveAsOpen(false)
+      message.success('已保存为私有模型')
+      if (saveAsReturnAfter) onReturn()
+    } catch (error) {
+      message.error(
+        error instanceof Error ? error.message : '保存为私有模型失败',
+      )
+    } finally {
+      saveInFlight.current = false
+      setSaving(false)
+    }
+  }
+
   async function handleRun() {
     if (!graph || useSimulationStore.getState().isRunning) return
     const simulation = useSimulationStore.getState()
     const runConfig = structuredClone(useInterpreterStore.getState().config)
+    simulation.clearLadderSnapshots()
     simulation.setRunning(true)
     try {
       syncGraph(captureCommittedGraph(graph))
@@ -205,6 +257,9 @@ function PaperToolbar({
         },
         onResults: (results) => {
           if (isCurrentGraph(graph)) simulation.setResults(results, runConfig)
+        },
+        onLadderUpdate: (update) => {
+          if (isCurrentGraph(graph)) simulation.setLadderUpdate(update)
         },
       })
       if (isCurrentGraph(graph)) message.success('运行完成')
@@ -257,19 +312,22 @@ function PaperToolbar({
     }
   }
 
-  const saveFromShortcut = useEffectEvent(() => void handleSave())
+  const saveFromShortcut = useEffectEvent(() => {
+    if (canPersist) void handleSave()
+    else openSaveAsModal(false)
+  })
   const compileFromShortcut = useEffectEvent(() => void handleCompile())
   useEffect(() => {
     if (!graph) return
     const save = () => saveFromShortcut()
     const compile = () => compileFromShortcut()
-    if (canPersist) graph.on(SAVE_MODEL_EVENT, save)
+    graph.on(SAVE_MODEL_EVENT, save)
     graph.on(COMPILE_MODEL_EVENT, compile)
     return () => {
-      if (canPersist) graph.off(SAVE_MODEL_EVENT, save)
+      graph.off(SAVE_MODEL_EVENT, save)
       graph.off(COMPILE_MODEL_EVENT, compile)
     }
-  }, [canPersist, graph])
+  }, [graph])
 
   return (
     <>
@@ -288,15 +346,18 @@ function PaperToolbar({
             trigger={['click']}
             menu={{
               items: [
-                canPersist
-                  ? {
-                      key: 'save',
-                      icon: <SaveOutlined />,
-                      label: `保存 (${primaryModifierLabel}S)`,
-                      disabled: !canSave,
-                      onClick: () => void handleSave(),
-                    }
-                  : null,
+                {
+                  key: 'save',
+                  icon: <SaveOutlined />,
+                  label: canPersist
+                    ? `保存 (${primaryModifierLabel}S)`
+                    : `保存为私有模型 (${primaryModifierLabel}S)`,
+                  disabled: canPersist ? !canSave : !graph || saving,
+                  onClick: () => {
+                    if (canPersist) void handleSave()
+                    else openSaveAsModal(false)
+                  },
+                },
                 {
                   key: 'export-model',
                   label: '导出模型',
@@ -326,9 +387,21 @@ function PaperToolbar({
         <Divider orientation="vertical" />
 
         <Space size={8} align="center">
-          <Tooltip title="仿真" mouseEnterDelay={0.3}>
-            <Button size="small" icon={<ThunderboltOutlined />} disabled>
-              仿真
+          <Tooltip
+            title={`编译 (${primaryModifierLabel}B)`}
+            mouseEnterDelay={0.3}
+          >
+            <Button
+              size="small"
+              aria-keyshortcuts={
+                primaryModifierKey === 'metaKey' ? 'Meta+B' : 'Control+B'
+              }
+              icon={<BuildOutlined />}
+              loading={compiling}
+              disabled={!graph || !hasCompileModelId}
+              onClick={() => void handleCompile()}
+            >
+              {compiling ? `编译 ${compilationPercent}%` : '编译'}
             </Button>
           </Tooltip>
 
@@ -362,24 +435,6 @@ function PaperToolbar({
         <Divider orientation="vertical" />
 
         <Space size={8} align="center">
-          <Tooltip
-            title={`编译 (${primaryModifierLabel}B)`}
-            mouseEnterDelay={0.3}
-          >
-            <Button
-              size="small"
-              aria-keyshortcuts={
-                primaryModifierKey === 'metaKey' ? 'Meta+B' : 'Control+B'
-              }
-              icon={<BuildOutlined />}
-              loading={compiling}
-              disabled={!graph || !hasCompileModelId}
-              onClick={() => void handleCompile()}
-            >
-              {compiling ? `编译 ${compilationPercent}%` : '编译'}
-            </Button>
-          </Tooltip>
-
           <Tooltip title="下载到目标设备" mouseEnterDelay={0.3}>
             <Button size="small" disabled icon={<CloudDownloadOutlined />}>
               下载到目标设备
@@ -430,18 +485,48 @@ function PaperToolbar({
             </Button>
           ) : (
             <Button
-              key="export"
+              key="save-as-private"
               type="primary"
-              onClick={() => handleExportModel()}
+              loading={saving}
+              onClick={() => openSaveAsModal(true)}
             >
-              保存模型
+              保存为私有模型
             </Button>
           ),
         ]}
       >
         {canPersist
           ? '您有未保存的更改。您想要做什么？'
-          : '更改仅保留在当前画布，返回前可以导出模型。'}
+          : '公共模型不可直接修改，您可以将当前画布保存为私有模型，或放弃更改返回。'}
+      </Modal>
+
+      <Modal
+        open={saveAsOpen}
+        title="保存为私有模型"
+        okText="保存"
+        cancelText="取消"
+        confirmLoading={saving}
+        closable={!saving}
+        mask={{ closable: !saving }}
+        onCancel={() => {
+          if (!saving) setSaveAsOpen(false)
+        }}
+        onOk={() => void handleSaveAsPrivate()}
+      >
+        <div className="flex flex-col gap-2 py-1">
+          <span className="text-xs text-muted-foreground">
+            将当前画布上的最新修改保存为您的私有模型：
+          </span>
+          <Input
+            value={saveAsName}
+            maxLength={100}
+            autoFocus
+            placeholder="请输入私有模型名称"
+            disabled={saving}
+            onChange={(event) => setSaveAsName(event.target.value)}
+            onPressEnter={() => void handleSaveAsPrivate()}
+          />
+        </div>
       </Modal>
     </>
   )

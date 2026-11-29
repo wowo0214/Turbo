@@ -8,6 +8,7 @@ import {
   MASK_SELECTOR,
 } from '@/assets/x6Model'
 import { captureCommittedGraph } from '@/lib/graph/committed-graph'
+import { validateLadderModel, withLadderCapabilities } from '@/lib/ladder/block'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import type {
   EntryGraphModel,
@@ -310,6 +311,10 @@ function zipGraphModelJson(obj: EntryGraphModel): EntryGraphModel {
   function zip(val: unknown): unknown {
     if (Array.isArray(val)) return val.map(zip)
     if (val !== null && typeof val === 'object') {
+      const record = val as { kind?: string; program?: { kind?: string } }
+      if (record.kind === 'ladder' || record.program?.kind === 'ladder') {
+        return structuredClone(val)
+      }
       return Object.fromEntries(
         Object.entries(val as Record<string, unknown>)
           .filter(([, v]) => v !== null && v !== undefined)
@@ -383,12 +388,14 @@ const useSubGraphStore = create<SubGraphStore>((set, get) => ({
 
   exportEntryGraphModel: () => {
     const { currentGraphId, hideAutomaticModuleNames, subGraphs } = get()
-    return zipGraphModelJson({
-      currentGraphId,
-      rootId: ROOT_GRAPH_ID,
-      hideAutomaticModuleNames,
-      subGraphs,
-    })
+    return withLadderCapabilities(
+      zipGraphModelJson({
+        currentGraphId,
+        rootId: ROOT_GRAPH_ID,
+        hideAutomaticModuleNames,
+        subGraphs,
+      }),
+    )
   },
   recomputeDirty: () => {
     const { exportEntryGraphModel, savedSnapshot, savedConfig } = get()
@@ -628,6 +635,7 @@ function saveEntryGraphModel(graph: Graph) {
   const { syncGraph, exportEntryGraphModel } = useSubGraphStore.getState()
   syncGraph(captureCommittedGraph(graph))
   const model = exportEntryGraphModel()
+  validateLadderModel(model)
   console.log(JSON.stringify(model, null, 2))
   return model
 }

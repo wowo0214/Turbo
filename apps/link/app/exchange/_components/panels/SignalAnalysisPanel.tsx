@@ -124,10 +124,18 @@ function SignalAnalysisPanel() {
   return (
     <Splitter
       orientation="horizontal"
-      className="min-h-0 flex-1 bg-background"
-      classNames={{ dragger: 'diagram-splitter-dragger' }}
+      className="h-full min-h-0 flex-1 overflow-hidden bg-background"
+      classNames={{
+        dragger: 'diagram-splitter-dragger',
+        panel: 'flex h-full min-h-0 flex-col overflow-hidden',
+      }}
     >
-      <Splitter.Panel defaultSize="32%" min="20%" max="55%">
+      <Splitter.Panel
+        defaultSize="32%"
+        min="20%"
+        max="55%"
+        style={{ overflow: 'hidden' }}
+      >
         <div className="flex h-full min-h-0 flex-col">
           <div className="flex h-10 shrink-0 items-center gap-2 border-b border-border bg-muted px-3 text-sm font-medium text-foreground">
             <span>Scope</span>
@@ -135,7 +143,7 @@ function SignalAnalysisPanel() {
               共 {scopes.length} 个
             </span>
           </div>
-          <div className="min-h-0 flex-1 overflow-auto p-2">
+          <div className="min-h-0 flex-1 overflow-auto p-2 [scrollbar-gutter:stable]">
             <Tree
               blockNode
               checkable
@@ -167,9 +175,9 @@ function SignalAnalysisPanel() {
         </div>
       </Splitter.Panel>
 
-      <Splitter.Panel min="35%">
-        <div className="flex h-full min-h-0 flex-col gap-2 p-2">
-          <div className="min-h-0 flex-1">
+      <Splitter.Panel min="35%" style={{ overflow: 'hidden' }}>
+        <div className="flex h-full min-h-0 flex-col p-2">
+          <div className="flex min-h-0 flex-1 flex-col">
             {chartScopes.length ? (
               <Suspense fallback={null}>
                 <ScopeComparisonChart scopes={chartScopes} />

@@ -9,7 +9,8 @@
     "start": "next start --port 3005",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "catalog:seed": "node --env-file-if-exists=.env.local app/prisma/seed-block-catalog.ts"
+    "catalog:seed": "node --env-file-if-exists=.env.local app/prisma/seed-block-catalog.ts",
+    "db:sync": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
@@ -22,11 +23,11 @@
     "@lottiefiles/dotlottie-react": "^0.19.16",
     "@prisma/orm-postgres": "8.0.0-rc.17",
     "@repo/contract-http": "workspace:*",
+    "@tanstack/charts": "^1.5.0",
     "ahooks": "^3.9.7",
     "antd": "^6.6.0",
     "clsx": "^2.1.1",
     "dotenv": "^18.0.9",
-    "echarts": "^6.1.0",
     "elkjs": "0.12.1",
     "fflate": "^0.8.3",
     "libavoid-js": "workspace:*",

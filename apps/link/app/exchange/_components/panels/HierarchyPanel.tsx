@@ -105,12 +105,19 @@ function HierarchyPanel() {
   return (
     <Splitter
       orientation="horizontal"
-      className="min-h-0 flex-1 bg-background"
-      classNames={{ dragger: 'diagram-splitter-dragger' }}
+      className="h-full min-h-0 flex-1 overflow-hidden bg-background"
+      classNames={{
+        dragger: 'diagram-splitter-dragger',
+        panel: 'flex h-full min-h-0 flex-col overflow-hidden',
+      }}
     >
-      <Splitter.Panel defaultSize="50%" min="20%">
+      <Splitter.Panel
+        defaultSize="50%"
+        min="20%"
+        style={{ overflow: 'hidden' }}
+      >
         <div className="flex h-full min-h-0 flex-col">
-          <div className="min-h-0 flex-1 overflow-auto p-2">
+          <div className="min-h-0 flex-1 overflow-auto p-2 [scrollbar-gutter:stable]">
             <Tree
               blockNode
               expandedKeys={effectiveExpandedKeys}
@@ -140,7 +147,7 @@ function HierarchyPanel() {
         </div>
       </Splitter.Panel>
 
-      <Splitter.Panel min="20%">
+      <Splitter.Panel min="20%" style={{ overflow: 'hidden' }}>
         <div className="flex h-full min-h-0 flex-col">
           <div className="flex h-10 shrink-0 items-center gap-3 border-b border-border bg-muted px-2 text-sm font-medium text-foreground">
             <span>当前图层节点</span>
@@ -148,7 +155,7 @@ function HierarchyPanel() {
               {previewGraphName} 共 {previewGraphNodes.length} 个
             </span>
           </div>
-          <div className="min-h-0 flex-1 overflow-auto p-2">
+          <div className="min-h-0 flex-1 overflow-auto p-2 [scrollbar-gutter:stable]">
             <Tree
               blockNode
               treeData={previewGraphNodes}

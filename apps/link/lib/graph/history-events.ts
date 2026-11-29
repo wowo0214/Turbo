@@ -18,6 +18,7 @@ import {
   type HistoryParamBlock,
   useHistoryParamNoticeStore,
 } from '@/store/historyParamNoticeStore'
+import { useSimulationStore } from '@/store/simulationStore'
 import {
   captureSubGraphHistory,
   getStoredSubsystemCell,
@@ -305,6 +306,9 @@ function createHistoryHandlers(graph: Graph) {
     const { syncGraph, recomputeDirty } = useSubGraphStore.getState()
     syncGraph(captureCommittedGraph(graph))
     recomputeDirty()
+    if (cmds.some((cmd) => 'key' in cmd.data && cmd.data.key === 'data')) {
+      useSimulationStore.getState().clearLadderSnapshots()
+    }
   }
 
   function replayHistory(cmds: HistoryCommand[], action: 'undo' | 'redo') {

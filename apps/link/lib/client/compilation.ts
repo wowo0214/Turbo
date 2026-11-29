@@ -1,6 +1,7 @@
+import { useConfigStore } from '@/store/configStore'
 import type { GraphModelDTO } from '@/lib/schemas/solver-model'
 
-const COMPILATION_WS_URL = 'ws://localhost:8071/NCSLabLink/websocketcompile'
+const COMPILATION_WS_PATH = '/NCSLabLink/websocketcompile'
 
 interface CompilationProgress {
   message: string
@@ -24,6 +25,24 @@ const progressByMessage: Record<string, CompilationProgress> = {
   finished: { message: '编译完成', percent: 100 },
 }
 
+function getCompilationWsUrl(): string {
+  const { localSolverDebugEnabled, localSolverPort } = useConfigStore.getState()
+  if (localSolverDebugEnabled) {
+    const port = localSolverPort.trim() || '8071'
+    return `ws://localhost:${port}${COMPILATION_WS_PATH}`
+  }
+
+  const configured = process.env.NEXT_PUBLIC_COMPILATION_WS_URL?.trim()
+  if (configured) return configured
+
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    return `${protocol}//${window.location.host}${COMPILATION_WS_PATH}`
+  }
+
+  return COMPILATION_WS_PATH
+}
+
 function messageText(value: unknown, fallback: string): string {
   return typeof value === 'string' || typeof value === 'number'
     ? String(value)
@@ -36,7 +55,8 @@ function startCompilation({
   onWarning,
 }: StartCompilationOptions): Promise<void> {
   return new Promise((resolve, reject) => {
-    const socket = new WebSocket(COMPILATION_WS_URL)
+    const compilationWsUrl = getCompilationWsUrl()
+    const socket = new WebSocket(compilationWsUrl)
     let completed = false
 
     const fail = (error: Error) => {
@@ -110,7 +130,7 @@ function startCompilation({
     }
 
     socket.onerror = () => {
-      fail(new Error(`无法连接编译服务：${COMPILATION_WS_URL}`))
+      fail(new Error(`无法连接编译服务：${compilationWsUrl}`))
     }
 
     socket.onclose = (event) => {
@@ -125,5 +145,5 @@ function startCompilation({
   })
 }
 
-export { COMPILATION_WS_URL, startCompilation }
+export { getCompilationWsUrl, startCompilation }
 export type { CompilationProgress }

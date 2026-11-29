@@ -59,29 +59,44 @@ function getAllowedParentOrigins() {
   )
 }
 
+type PendingContextWindow = Window & {
+  __NCSLAB_PENDING_CONTEXT__?: { origin: string; payload: unknown }
+}
+
 function startNcslabContextBridge() {
   const allowedOrigins = getAllowedParentOrigins()
 
-  const onMessage = (event: MessageEvent) => {
-    if (event.source !== window.parent || !allowedOrigins.has(event.origin))
-      return
-    if (event.data?.type !== CONTEXT_MESSAGE) return
-
-    if (!isRuntimeContext(event.data.payload)) {
+  const handlePayload = (origin: string, payload: unknown) => {
+    if (!allowedOrigins.has(origin)) return
+    if (!isRuntimeContext(payload)) {
       useNcslabContextStore
         .getState()
         .setError('主应用用户上下文格式无效或协议版本不受支持')
       return
     }
 
-    useNcslabContextStore.getState().setContext(event.data.payload)
+    useNcslabContextStore.getState().setContext(payload)
     window.parent.postMessage(
       { type: READY_MESSAGE, payload: { version: 1 } },
-      event.origin,
+      origin,
     )
   }
 
+  const onMessage = (event: MessageEvent) => {
+    if (event.source !== window.parent) return
+    if (event.data?.type !== CONTEXT_MESSAGE) return
+    handlePayload(event.origin, event.data.payload)
+  }
+
   window.addEventListener('message', onMessage)
+
+  const win = window as PendingContextWindow
+  const pending = win.__NCSLAB_PENDING_CONTEXT__
+  if (pending) {
+    delete win.__NCSLAB_PENDING_CONTEXT__
+    handlePayload(pending.origin, pending.payload)
+  }
+
   return () => window.removeEventListener('message', onMessage)
 }
 

@@ -1,0 +1,114 @@
+[
+    {
+        "id": 1,
+        "kind": 1,
+        "name": "Device Model",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 2,
+        "kind": 0,
+        "name": "Continuous",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 3,
+        "kind": 0,
+        "name": "Discontinuities",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 4,
+        "kind": 0,
+        "name": "Discrete",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 5,
+        "kind": 0,
+        "name": "Math Operations",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 6,
+        "kind": 0,
+        "name": "Sinks",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 7,
+        "kind": 0,
+        "name": "Sources",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 8,
+        "kind": 0,
+        "name": "Signal Routing",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 9,
+        "kind": 0,
+        "name": "S-Function",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 10,
+        "kind": 0,
+        "name": "Electrical Elements",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 11,
+        "kind": 0,
+        "name": "Subsystem",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 12,
+        "kind": 0,
+        "name": "Logic And Bit Operatins",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 13,
+        "kind": 0,
+        "name": "UDP Communication",
+        "ownerId": "10",
+        "isPublic": true,
+        "position": 1
+    },
+    {
+        "id": 14,
+        "kind": null,
+        "name": "TestLibrary",
+        "ownerId": "10",
+        "isPublic": false,
+        "position": 1
+    }
+]
