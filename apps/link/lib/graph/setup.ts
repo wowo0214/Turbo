@@ -339,6 +339,7 @@ function registerPlugins(graph: GraphType) {
   })
   graph.use(selection)
   settingService.registerSelectionSettings(graph, selection)
+  settingService.registerEdgeVertexSettings(graph)
   const scroller = new Scroller({
     enabled: true,
     pannable: true,

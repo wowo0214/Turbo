@@ -1,6 +1,8 @@
 import { useConfigStore } from '@/store/configStore'
 import type { Graph, Selection } from '@antv/x6'
 
+const HIDE_EDGE_VERTEX_ATTRIBUTE = 'data-link-hide-edge-vertices'
+
 interface ConfigurableSelectionImpl {
   options: {
     movingRouterFallback?: string
@@ -38,7 +40,28 @@ function createSettingService() {
     }
   }
 
-  return { registerSelectionSettings }
+  /** 折点显隐只改样式（透明），折点工具和拖动行为不变。 */
+  function registerEdgeVertexSettings(graph: Graph) {
+    function syncEdgeVertexVisible(visible: boolean) {
+      if (visible) graph.container.removeAttribute(HIDE_EDGE_VERTEX_ATTRIBUTE)
+      else graph.container.setAttribute(HIDE_EDGE_VERTEX_ATTRIBUTE, '')
+    }
+
+    syncEdgeVertexVisible(useConfigStore.getState().edgeVertexVisible)
+    const unsubscribe = useConfigStore.subscribe(
+      (state) => state.edgeVertexVisible,
+      syncEdgeVertexVisible,
+    )
+
+    const dispose = graph.dispose.bind(graph)
+    graph.dispose = (clean?: boolean) => {
+      unsubscribe()
+      graph.container.removeAttribute(HIDE_EDGE_VERTEX_ATTRIBUTE)
+      dispose(clean)
+    }
+  }
+
+  return { registerSelectionSettings, registerEdgeVertexSettings }
 }
 
 export { createSettingService }

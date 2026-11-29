@@ -112,6 +112,12 @@ body:not(.link-resizing)
   cursor: default !important;
 }
 
+/* 隐藏 Edge 折点：仅透明，不移除，保留拖动行为。 */
+[data-link-hide-edge-vertices] .x6-edge-tool-vertex {
+  fill: transparent !important;
+  stroke: transparent !important;
+}
+
 /* Edge hover 工具只切换显隐，避免 addTools/removeTools 重建常驻 EdgeEdit。 */
 .edge-hover-tool {
   visibility: hidden;
