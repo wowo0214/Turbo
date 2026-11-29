@@ -6,6 +6,8 @@ import {
 import { PREVIEW_PORT_SNAP_RADIUS, RED } from '@/assets/constant'
 import { previewLinkAttrs } from '@/assets/x6Model'
 import { createCommonService } from '@/lib/common'
+import { LADDER_BLOCK_TYPE } from '@/lib/ladder/block'
+import type { LadderInterfacePort } from '@/lib/ladder/block'
 import type { Edge, Graph, Node } from '@antv/x6'
 
 const commonService = createCommonService()
@@ -118,18 +120,35 @@ async function connectAvailablePorts(
     return 0
   }
 
+  const sortPortsByOrder = (node: Node) => {
+    const ports =
+      node.getData()?.blockType === LADDER_BLOCK_TYPE
+        ? (node.getData().ladder?.interfacePorts as
+            | LadderInterfacePort[]
+            | undefined)
+        : undefined
+    return (a: { id?: string | null }, b: { id?: string | null }): number => {
+      if (ports) {
+        const aOrder = ports.find((p) => p.id === a.id)?.order ?? 0
+        const bOrder = ports.find((p) => p.id === b.id)?.order ?? 0
+        return aOrder - bOrder
+      }
+      return a.id!.localeCompare(b.id!, undefined, { numeric: true })
+    }
+  }
+
   const targetPorts = targetNode
     .getPorts()
     .filter(
       (port) => port.id !== null && commonService.getPortGroup(port) === 'in',
     )
-    .sort((a, b) => a.id!.localeCompare(b.id!, undefined, { numeric: true }))
+    .sort(sortPortsByOrder(targetNode))
   const sourcePorts = sourceNode
     .getPorts()
     .filter(
       (port) => port.id !== null && commonService.getPortGroup(port) === 'out',
     )
-    .sort((a, b) => a.id!.localeCompare(b.id!, undefined, { numeric: true }))
+    .sort(sortPortsByOrder(sourceNode))
 
   const connected: Edge[] = []
   graph.startBatch('connect-available-ports')

@@ -244,6 +244,7 @@
 }
 .diagram-wrapper .bottom-panel-host {
   min-height: 0;
+  overflow: hidden !important;
 }
 .diagram-wrapper {
   /* 导航横条 + paper，宽度独占剩余空间 */
@@ -471,6 +472,7 @@
   width: 100%;
   height: 100%;
   min-height: 0;
+  overflow: hidden;
   flex-direction: column;
   border-top: 1px solid var(--border);
   background: var(--background);
@@ -481,12 +483,17 @@
   padding-inline: 8px 4px;
 }
 .diagram-wrapper .bottom-panel .ant-tabs-content-holder,
+.diagram-wrapper .bottom-panel .ant-tabs-body-holder,
 .diagram-wrapper .bottom-panel .ant-tabs-content,
+.diagram-wrapper .bottom-panel .ant-tabs-body,
+.diagram-wrapper .bottom-panel .ant-tabs-content-active,
 .diagram-wrapper .bottom-panel .ant-tabs-tabpane-active {
   display: flex;
+  height: 100%;
   min-height: 0;
   flex: 1;
   flex-direction: column;
+  overflow: hidden;
 }
 /* Splitter 分隔栏：hover 蓝色，active/dragging 时 ::before 用浅蓝替换 antd 默认浅绿 */
 .diagram-splitter-dragger {

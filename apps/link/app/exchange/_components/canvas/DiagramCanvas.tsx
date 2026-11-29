@@ -1,6 +1,7 @@
 import { Button } from 'antd'
 import { useState } from 'react'
 import { useCanvasActions } from '@/hooks/useCanvasActions'
+import LadderBlockEditorHost from '@/lib/ladder/LadderBlockEditorHost'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import { BottomPanel } from '../panels/BottomPanel'
 import { CanvasLeftToolbar } from './CanvasLeftToolbar'
@@ -125,6 +126,7 @@ function DiagramCanvas({
         }
         second={<BottomPanel />}
       />
+      <LadderBlockEditorHost />
     </div>
   )
 }

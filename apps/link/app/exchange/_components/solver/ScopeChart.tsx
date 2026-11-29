@@ -1,3 +1,9 @@
+import { defineChart, lineY } from '@tanstack/charts'
+import { crosshair } from '@tanstack/charts/crosshair'
+import { Chart } from '@tanstack/charts/react'
+import { scaleLinear } from '@tanstack/charts/scales/linear'
+import { tooltip } from '@tanstack/charts/tooltip'
+import { portal } from '@tanstack/charts/tooltip/portal'
 import {
   Button,
   InputNumber,
@@ -7,15 +13,6 @@ import {
   theme,
   Tooltip,
 } from 'antd'
-import { LineChart } from 'echarts/charts'
-import {
-  DataZoomComponent,
-  GridComponent,
-  LegendComponent,
-  TooltipComponent,
-} from 'echarts/components'
-import * as echarts from 'echarts/core'
-import { SVGRenderer } from 'echarts/renderers'
 import {
   CopyIcon,
   FileDownIcon,
@@ -23,20 +20,49 @@ import {
   ImageDownIcon,
   RotateCcwIcon,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import { useSimulationStore } from '@/store/simulationStore'
 import type { ScopeResult } from '@/lib/client/simulation'
+import type { ChartCurve } from '@tanstack/charts'
 import type { ButtonProps } from 'antd'
 
-echarts.use([
-  LineChart,
-  DataZoomComponent,
-  GridComponent,
-  LegendComponent,
-  TooltipComponent,
-  SVGRenderer,
-])
+const SERIES_PALETTE = [
+  '#2563eb',
+  '#10b981',
+  '#8b5cf6',
+  '#f59e0b',
+  '#ef4444',
+  '#06b6d4',
+  '#ec4899',
+  '#84cc16',
+] as const
+
+const stepAfterCurve: ChartCurve = {
+  line: (points) => {
+    if (!points.length) return ''
+    const parts = [`M${points[0][0]},${points[0][1]}`]
+    for (let index = 1; index < points.length; index += 1) {
+      parts.push(`H${points[index][0]}V${points[index][1]}`)
+    }
+    return parts.join('')
+  },
+  area: (top, bottom) => {
+    if (!top.length) return ''
+    const parts = [`M${top[0][0]},${top[0][1]}`]
+    for (let index = 1; index < top.length; index += 1) {
+      parts.push(`H${top[index][0]}V${top[index][1]}`)
+    }
+    for (let index = bottom.length - 1; index >= 0; index -= 1) {
+      if (index === bottom.length - 1) {
+        parts.push(`L${bottom[index][0]},${bottom[index][1]}`)
+      } else {
+        parts.push(`H${bottom[index][0]}V${bottom[index][1]}`)
+      }
+    }
+    return `${parts.join('')}Z`
+  },
+}
 
 function getSeries(scope: ScopeResult): number[][] {
   if (!scope.data.length) return []
@@ -63,25 +89,42 @@ interface ScopeChartSource {
   scope: ScopeResult
 }
 
+interface ChartPointDatum {
+  time: number
+  value: number
+  series: string
+}
+
 type ChartToolbar = false | 'scope' | 'signal-analysis'
 
-interface DataZoomRange {
-  start?: number
-  end?: number
-  startValue?: number
-  endValue?: number
-}
-
-interface DataZoomEvent extends DataZoomRange {
-  batch?: DataZoomRange[]
-}
-
 function getSeriesColor(index: number) {
-  return `hsl(${(index * 137.508) % 360} 68% 48%)`
+  return (
+    SERIES_PALETTE[index] ??
+    `hsl(${Math.round((index * 137.508) % 360)} 70% 48%)`
+  )
 }
 
 function formatTime(value: number) {
   return String(Number(value.toPrecision(12)))
+}
+
+function getStepDecimals(step: number) {
+  if (!Number.isFinite(step) || step <= 0) return 2
+  const text = Number(step.toPrecision(12)).toString()
+  if (text.includes('e-')) {
+    const [mantissa, exp] = text.split('e-')
+    const frac = mantissa.split('.')[1]?.length ?? 0
+    return Math.min(4, frac + Number(exp))
+  }
+  const dotIndex = text.indexOf('.')
+  return dotIndex >= 0 ? Math.min(4, text.length - dotIndex - 1) : 0
+}
+
+function snapTimeToStep(value: number, min: number, max: number, step: number) {
+  const bounded = Math.min(max, Math.max(min, value))
+  if (step <= 0) return Number(bounded.toPrecision(12))
+  const snapped = min + Math.round((bounded - min) / step) * step
+  return Math.min(max, Math.max(min, Number(snapped.toPrecision(12))))
 }
 
 function escapeCsvCell(value: string | number) {
@@ -223,7 +266,7 @@ function ScopeCharts({
   fileName?: string
 }) {
   const {
-    token: { colorBgElevated, colorBorderSecondary, colorText },
+    token: { colorBgElevated, colorText },
   } = theme.useToken()
   const simulationConfig = useSimulationStore((state) => state.config)
   const interpreterConfig = useInterpreterStore((state) => state.config)
@@ -235,7 +278,6 @@ function ScopeCharts({
     !Number.isFinite(fixedStep) ||
     fixedStep <= 0
   ) {
-    // 自动或变步长模式没有固定数值，使用返回数据中最小的有效时间间隔。
     let minimum = Infinity
     for (const { scope } of sources) {
       for (let index = 1; index < scope.time.length; index += 1) {
@@ -247,6 +289,7 @@ function ScopeCharts({
       ? Number(minimum.toPrecision(12))
       : 0
   }
+
   const [sampleTime, setSampleTime] = useState(0.01)
   const [sampleTimeDraft, setSampleTimeDraft] = useState<number | null>()
   const [decimalPlaces, setDecimalPlaces] = useState(2)
@@ -261,245 +304,309 @@ function ScopeCharts({
   const displayedSampleTime =
     sampleTimeDraft === undefined ? samplingInterval : sampleTimeDraft
   const [stepLine, setStepLine] = useState(false)
-  const series = sources.flatMap((source) => {
-    const values = getSeries(source.scope)
-    return values.map((data, index) => {
-      const sampled =
-        toolbar !== false && !stepLine
-          ? sampleSignal(source.scope.time, data, samplingInterval)
-          : { time: source.scope.time, data }
-      return {
-        key: `${source.key}:${index}`,
-        name: source.name
-          ? values.length === 1
-            ? source.name
-            : `${source.name} · 通道 ${index + 1}`
-          : `通道 ${index + 1}`,
-        ...sampled,
-      }
-    })
-  })
-  const chartRef = useRef<HTMLDivElement>(null)
-  const chartInstanceRef = useRef<ReturnType<typeof echarts.init> | null>(null)
-  const sampleTimeRef = useRef(samplingInterval)
-  const timeExtentRef = useRef<{ min: number; max: number } | null>(null)
-  const snappingDataZoomRef = useRef(false)
   const [showGrid, setShowGrid] = useState(true)
   const [showLegend, setShowLegend] = useState(true)
-  const hasData = series.some(
+  const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
+  const [zoomWindow, setZoomWindow] = useState<[number, number] | null>(null)
+  const [chartHeight, setChartHeight] = useState(320)
+  const chartContainerRef = useRef<HTMLDivElement>(null)
+
+  const series = useMemo(
+    () =>
+      sources.flatMap((source, sourceIndex) => {
+        const values = getSeries(source.scope)
+        return values.map((data, index) => {
+          const sampled =
+            toolbar !== false && !stepLine
+              ? sampleSignal(source.scope.time, data, samplingInterval)
+              : { time: source.scope.time, data }
+          return {
+            key: `${source.key}:${index}`,
+            colorIndex: sourceIndex === 0 ? index : sourceIndex * 3 + index,
+            name: source.name
+              ? values.length === 1
+                ? source.name
+                : `${source.name} · 通道 ${index + 1}`
+              : `通道 ${index + 1}`,
+            ...sampled,
+          }
+        })
+      }),
+    [samplingInterval, sources, stepLine, toolbar],
+  )
+
+  const seriesWithColors = useMemo(
+    () =>
+      series.map((item, index) => ({
+        ...item,
+        color: getSeriesColor(index),
+      })),
+    [series],
+  )
+
+  const hasData = seriesWithColors.some(
     (item) => item.time.length > 0 && item.data.length > 0,
   )
 
-  useEffect(() => {
-    if (!hasData || !chartRef.current) return
-
-    const chartElement = chartRef.current
-    const chart = echarts.init(chartElement, undefined, { renderer: 'svg' })
-    chartInstanceRef.current = chart
-    const handleDataZoom = (event: unknown) => {
-      if (
-        toolbar === false ||
-        snappingDataZoomRef.current ||
-        !timeExtentRef.current
-      )
-        return
-
-      const zoomEvent = event as DataZoomEvent
-      const range = zoomEvent.batch?.[0] ?? zoomEvent
-      const { min, max } = timeExtentRef.current
-      const extent = max - min
-      const startValue =
-        range.startValue ??
-        (range.start === undefined
-          ? undefined
-          : min + (extent * range.start) / 100)
-      const endValue =
-        range.endValue ??
-        (range.end === undefined ? undefined : min + (extent * range.end) / 100)
-      if (startValue === undefined || endValue === undefined) return
-
-      const step = sampleTimeRef.current
-      if (step <= 0) return
-      const snap = (value: number) => {
-        const snapped = min + Math.round((value - min) / step) * step
-        return Math.min(max, Math.max(min, Number(snapped.toFixed(12))))
+  const [fullMinX, fullMaxX] = useMemo(() => {
+    if (hasTimeRange) return [startTime, stopTime] as const
+    let minVal = Infinity
+    let maxVal = -Infinity
+    for (const item of seriesWithColors) {
+      if (!item.time.length) continue
+      if (item.time[0] < minVal) minVal = item.time[0]
+      if (item.time[item.time.length - 1] > maxVal) {
+        maxVal = item.time[item.time.length - 1]
       }
-      let snappedStart = snap(startValue)
-      let snappedEnd = snap(endValue)
-      if (snappedEnd <= snappedStart) {
-        snappedEnd = Math.min(max, Number((snappedStart + step).toFixed(12)))
-        if (snappedEnd <= snappedStart) {
-          snappedStart = Math.max(min, Number((snappedEnd - step).toFixed(12)))
+    }
+    if (
+      !Number.isFinite(minVal) ||
+      !Number.isFinite(maxVal) ||
+      maxVal <= minVal
+    ) {
+      return [0, 1] as const
+    }
+    return [minVal, maxVal] as const
+  }, [hasTimeRange, seriesWithColors, startTime, stopTime])
+
+  const activeRange: [number, number] = useMemo(() => {
+    if (!zoomWindow) return [fullMinX, fullMaxX]
+    const start = Math.max(fullMinX, Math.min(fullMaxX, zoomWindow[0]))
+    const end = Math.max(fullMinX, Math.min(fullMaxX, zoomWindow[1]))
+    return end > start ? [start, end] : [fullMinX, fullMaxX]
+  }, [fullMaxX, fullMinX, zoomWindow])
+
+  const isZoomed = useMemo(() => {
+    const span = fullMaxX - fullMinX
+    if (zoomWindow === null || span <= 0) return false
+    return (
+      Math.abs(activeRange[0] - fullMinX) > span * 1e-6 ||
+      Math.abs(activeRange[1] - fullMaxX) > span * 1e-6
+    )
+  }, [activeRange, fullMaxX, fullMinX, zoomWindow])
+
+  const activeRangeRef = useRef(activeRange)
+  useEffect(() => {
+    activeRangeRef.current = activeRange
+  }, [activeRange])
+
+  useEffect(() => {
+    const element = chartContainerRef.current
+    if (!element || !hasData) return
+
+    const updateHeight = () => {
+      const nextHeight = Math.floor(element.getBoundingClientRect().height)
+      if (nextHeight > 0) {
+        setChartHeight(nextHeight)
+      }
+    }
+
+    updateHeight()
+    const observer = new ResizeObserver(updateHeight)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [hasData])
+
+  useEffect(() => {
+    const element = chartContainerRef.current
+    if (!element || !hasData || toolbar === false || fullMaxX <= fullMinX) {
+      return
+    }
+
+    const snap = (value: number) =>
+      snapTimeToStep(value, fullMinX, fullMaxX, samplingInterval)
+
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.deltaY) return
+      event.preventDefault()
+
+      const [curStart, curEnd] = activeRangeRef.current
+      const curSpan = curEnd - curStart
+      const fullSpan = fullMaxX - fullMinX
+      if (curSpan <= 0 || fullSpan <= 0) return
+
+      const factor = event.deltaY > 0 ? 1.25 : 0.8
+      const minSpan = Math.min(
+        fullSpan,
+        Math.max(
+          samplingInterval > 0 ? samplingInterval * 2 : fullSpan / 100,
+          fullSpan / 200,
+        ),
+      )
+      const targetSpan = Math.min(fullSpan, Math.max(minSpan, curSpan * factor))
+      const rect = element.getBoundingClientRect()
+      const ratio =
+        rect.width > 0
+          ? Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
+          : 0.5
+      const anchor = curStart + curSpan * ratio
+
+      let nextStart = snap(anchor - targetSpan * ratio)
+      let nextEnd = snap(nextStart + targetSpan)
+      if (nextEnd >= fullMaxX) {
+        nextEnd = fullMaxX
+        nextStart = snap(Math.max(fullMinX, nextEnd - targetSpan))
+      }
+      if (nextStart <= fullMinX) {
+        nextStart = fullMinX
+        nextEnd = snap(Math.min(fullMaxX, nextStart + targetSpan))
+      }
+      if (nextEnd <= nextStart && samplingInterval > 0) {
+        nextEnd = snap(Math.min(fullMaxX, nextStart + samplingInterval))
+        if (nextEnd <= nextStart) {
+          nextStart = snap(Math.max(fullMinX, nextEnd - samplingInterval))
         }
-        if (snappedEnd <= snappedStart) return
       }
-      const tolerance = step * 1e-6
-      if (
-        Math.abs(snappedStart - startValue) <= tolerance &&
-        Math.abs(snappedEnd - endValue) <= tolerance
+      if (nextEnd <= nextStart) return
+
+      const eps = fullSpan * 1e-6
+      setZoomWindow(
+        nextStart <= fullMinX + eps && nextEnd >= fullMaxX - eps
+          ? null
+          : [nextStart, nextEnd],
       )
-        return
-
-      snappingDataZoomRef.current = true
-      chart.dispatchAction({
-        type: 'dataZoom',
-        batch: [
-          {
-            dataZoomIndex: 0,
-            startValue: snappedStart,
-            endValue: snappedEnd,
-          },
-          {
-            dataZoomIndex: 1,
-            startValue: snappedStart,
-            endValue: snappedEnd,
-          },
-        ],
-      })
-      queueMicrotask(() => {
-        snappingDataZoomRef.current = false
-      })
     }
-    chart.on('datazoom', handleDataZoom)
-    const resizeObserver = new ResizeObserver(() => chart.resize())
-    resizeObserver.observe(chartElement)
 
-    return () => {
-      resizeObserver.disconnect()
-      chart.off('datazoom', handleDataZoom)
-      chartInstanceRef.current = null
-      chart.dispose()
+    element.addEventListener('wheel', handleWheel, { passive: false })
+    return () => element.removeEventListener('wheel', handleWheel)
+  }, [fullMaxX, fullMinX, hasData, samplingInterval, toolbar])
+
+  const visibleSeries = useMemo(
+    () => seriesWithColors.filter((item) => !hiddenKeys.includes(item.key)),
+    [hiddenKeys, seriesWithColors],
+  )
+
+  const numberFormatter = useMemo(
+    () =>
+      new Intl.NumberFormat('zh-CN', {
+        useGrouping: false,
+        minimumFractionDigits: decimalPlaces,
+        maximumFractionDigits: decimalPlaces,
+      }),
+    [decimalPlaces],
+  )
+
+  const chartDefinition = useMemo(() => {
+    const activeSeries = visibleSeries.length ? visibleSeries : seriesWithColors
+    const rows: ChartPointDatum[] = []
+    for (const item of activeSeries) {
+      const count = Math.min(item.time.length, item.data.length)
+      for (let index = 0; index < count; index += 1) {
+        const time = item.time[index]
+        const prevTime = index > 0 ? item.time[index - 1] : time
+        const nextTime = index + 1 < count ? item.time[index + 1] : time
+        if (nextTime < activeRange[0] || prevTime > activeRange[1]) {
+          continue
+        }
+        rows.push({
+          time,
+          value: item.data[index],
+          series: item.name,
+        })
+      }
     }
-  }, [hasData, toolbar])
 
-  useEffect(() => {
-    sampleTimeRef.current = samplingInterval
-    const chart = chartInstanceRef.current
-    if (!chart) return
+    const gridStyle = showGrid
+      ? {
+          stroke: '#cbd5e1',
+          strokeOpacity: 0.85,
+          strokeWidth: 1,
+          strokeDasharray: '3 3',
+        }
+      : false
 
-    const numberFormatter = new Intl.NumberFormat('zh-CN', {
-      useGrouping: false,
-      minimumFractionDigits: decimalPlaces,
-      maximumFractionDigits: decimalPlaces,
-    })
-    const formatDisplay = (value: number) => numberFormatter.format(value)
-    const time = series[0]?.time
-    timeExtentRef.current =
-      toolbar && time?.length
-        ? {
-            min: hasTimeRange ? startTime : time[0],
-            max: hasTimeRange ? stopTime : time[time.length - 1],
-          }
-        : null
-
-    chart.setOption(
-      {
-        animation: false,
-        color: series.map((_, index) => getSeriesColor(index)),
-        tooltip: {
-          trigger: 'axis',
-          backgroundColor: colorBgElevated,
-          borderColor: colorBorderSecondary,
-          textStyle: { color: colorText },
-          valueFormatter: (value: unknown) =>
-            Array.isArray(value)
-              ? value.map((item) => formatDisplay(Number(item))).join(', ')
-              : formatDisplay(Number(value)),
-        },
-        legend: { show: showLegend, top: 8, textStyle: { color: colorText } },
-        grid: {
-          left: 52,
-          right: 42,
-          top: showLegend ? 50 : 28,
-          bottom: 46,
-        },
-        xAxis: {
-          type: 'value',
-          name: 'Time(s)',
-          nameLocation: 'end',
-          nameGap: 8,
-          min: hasTimeRange ? startTime : 'dataMin',
-          max: hasTimeRange ? stopTime : 'dataMax',
-          axisLabel: { color: colorText, formatter: formatTime },
-          axisPointer: {
+    return defineChart({
+      data: rows,
+      marks: [
+        lineY(rows, {
+          x: 'time',
+          y: 'value',
+          color: 'series',
+          strokeWidth: 2,
+          lineCap: 'round',
+          lineJoin: 'round',
+          curve: stepLine ? stepAfterCurve : undefined,
+        }),
+        crosshair<number, number>({
+          x: {
+            stroke: '#64748b',
+            strokeOpacity: 0.7,
+            strokeWidth: 1,
+            strokeDasharray: '4 3',
             label: {
-              formatter: ({ value }: { value: number }) => formatTime(value),
+              format: (value) => `${formatTime(Number(value))}s`,
+              fontSize: 11,
+              fontWeight: 500,
             },
           },
-          axisLine: { lineStyle: { color: colorText } },
-          nameTextStyle: { color: colorText },
-          splitLine: {
-            show: showGrid,
-            lineStyle: { color: 'rgba(128, 128, 128, 0.18)' },
+          y: false,
+          marker: { radius: 4, strokeWidth: 2 },
+        }),
+      ],
+      scales: {
+        x: {
+          scale: () => scaleLinear().domain(activeRange),
+          nice: false,
+          grid: gridStyle,
+          axis: {
+            label: 'Time (s)',
+            ticks: { format: formatTime },
           },
         },
-        yAxis: {
-          type: 'value',
-          name: 'Signal',
-          nameLocation: 'end',
-          nameGap: 8,
-          nameRotate: 0,
-          scale: true,
-          axisLabel: { color: colorText },
-          axisPointer: {
-            label: {
-              formatter: ({ value }: { value: number }) => String(value),
+        y: {
+          scale: scaleLinear,
+          nice: true,
+          grid: gridStyle,
+          axis: {
+            label: 'Signal',
+            ticks: {
+              format: (value) => numberFormatter.format(Number(value)),
             },
           },
-          axisLine: { show: true, lineStyle: { color: colorText } },
-          nameTextStyle: { color: colorText },
-          splitLine: {
-            show: showGrid,
-            lineStyle: { color: 'rgba(128, 128, 128, 0.18)' },
-          },
         },
-        dataZoom: [
-          { type: 'inside' },
-          {
-            type: 'slider',
-            height: 16,
-            bottom: 6,
-            labelFormatter: formatTime,
-            textStyle: { color: colorText },
-          },
-        ],
-        series: series.map((item, index) => {
-          const color = getSeriesColor(index)
-          return {
-            id: item.key,
-            name: item.name,
-            type: 'line',
-            step: stepLine ? 'end' : false,
-            smooth: false,
-            showSymbol: item.data.length === 1,
-            symbolSize: item.data.length === 1 ? 10 : 4,
-            connectNulls: true,
-            lineStyle: { color, width: 2, opacity: 1 },
-            itemStyle: { color },
-            emphasis: { lineStyle: { color, width: 3, opacity: 1 } },
-            data: item.data.map((value, timeIndex) => [
-              item.time[timeIndex],
-              value,
-            ]),
-          }
+      },
+      color: {
+        domain: activeSeries.map((item) => item.name),
+        range: activeSeries.map((item) => item.color),
+      },
+      clip: true,
+      focus: 'group-x',
+      maxFocusDistance: Number.POSITIVE_INFINITY,
+      motion: false,
+      theme: {
+        foreground: colorText,
+        muted: colorText,
+        grid: '#cbd5e1',
+        background: 'transparent',
+        palette: activeSeries.map((item) => item.color),
+      },
+      tooltip: {
+        use: tooltip,
+        portal,
+        motion: false,
+        anchor: 'group-center',
+        placement: ['right', 'left', 'top', 'bottom'],
+        offset: 12,
+        sort: 'color-domain',
+        content: (points, ctx) => ({
+          title: `t = ${formatTime(Number(points[0]?.xValue ?? 0))} s`,
+          rows: points.map((point) => ({
+            label: point.groupLabel || String(point.group ?? ''),
+            value: numberFormatter.format(Number(point.yValue ?? 0)),
+            color: point.color,
+            active: point === ctx.primaryPoint,
+          })),
         }),
       },
-      { replaceMerge: ['series'] },
-    )
+    })
   }, [
-    colorBgElevated,
-    colorBorderSecondary,
+    activeRange,
     colorText,
-    decimalPlaces,
-    hasTimeRange,
-    samplingInterval,
-    series,
+    numberFormatter,
+    seriesWithColors,
     showGrid,
-    showLegend,
-    startTime,
     stepLine,
-    stopTime,
-    toolbar,
+    visibleSeries,
   ])
 
   if (!hasData) {
@@ -510,181 +617,292 @@ function ScopeCharts({
     )
   }
 
+  function handleChartPointerDown(event: React.PointerEvent<HTMLDivElement>) {
+    if (
+      toolbar === false ||
+      !isZoomed ||
+      event.button !== 0 ||
+      (event.target as HTMLElement).closest('button')
+    ) {
+      return
+    }
+    const element = chartContainerRef.current
+    if (!element) return
+    event.preventDefault()
+
+    const startClientX = event.clientX
+    const [initialStart, initialEnd] = activeRange
+    const span = initialEnd - initialStart
+    const width = Math.max(1, element.getBoundingClientRect().width)
+
+    const snap = (value: number) =>
+      snapTimeToStep(value, fullMinX, fullMaxX, samplingInterval)
+
+    const handlePointerMove = (moveEvent: PointerEvent) => {
+      const deltaTime = -((moveEvent.clientX - startClientX) / width) * span
+      let nextStart = snap(initialStart + deltaTime)
+      let nextEnd = snap(nextStart + span)
+      if (nextEnd > fullMaxX) {
+        nextEnd = fullMaxX
+        nextStart = snap(Math.max(fullMinX, nextEnd - span))
+      }
+      if (nextStart < fullMinX) {
+        nextStart = fullMinX
+        nextEnd = snap(Math.min(fullMaxX, nextStart + span))
+      }
+      if (nextEnd > nextStart) {
+        setZoomWindow([nextStart, nextEnd])
+      }
+    }
+
+    const handlePointerUp = () => {
+      window.removeEventListener('pointermove', handlePointerMove)
+      window.removeEventListener('pointerup', handlePointerUp)
+      window.removeEventListener('pointercancel', handlePointerUp)
+    }
+
+    window.addEventListener('pointermove', handlePointerMove)
+    window.addEventListener('pointerup', handlePointerUp)
+    window.addEventListener('pointercancel', handlePointerUp)
+  }
+
   async function downloadPng() {
-    const chart = chartInstanceRef.current
-    const chartElement = chartRef.current
-    if (!chart || !chartElement) return
+    const svgElement = chartContainerRef.current?.querySelector('svg')
+    if (!svgElement) return
     try {
-      const image = await svgToPng(
-        chart.renderToSVGString(),
-        chart.getWidth(),
-        chart.getHeight(),
-        getComputedStyle(chartElement).backgroundColor,
-      )
+      const rect = svgElement.getBoundingClientRect()
+      const width = Math.max(1, Math.round(rect.width))
+      const height = Math.max(1, Math.round(rect.height))
+      const serialized = new XMLSerializer().serializeToString(svgElement)
+      const image = await svgToPng(serialized, width, height, colorBgElevated)
       const link = document.createElement('a')
       link.href = image
       link.download = `${fileName}.png`
       link.click()
-    } catch {
-      void messageApi.error('导出图片失败')
+    } catch (error) {
+      console.error('导出 Scope PNG 失败', error)
+      void messageApi.error('导出 PNG 失败')
     }
   }
 
   async function copyData() {
     try {
       await navigator.clipboard.writeText(
-        getCsvData(series, toolbar === 'signal-analysis'),
+        getCsvData(seriesWithColors, toolbar === 'signal-analysis'),
       )
-      void messageApi.success('已复制数据')
-    } catch {
-      void messageApi.warning('无法复制数据，请使用「下载数据 (CSV)」')
+      void messageApi.success('数据已复制')
+    } catch (error) {
+      console.error('复制 Scope 数据失败', error)
+      void messageApi.error('复制数据失败')
     }
   }
 
   function resetZoom() {
-    chartInstanceRef.current?.dispatchAction({
-      type: 'dataZoom',
-      batch: [
-        { dataZoomIndex: 0, start: 0, end: 100 },
-        { dataZoomIndex: 1, start: 0, end: 100 },
-      ],
-    })
+    setZoomWindow(null)
   }
 
+  function toggleSeries(key: string) {
+    setHiddenKeys((prev) =>
+      prev.includes(key)
+        ? prev.filter((item) => item !== key)
+        : prev.length + 1 >= seriesWithColors.length
+          ? prev
+          : [...prev, key],
+    )
+  }
+
+  const zoomTimeDecimals = getStepDecimals(samplingInterval)
+  const zoomTimeMinWidth =
+    Math.max(
+      fullMinX.toFixed(zoomTimeDecimals).length,
+      fullMaxX.toFixed(zoomTimeDecimals).length,
+    ) + 1
+
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2">
+    <div className="flex h-full min-h-0 flex-col gap-1.5">
       {messageHolder}
       {toolbar !== false && (
-        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
-          <Tooltip title="离散信号使用阶梯线，在下一个采样时刻更新显示值">
-            <div className="flex items-center gap-2 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2 text-xs text-foreground">
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="flex cursor-pointer items-center gap-1.5 select-none">
               <span>阶梯线</span>
-              <Switch
-                size="small"
-                checked={stepLine}
-                aria-label="阶梯线"
-                onChange={setStepLine}
-              />
-            </div>
-          </Tooltip>
-          <Tooltip title="显示或隐藏图例">
-            <div className="flex items-center gap-2 text-sm">
+              <Switch size="small" checked={stepLine} onChange={setStepLine} />
+            </label>
+            <label className="flex cursor-pointer items-center gap-1.5 select-none">
               <span>图例</span>
               <Switch
                 size="small"
                 checked={showLegend}
-                aria-label="显示或隐藏图例"
                 onChange={setShowLegend}
               />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Tooltip title="设置折线显示的采样时间间隔">
+                <Space.Compact size="small">
+                  <Space.Addon>采样时间</Space.Addon>
+                  <InputNumber
+                    size="small"
+                    min={simulationStep || 0.0001}
+                    step={0.01}
+                    precision={4}
+                    value={displayedSampleTime}
+                    disabled={stepLine}
+                    className="w-20"
+                    aria-label="采样时间"
+                    onChange={(value) => {
+                      setSampleTimeDraft(value)
+                      if (value === null || value <= 0) return
+                      setSampleTime(Math.max(value, simulationStep))
+                    }}
+                    onBlur={() => setSampleTimeDraft(undefined)}
+                  />
+                  <Space.Addon>s</Space.Addon>
+                </Space.Compact>
+              </Tooltip>
+              <Tooltip title="设置显示数据的小数位数">
+                <Space.Compact size="small">
+                  <Space.Addon>小数位数</Space.Addon>
+                  <InputNumber
+                    size="small"
+                    min={0}
+                    max={6}
+                    step={1}
+                    precision={0}
+                    value={decimalPlaces}
+                    className="w-12"
+                    aria-label="小数位数"
+                    onChange={(value) => {
+                      if (value !== null) setDecimalPlaces(value)
+                    }}
+                  />
+                </Space.Compact>
+              </Tooltip>
             </div>
-          </Tooltip>
-          <Tooltip
-            title={
-              stepLine
-                ? '阶梯线保留全部原始点，避免漏掉跳变'
-                : '设置折线显示的采样时间间隔'
-            }
-          >
-            <Space.Compact size="small">
-              <span className="scope-sample-time-label">采样时间</span>
-              <InputNumber<number>
-                size="small"
-                disabled={stepLine}
-                min={0}
-                step={0.01}
-                changeOnBlur={false}
-                value={displayedSampleTime}
-                style={{ width: 60 }}
-                controls={false}
-                aria-label="采样时间"
-                onChange={setSampleTimeDraft}
-                onBlur={() => {
-                  const target = displayedSampleTime
-                  if (
-                    target === null ||
-                    !Number.isFinite(target) ||
-                    target <= 0 ||
-                    target < simulationStep - simulationStep * 1e-9
-                  ) {
-                    messageApi.error(
-                      simulationStep > 0
-                        ? `采样时间不得小于仿真步长：${formatTime(simulationStep)} s`
-                        : '采样时间必须大于 0',
-                    )
-                    setSampleTimeDraft(undefined)
-                    setSampleTime(Math.max(sampleTime, simulationStep))
-                    return
-                  }
-                  setSampleTime(target)
-                  setSampleTimeDraft(undefined)
-                }}
-              />
-              <span className="scope-sample-time-unit">s</span>
-            </Space.Compact>
-          </Tooltip>
-          <Space.Compact size="small">
-            <span className="scope-sample-time-label">小数位数</span>
-            <InputNumber<number>
-              size="small"
-              min={0}
-              max={12}
-              step={1}
-              precision={0}
-              value={decimalPlaces}
-              style={{ width: 30 }}
-              controls={false}
-              aria-label="小数位数"
-              onChange={(value) => {
-                if (value !== null && Number.isFinite(value))
-                  setDecimalPlaces(Math.min(12, Math.max(0, Math.round(value))))
-              }}
-            />
-          </Space.Compact>
-          <div className="flex items-center gap-1">
-            <ChartAction
-              label={showGrid ? '隐藏网格' : '显示网格'}
-              type={showGrid ? 'primary' : 'default'}
-              aria-pressed={showGrid}
-              icon={<Grid2X2Icon size={14} />}
-              onClick={() => setShowGrid((visible) => !visible)}
-            />
-            {toolbar === 'scope' && (
+            <span className="hidden h-4 w-px bg-border/80 sm:inline-block" />
+            <div className="flex items-center gap-1">
               <ChartAction
-                label="下载图片 (PNG)"
+                label="网格线"
+                type={showGrid ? 'primary' : 'default'}
+                icon={<Grid2X2Icon size={14} />}
+                onClick={() => setShowGrid((visible) => !visible)}
+              />
+              <ChartAction
+                label="保存图片"
                 icon={<ImageDownIcon size={14} />}
                 onClick={downloadPng}
               />
-            )}
-            <ChartAction
-              label="下载数据 (CSV)"
-              icon={<FileDownIcon size={14} />}
-              onClick={() =>
-                downloadFile(
-                  getCsvData(series, toolbar === 'signal-analysis'),
-                  'text/csv;charset=utf-8',
-                  `${fileName}.csv`,
-                )
-              }
-            />
-            <ChartAction
-              label="复制数据"
-              icon={<CopyIcon size={14} />}
-              onClick={copyData}
-            />
-            <ChartAction
-              label="重置缩放"
-              icon={<RotateCcwIcon size={14} />}
-              onClick={resetZoom}
-            />
+              <ChartAction
+                label="导出 CSV"
+                icon={<FileDownIcon size={14} />}
+                onClick={() =>
+                  downloadFile(
+                    getCsvData(seriesWithColors, toolbar === 'signal-analysis'),
+                    'text/csv;charset=utf-8',
+                    `${fileName}.csv`,
+                  )
+                }
+              />
+              <ChartAction
+                label="复制数据"
+                icon={<CopyIcon size={14} />}
+                onClick={copyData}
+              />
+              <ChartAction
+                label="重置缩放（滚轮缩放 · 拖拽平移 · 双击重置）"
+                icon={<RotateCcwIcon size={14} />}
+                disabled={!isZoomed}
+                onClick={resetZoom}
+              />
+            </div>
           </div>
         </div>
       )}
+
+      {showLegend && (
+        <div className="flex flex-wrap items-center gap-3 px-1">
+          {seriesWithColors.map((item) => {
+            const hidden = hiddenKeys.includes(item.key)
+            return (
+              <button
+                key={item.key}
+                type="button"
+                title={hidden ? '点击显示通道' : '点击隐藏通道'}
+                onClick={() => toggleSeries(item.key)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-xs transition hover:bg-muted/60 ${
+                  hidden
+                    ? 'text-muted-foreground opacity-40 line-through'
+                    : 'text-foreground'
+                }`}
+              >
+                <span
+                  className="inline-block h-[2.5px] w-3.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span>{item.name}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+
       <div
-        ref={chartRef}
-        className="min-h-0 w-full flex-1 bg-background text-foreground"
-        role="img"
-        aria-label="Scope 仿真折线图"
-      />
+        ref={chartContainerRef}
+        onPointerDown={handleChartPointerDown}
+        onDoubleClick={() => {
+          if (isZoomed) resetZoom()
+        }}
+        className={`relative min-h-0 w-full flex-1 overflow-hidden bg-background text-foreground select-none [&_svg]:select-none ${
+          isZoomed ? 'cursor-grab active:cursor-grabbing' : ''
+        }`}
+      >
+        {toolbar !== false && isZoomed && (
+          <div className="pointer-events-auto absolute top-2 right-3 z-10 inline-flex items-center gap-2.5 rounded-lg border border-border bg-background/95 px-3 py-1 text-xs text-foreground shadow-sm backdrop-blur-xs">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                Start
+              </span>
+              <span
+                className="inline-block text-right font-mono font-semibold tabular-nums"
+                style={{ minWidth: `${zoomTimeMinWidth}ch` }}
+              >
+                {activeRange[0].toFixed(zoomTimeDecimals)}s
+              </span>
+            </span>
+            <span className="h-3.5 w-px bg-border" />
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full bg-rose-500" />
+              <span className="font-medium text-rose-700 dark:text-rose-400">
+                End
+              </span>
+              <span
+                className="inline-block text-right font-mono font-semibold tabular-nums"
+                style={{ minWidth: `${zoomTimeMinWidth}ch` }}
+              >
+                {activeRange[1].toFixed(zoomTimeDecimals)}s
+              </span>
+            </span>
+            <span className="h-3.5 w-px bg-border" />
+            <button
+              type="button"
+              onClick={resetZoom}
+              title="双击图表也可重置缩放"
+              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 font-medium text-foreground transition hover:bg-muted"
+            >
+              <RotateCcwIcon size={12} />
+              <span>重置</span>
+            </button>
+          </div>
+        )}
+        <Chart
+          definition={chartDefinition}
+          height={chartHeight}
+          ariaLabel="Scope 仿真折线图"
+          className="h-full w-full"
+        />
+      </div>
     </div>
   )
 }

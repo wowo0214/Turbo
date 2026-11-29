@@ -31,6 +31,7 @@ async function requestDiagramModel(path: string, init?: RequestInit) {
   if (init?.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
+  headers.set('X-Antv-Capabilities', 'ladder-controller-v1')
   const response = await fetch(`/api${path}?${query}`, {
     ...init,
     credentials: 'omit',

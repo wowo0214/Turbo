@@ -1,12 +1,10 @@
 import { useConfigStore } from '@/store/configStore'
+import type { LadSnapshot } from '@/lib/ladder/model'
 import type { GraphModelDTO } from '@/lib/schemas/solver-model'
 
-// 本地服务器版
-const SIMULATION_WS_URL = 'wss://stencil.top/NCSLabLink/websocketsimulatert'
-// 0902 bugfix版 似乎没什么区别
-// const SIMULATION_WS_URL = 'wss://stencil.top/NCSLabLink0902/websocketsimulatert'
-// 本地调试版
-// const SIMULATION_WS_URL = 'ws://localhost:8071/NCSLabLink/websocketsimulatert'
+const SIMULATION_WS_PATH = '/NCSLabLink/websocketsimulatert'
+const SIMULATION_WS_URL =
+  process.env.NEXT_PUBLIC_SIMULATION_WS_URL?.trim() || SIMULATION_WS_PATH
 interface ScopeResult {
   uuid?: string
   path?: string
@@ -21,6 +19,12 @@ interface SimulationResults {
   scopes: ScopeResult[]
 }
 
+interface LadderUpdate {
+  runId: string
+  time: number
+  controllers: { blockUUID: string; snapshot: LadSnapshot }[]
+}
+
 interface SimulationProgress {
   message: string
   percent: number
@@ -30,6 +34,7 @@ interface StartSimulationOptions {
   model: GraphModelDTO
   onProgress: (progress: SimulationProgress) => void
   onResults: (results: SimulationResults) => void
+  onLadderUpdate?: (update: LadderUpdate) => void
 }
 
 const progressByMessage: Record<string, number> = {
@@ -54,10 +59,20 @@ function findScopeResult(scopes: readonly ScopeResult[], scopeId: string) {
 
 function getSimulationWsUrl(): string {
   const { localSolverDebugEnabled, localSolverPort } = useConfigStore.getState()
-  if (!localSolverDebugEnabled) return SIMULATION_WS_URL
+  if (localSolverDebugEnabled) {
+    const port = localSolverPort.trim() || '8071'
+    return `ws://localhost:${port}/NCSLabLink/websocketsimulatert`
+  }
 
-  const port = localSolverPort.trim() || '8071'
-  return `ws://localhost:${port}/NCSLabLink/websocketsimulatert`
+  const configured = process.env.NEXT_PUBLIC_SIMULATION_WS_URL?.trim()
+  if (configured) return configured
+
+  if (typeof window !== 'undefined') {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    return `${protocol}//${window.location.host}${SIMULATION_WS_PATH}`
+  }
+
+  return SIMULATION_WS_PATH
 }
 
 function normalizeResults(value: unknown): SimulationResults | null {
@@ -83,11 +98,13 @@ function startSimulation({
   model,
   onProgress,
   onResults,
+  onLadderUpdate,
 }: StartSimulationOptions): Promise<SimulationResults> {
   return new Promise((resolve, reject) => {
     const simulationWsUrl = getSimulationWsUrl()
     const socket = new WebSocket(simulationWsUrl)
     let completed = false
+    let ladderRunId: string | null = null
 
     const finish = (results: SimulationResults) => {
       completed = true
@@ -117,6 +134,42 @@ function startSimulation({
           message.msg ?? message.message_type ?? message.type,
           'unknown',
         )
+
+        if (type === 'ladder_update') {
+          const update = (message.controllers ? message : message.data) as
+            | LadderUpdate
+            | undefined
+          if (
+            !update ||
+            typeof update.runId !== 'string' ||
+            !Number.isFinite(update.time) ||
+            !Array.isArray(update.controllers)
+          ) {
+            return
+          }
+          if (ladderRunId !== null && ladderRunId !== update.runId) return
+          if (
+            update.controllers.some(
+              (item) =>
+                !item ||
+                typeof item.blockUUID !== 'string' ||
+                !item.snapshot ||
+                !Number.isInteger(item.snapshot.scanIndex) ||
+                !Number.isFinite(item.snapshot.timeMs) ||
+                !item.snapshot.variables ||
+                !item.snapshot.trace ||
+                !item.snapshot.outputs ||
+                typeof item.snapshot.variables !== 'object' ||
+                typeof item.snapshot.trace !== 'object' ||
+                typeof item.snapshot.outputs !== 'object',
+            )
+          ) {
+            return
+          }
+          ladderRunId = update.runId
+          onLadderUpdate?.(update)
+          return
+        }
 
         if (type === 'error') {
           const error = new Error(
@@ -186,4 +239,4 @@ export {
   SIMULATION_WS_URL,
   startSimulation,
 }
-export type { ScopeResult, SimulationProgress, SimulationResults }
+export type { LadderUpdate, ScopeResult, SimulationProgress, SimulationResults }

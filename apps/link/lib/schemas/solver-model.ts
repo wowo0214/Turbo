@@ -38,6 +38,7 @@ const blockDtoSchema = z.object({
   paramValues: z.record(z.string(), z.string()),
   blockPath: z.string(),
   blockUUID: z.string(),
+  ladder: z.unknown().optional(),
 })
 
 /**
