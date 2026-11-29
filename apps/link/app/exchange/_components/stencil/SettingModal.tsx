@@ -227,11 +227,13 @@ function AppearanceContent() {
   const {
     autoLayoutAlgorithm,
     historyNoticeEnabled,
+    edgeVertexVisible,
     moduleLabelGap,
     moduleLabelSize,
     sidebarPosition,
     setAutoLayoutAlgorithm,
     setHistoryNoticeEnabled,
+    setEdgeVertexVisible,
     setModuleLabelGap,
     setModuleLabelSize,
     setSidebarPosition,
@@ -239,11 +241,13 @@ function AppearanceContent() {
     useShallow((state) => ({
       autoLayoutAlgorithm: state.autoLayoutAlgorithm,
       historyNoticeEnabled: state.historyNoticeEnabled,
+      edgeVertexVisible: state.edgeVertexVisible,
       moduleLabelGap: state.moduleLabelGap,
       moduleLabelSize: state.moduleLabelSize,
       sidebarPosition: state.sidebarPosition,
       setAutoLayoutAlgorithm: state.setAutoLayoutAlgorithm,
       setHistoryNoticeEnabled: state.setHistoryNoticeEnabled,
+      setEdgeVertexVisible: state.setEdgeVertexVisible,
       setModuleLabelGap: state.setModuleLabelGap,
       setModuleLabelSize: state.setModuleLabelSize,
       setSidebarPosition: state.setSidebarPosition,
@@ -285,6 +289,15 @@ function AppearanceContent() {
         }}
         value={historyNoticeEnabled}
         onChange={setHistoryNoticeEnabled}
+      />
+      <ToggleRow
+        item={{
+          key: 'edgeVertexVisible',
+          label: '显示 Edge 折点',
+          desc: '关闭后折点仅在视觉上透明，仍可拖动调整连线。',
+        }}
+        value={edgeVertexVisible}
+        onChange={setEdgeVertexVisible}
       />
       <div className="flex items-center justify-between gap-4">
         <div>

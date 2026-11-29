@@ -12,6 +12,7 @@ interface ConfigValues extends LinkTheme {
   // 外观
   sidebarPosition: SidebarPosition
   historyNoticeEnabled: boolean
+  edgeVertexVisible: boolean
   autoLayoutAlgorithm: AutoLayoutAlgorithm
   // 实验功能
   betaGroupEnabled: boolean
@@ -34,6 +35,7 @@ interface ConfigStore extends ConfigValues {
   setModuleLabelGap: (gap: number) => void
   setModuleLabelSize: (size: number) => void
   setHistoryNoticeEnabled: (enabled: boolean) => void
+  setEdgeVertexVisible: (visible: boolean) => void
   setAutoLayoutAlgorithm: (algorithm: AutoLayoutAlgorithm) => void
   setBetaGroupEnabled: (enabled: boolean) => void
   setLocalSolverDebugEnabled: (enabled: boolean) => void
@@ -52,6 +54,7 @@ const DEFAULT_VALUES: ConfigValues = {
   moduleLabelGap: MODULE_LABEL_GAP,
   moduleLabelSize: STENCIL_LABEL_FONT_SIZE,
   historyNoticeEnabled: true,
+  edgeVertexVisible: true,
   autoLayoutAlgorithm: 'signal',
   betaGroupEnabled: false,
   localSolverDebugEnabled: false,
@@ -77,6 +80,7 @@ const useConfigStore = create<ConfigStore>()(
         setModuleLabelSize: (moduleLabelSize) => set({ moduleLabelSize }),
         setHistoryNoticeEnabled: (historyNoticeEnabled) =>
           set({ historyNoticeEnabled }),
+        setEdgeVertexVisible: (edgeVertexVisible) => set({ edgeVertexVisible }),
         setAutoLayoutAlgorithm: (autoLayoutAlgorithm) =>
           set({ autoLayoutAlgorithm }),
         setBetaGroupEnabled: (betaGroupEnabled) => set({ betaGroupEnabled }),
