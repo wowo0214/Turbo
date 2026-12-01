@@ -294,10 +294,7 @@ function createInteractiveService() {
     if (width === height && width < 60) node.size(60, 60)
   }
 
-  function addNodeFromBlock(block: Block, x: number, y: number) {
-    const graph = useGraphStore.getState().graph
-    if (!graph) return
-
+  function createPlacedNode(graph: Graph, block: Block, x: number, y: number) {
     const node = createCatalogNode(block)
     prepareCatalogNodeForPlacement(node)
     assignUniqueIOLabel(graph, node)
@@ -306,7 +303,13 @@ function createInteractiveService() {
       graph.getGridSize(),
     )
     node.setPosition(position)
+    return node
+  }
 
+  function addNodeFromBlock(block: Block, x: number, y: number) {
+    const graph = useGraphStore.getState().graph
+    if (!graph) return
+    const node = createPlacedNode(graph, block, x, y)
     graph.startBatch('dnd')
     try {
       return graph.addNode(node, { stencil: true })
@@ -393,12 +396,12 @@ function createInteractiveService() {
   return {
     createSelectionOutline,
     createCatalogNode,
+    createPlacedNode,
     prepareCatalogNodeForPlacement,
     addBoundaryTool,
     openNodeParamWindow,
     openScopeWindow,
     openAddBlockCommand,
-    addNodeFromBlock,
     zoomToFitWithVirtual,
   }
 }

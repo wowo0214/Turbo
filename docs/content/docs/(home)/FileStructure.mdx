@@ -17,9 +17,14 @@ devops-turbo/
 │   ├── admin/                 # 管理平台，默认端口 3000
 │   │   ├── app/               # 页面、API 路由及 Prisma 文件
 │   │   └── lib/               # 应用业务逻辑
-│   └── agent/                 # AI 应用，默认端口 3001
-│       ├── app/               # 页面与路由
-│       └── components/        # 应用专用组件
+│   ├── agent/                 # AI 应用，默认端口 3001
+│   │   ├── app/               # 页面与路由
+│   │   └── components/        # 应用专用组件
+│   └── link/                  # Link 图编辑器，默认端口 3005
+│       ├── app/
+│       │   ├── exchange/      # 模型目录与图编辑器，组件位于 _components
+│       │   └── api/           # HTTP 接口
+│       └── lib/               # 请求、数据校验与图编辑逻辑
 ├── packages/
 │   ├── ui/                    # 跨应用共用的 UI、认证组件及相关工具
 │   ├── http-contract/         # 统一 HTTP 响应格式

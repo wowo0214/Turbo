@@ -8,13 +8,13 @@ import { useGraphListener } from '@/hooks/useGraphListener'
 import { useGraphViewport } from '@/hooks/useGraphViewport'
 import { useModelAutosave } from '@/hooks/useModelAutosave'
 import { useScrollListener } from '@/hooks/useScrollListener'
-import { registerCatalogPlacement } from '@/lib/block-catalog/placement'
 import {
   resolveOrthogonalBranches,
   withResolvedBranchSources,
 } from '@/lib/graph/orthogonal-branch'
 import { createAndSetupGraph } from '@/lib/graph/setup'
 import { loadEntryGraphModel } from '@/lib/graph/subsystem'
+import { registerModelState } from '@/lib/mcp/model-state'
 import {
   leaveActiveModelDraft,
   removeModelAutosave,
@@ -173,10 +173,9 @@ function DiagramWorkspace({
   }, [onReady, workspaceStage])
   useEffect(() => {
     const graph = useGraphStore.getState().graph
-    if (visible && workspaceStage === 'ready' && !recoveryPending && graph) {
-      return registerCatalogPlacement(graph)
-    }
-  }, [visible, workspaceStage, recoveryPending])
+    if (visible && workspaceStage === 'ready' && !recoveryPending && graph)
+      return registerModelState(graph, modelId, modelName, canPersist)
+  }, [visible, workspaceStage, recoveryPending, modelId, modelName, canPersist])
 
   function chooseRecovery(source: 'database' | 'autosave' | 'discard') {
     if (!recovery) return

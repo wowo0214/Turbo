@@ -1,5 +1,3 @@
-import { EDGE_WRAPPER_WIDTH } from '@/assets/constant'
-import { electricalPortGroups, signalPortGroups } from '@/assets/x6Model'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import type { Edge, Graph, Node } from '@antv/x6'
 
@@ -15,7 +13,6 @@ export interface TextMatchOptions {
 type UnconnectedPortInfo = {
   nodeId: string
   portId: string
-  group: string | undefined
 }
 
 /** 每个 port 占用的最小高度（px） */
@@ -105,7 +102,7 @@ function createCommonService() {
    */
   function getUnconnectedPorts(
     nodes: Node[],
-    internalEdges?: Edge[],
+    internalEdges: Edge[],
   ): {
     unconnectedInPorts: Map<string, UnconnectedPortInfo>
     unconnectedOutPorts: Map<string, UnconnectedPortInfo>
@@ -121,7 +118,6 @@ function createCommonService() {
         const portInfo: UnconnectedPortInfo = {
           nodeId: node.id,
           portId: port.id,
-          group: port.group,
         }
         if (group === 'in') {
           unconnectedInPorts.set(key, portInfo)
@@ -137,15 +133,13 @@ function createCommonService() {
       })
     })
     // 过滤已连接的端口
-    if (internalEdges) {
-      for (const edge of internalEdges) {
-        const srcCell = edge.getSourceCellId()
-        const src = edge.getSourcePortId()
-        const tgtCell = edge.getTargetCellId()
-        const tgt = edge.getTargetPortId()
-        if (srcCell && src) unconnectedOutPorts.delete(`${srcCell}:${src}`)
-        if (tgtCell && tgt) unconnectedInPorts.delete(`${tgtCell}:${tgt}`)
-      }
+    for (const edge of internalEdges) {
+      const srcCell = edge.getSourceCellId()
+      const src = edge.getSourcePortId()
+      const tgtCell = edge.getTargetCellId()
+      const tgt = edge.getTargetPortId()
+      if (srcCell && src) unconnectedOutPorts.delete(`${srcCell}:${src}`)
+      if (tgtCell && tgt) unconnectedInPorts.delete(`${tgtCell}:${tgt}`)
     }
 
     return { unconnectedInPorts, unconnectedOutPorts }
@@ -190,27 +184,6 @@ function createCommonService() {
       }) ?? null
     )
   }
-  type AddPortOptions = { group?: string; groups?: 'signal' | 'electrical' }
-  /**
-   * @description 合并子系统增缺失的端口
-   * @param count 增加的端口数量
-   * @param options
-   */
-  function addPort(
-    node: Node,
-    count: number,
-    options: AddPortOptions = { group: 'in', groups: 'signal' },
-  ) {
-    const { group, groups } = options
-    const isElectrical = groups === 'electrical'
-    const portGroups = isElectrical ? electricalPortGroups : signalPortGroups
-    node.prop('ports/groups', portGroups)
-    const existing = node.getPorts().filter((p) => p.group === group).length
-    for (let i = 1; i <= count; i++) {
-      node.addPort({ id: `${group}${existing + i}`, group })
-    }
-  }
-
   /**
    * 获取 port group 分组
    * @param port
@@ -247,24 +220,6 @@ function createCommonService() {
   }
 
   /**
-   * 判断标签在指定子图内是否唯一
-   * @param rawLabel 原始 label
-   * @param subGraphId 子图 ID
-   */
-  function isLabelUnique(rawLabel: string, subGraphId: string): boolean {
-    const labels =
-      useSubGraphStore
-        .getState()
-        .subGraphs[subGraphId]?.graphJson.cells.filter(
-          (cell) => cell.shape !== 'edge',
-        )
-        .map((cell) => cell.attrs?.label?.text)
-        .filter((label): label is string => typeof label === 'string') ?? []
-
-    return labels.filter((label) => label === rawLabel).length <= 1
-  }
-
-  /**
    * 确保标签在指定子图内唯一，重复时自动递增
    * @param rawLabel 原始 label
    * @param subGraphId 子图 ID
@@ -289,11 +244,9 @@ function createCommonService() {
     getUnconnectedPorts,
     isMouseOutCell,
     getNodeAtPoint,
-    addPort,
     getPortGroup,
     getUniqueLabel,
     ensureLabelUnique,
-    isLabelUnique,
   }
 }
 

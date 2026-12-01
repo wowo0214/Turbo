@@ -1,0 +1,128 @@
+---
+title: 用 WebMCP 操作 Link
+description: 在模型目录和编辑器发现页面工具，处理草稿恢复，按真实模块、参数和端口建图，保存后重开验收
+---
+
+在支持 WebMCP 的 Chrome 中打开 Link 的 `/exchange`。Agent 可以读取当前账号的模型目录，打开模型后，读取画布上的模块与连线。对于自己创建的模型，还可以建图、改线、改参数并保存。所有操作都作用于当前标签页，用户可以在画布上观察结果。
+
+## 从目录进入编辑器
+
+| 当前页面 | 可用操作 | 何时可以继续 |
+| --- | --- | --- |
+| 模型目录 | 列出模型、新建私有模型、按 ID 打开模型 | 目录可见、用户上下文与列表加载完成，且没有正在打开的模型、目录操作或导入对话框 |
+| 编辑器加载中 | 页面正切换工具 | 重新发现工具，等到 `link_get_model_state` 出现，再核对返回的 `modelId` |
+| 自己创建的模型 | 读取、浏览、编辑、保存和返回目录 | 画布就绪，且已处理可能出现的草稿恢复弹窗 |
+| 他人共享的公共模型、SLX 文件预览 | 读取模型、搜索模块、调整视口、返回目录 | 读取工具随画布就绪出现。即使当前账号是管理员，写入权限仍按模型归属判断 |
+
+在目录调用 `link_list_models({})`，从 `publicModels`、`privateModels` 取得目标的 `id`，再调用 `link_open_model({ modelId: id })`。新建模型调用 `link_create_model({ name, description })`，页面会打开刚创建的空白模型。这两个工具返回的 `modelId` 用于核对随后打开的画布。目录和编辑器切换时会撤销旧视图的工具注册，因此要重新发现当前页工具。
+
+### 遇到“恢复本地草稿”
+
+打开自己的模型时，若本地有与数据库内容不同的草稿，画布会等待选择。此时 `link_get_model_state` 尚未注册，保存和返回也会拒绝执行。查看弹窗中的数据库上次保存时间、草稿保存时间，以及草稿是否基于较早版本，再由用户决定使用哪个版本。
+
+| 弹窗按钮 | 操作结果 |
+| --- | --- |
+| 加载数据库版本 | 打开数据库内容。原草稿保留到后续编辑或保存按草稿规则处理 |
+| 恢复本地草稿 | 载入草稿中的模型和求解器配置，核对后可以保存到数据库 |
+| 放弃自动保存并加载数据库版本 | 删除该份本地草稿，打开数据库内容 |
+
+处理后重新发现编辑器工具，并读取当前模型状态。草稿的保留和冲突规则见[工作区、目录与草稿](/docs/link/workspace)。
+
+## 在 Code Mode 中发现和调用工具
+
+Code Mode 让 Agent 用一段程序串起多次页面工具调用。先读取页面当下提供的工具名、说明和 `inputSchema`，用调用回执中的 ID 进行下一步操作。下面的只读示例运行在 Link 页面上下文，在目录中列模型，在编辑器中读取当前图层。它使用浏览器提供的 `document.modelContext`。
+
+```js
+const context = document.modelContext
+if (!context?.getTools) throw new Error('当前页面无法使用 WebMCP')
+
+const tools = (await context.getTools()).filter((tool) => tool.name.startsWith('link_'))
+console.log(tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })))
+
+const tool = tools.find((item) => item.name === 'link_get_model_state')
+  ?? tools.find((item) => item.name === 'link_list_models')
+if (!tool) throw new Error('请查看页面的加载状态和草稿恢复弹窗')
+const raw = await context.executeTool(tool, {})
+const result = typeof raw === 'string' ? JSON.parse(raw) : raw
+if (result.error) throw new Error(result.error)
+console.log(result)
+```
+
+在外部运行 Code Mode 时，通过宿主提供的 WebMCP 发现与调用接口执行相同步骤。切换页面后刷新工具列表，按新的 schema 构造参数。记录实际调用的工具、输入和回执，建图所需的模块和连线信息都可以从页面工具取得。
+
+## 工具与参数
+
+**目录工具**
+
+| 工具 | 输入与结果 |
+| --- | --- |
+| `link_list_models` | 输入 `{}`，返回当前账号的 `publicModels` 和 `privateModels` |
+| `link_open_model` | `modelId` 为目录中的正整数 ID，返回已请求打开的 `modelId` |
+| `link_create_model` | `name` 必填，最长 100 个字符，`description` 可选，最长 500 个字符。重名返回错误，成功返回 `modelId`、`modelName` |
+
+**编辑器中的读取、视口与导航**
+
+| 工具 | 输入与结果 |
+| --- | --- |
+| `link_get_model_state` | 输入 `{}`，返回 `modelId`、`modelName`、`layerId`、`layerName`、求解器配置、缩放、撤销/重做状态，以及活动图层的 `nodes` 和 `edges` |
+| `link_search_blocks` | `query` 按类型或标题搜索，空字符串列出全部模块类型。返回 `type`、说明、默认参数、枚举选项、参数规则和初始端口 |
+| `link_viewport` | 带上 `modelId`、`layerId`，用 `action` 选择 `zoom_in`、`zoom_out` 或 `fit`，返回实际 `zoomPercent` |
+| `link_return_to_directory` | 输入 `modelId`。成功返回 `returnedToDirectory: true`。若有未保存的修改，返回 `UNSAVED_CHANGES` 并保留画布 |
+
+**可写编辑器中的工具**
+
+下表的图层操作都要带上刚读到的 `modelId` 和 `layerId`，保存只需要 `modelId`。保留 ID 的原始类型。若出现 `EDITOR_CHANGED` 或 `EDITOR_INACTIVE`，先核对当前画布和弹窗，再取新的目标信息。`EDITOR_BUSY` 表示当前画布已有正在进行的批处理，等它结束后再读状态。
+
+| 工具 | 其余输入与结果 |
+| --- | --- |
+| `link_apply_edits` | `requestId`、`nodes`、`connections` 批量添加模块和连线，并自动排列活动图层。回执含节点 ref 到真实 ID 的映射 `nodes`、按输入顺序排列的边 ID `edges`、参数替代记录 `fallbacks`、排列结果 `arranged` |
+| `link_update_parameters` | `nodeId`、`parameters`，参数值为字符串。只更新指定参数，返回更新后的参数表。若改动会移除已连接端口，返回 `CONNECTED_PORT_IN_USE`、端口和边 ID |
+| `link_reconnect_edge` | `edgeId`、`to: { node, port }`，将已有线接到空闲输入端口。回执含 `previous` 与 `target`，改接保留边 ID 和原信号源 |
+| `link_flip_nodes` | `nodeIds`、`axis`，水平朝向用 `horizontal`，垂直朝向用 `vertical`。每次翻转 180°，重复调用会翻回。返回节点 ID 和实际角度 |
+| `link_set_label_visibility` | `nodeIds`、`visibility`（`auto`、`show` 或 `hide`），返回更新数量和可见性 |
+| `link_auto_arrange` | 只需目标模型与图层。按当前布局设置排列并重新布线，成功返回 `arranged`、`method` |
+| `link_set_solver` | `step`（`VariableStep` 或 `FixedStep`）、`solver`，固定步长模式可传字符串 `fixedStep`。例如 `FixedStep`、`ode4`、`"0.01"`。返回实际配置 `Step`、`SimSolver`、`SimFixedStep` |
+| `link_add_annotation` | `text`，可用 `nearNodeId` 放在指定模块下方，或用 `position: { x, y }` 指定画布坐标。两者都省略则放在视口中心。回执含 `nodeId`、文字和位置 |
+| `link_history` | `action` 为 `undo` 或 `redo`，返回这一步是否执行 `changed`，以及执行后 `canUndo`、`canRedo` |
+| `link_save_model` | 可选 `returnToDirectory: true`。实际写入返回 `status: "saved"`、`revision`，没有变化返回 `status: "unchanged"`。只有 `returnedToDirectory` 为真才已返回目录 |
+
+## 按模块和端口建图
+
+1. 读取模型状态，以当前图层为目标。用 `link_search_blocks` 找到所需模块的准确 `type`、参数名、候选值和端口。带可变输入数量的模块要结合实际参数选端口，例如求和的 `Inputs: "+-"` 对应两个有顺序的输入。
+2. 为每个新增节点分配本批唯一的 `ref`。连线的 `from` 和 `to` 都包含 `node` 和 `port`，其中 `node` 可以是本批 ref，也可以是活动图层中已有节点的 ID。同一输出接到多个输入会形成分支。每个输入端口只能被一条线占用。
+3. 一次提交 `link_apply_edits`。每批最多 200 个节点、500 条连线。`x`、`y` 是可选的初始中心坐标，`angle` 是绝对角度。成功后用回执中的真实节点 ID 和边 ID 继续改图。若 `arranged` 为假，编辑已提交，单独调用 `link_auto_arrange`。
+4. 用 `link_get_model_state` 读回参数、端口和实际连线。边的 `target` 给出目标模块与端口。对于分支，`source` 指向上游连线，`logicalSource` 给出该信号最终来自哪个模块的哪个输出口。检查反馈、分支和多输入模块时逐条比较这两端。
+
+例如，查询目录确认 `ConstantBlock` 的 `Value` 和 `GainBlock` 的 `Gain` 后，可以在当前可写图层提交以下输入。`modelId`、`layerId` 来自刚读到的状态。
+
+```js
+const edit = {
+  modelId: state.modelId,
+  layerId: state.layerId,
+  requestId: crypto.randomUUID(),
+  nodes: [
+    { ref: 'input', type: 'ConstantBlock', parameters: { Value: '1' } },
+    { ref: 'gain', type: 'GainBlock', parameters: { Gain: '2' } },
+  ],
+  connections: [
+    { from: { node: 'input', port: 'o1' }, to: { node: 'gain', port: 'i1' } },
+  ],
+}
+```
+
+建图遇到 `INVALID_PORT` 或 `INPUT_OCCUPIED` 时，根据错误结果中的 `ref`、`direction` 找到出错的端点，按 `available` 修正端口。返回 `PARAMETER_CHOICE_REQUIRED` 时，本批尚未写入。`choices` 会把同类冲突的节点 ref 合并列出，并给出参数、请求值及候选项，目录默认值也可能触发该检查。若能根据模块语义确定等价替代，在对应参数提交 `{ requested, applied, reason }` 并向用户说明回执中的 `fallbacks`。替代将改变运算结果或无法判断时，应先让用户选择。
+
+若同一批提交后丢失回执，在同一编辑器会话中用原 `requestId` 和原输入重试，可取回已有回执。`REQUEST_ID_CONFLICT` 表示该 ID 已用于其他输入，`PREVIOUS_EDIT_CHANGED` 表示回执所指的图元已经缺失。这两种情况都需要先读当前图层再决定下一步。
+
+## 布局验收与可选保存
+
+搭图任务从开始创建模型计时，到最终自动排列完成停表。随后读回核验，保留有头浏览器的画布；需要持久化时再执行保存和重开。
+
+保存前记录预期的模型和图层、模块标识与参数，以及每条信号的起点和目标端口。调用 `link_save_model({ modelId, returnToDirectory: true })`。如果 `dirty` 为真，保存过程中又产生了修改。如果 `dirty` 为 `null`，编辑器已切换。按回执核对当前页。返回目录后，再按同一 `modelId` 打开，读取新画布，对照原要求验证参数、角度、端口和连线。
+
+`example531` 的有头 Chrome 验收记录中，实际画布有 **19 个模块、25 条连线，其中 6 个模块的角度为 180°**。复验这类任务时，除了数量，还应核对差值模块正负端口上的信号、Mux 各输入顺序、分支的逻辑信号源和闭环反馈方向。计数相同的两张图，也可能把信号接到了不同的输入端口。
+
+批注、撤销/重做和视口另有独立运行记录。复验时可以直接对照画布状态。
+
+- **批注和历史**。添加批注后按返回的 `nodeId` 读取 `label`。撤销后该 ID 消失，重做后相同的 ID 和文字恢复。
+- **视口**。调用缩放或适应画布后，比较回执中的 `zoomPercent` 与状态中的实测值。适应画布的具体比例取决于当前图形与窗口大小。

@@ -1,10 +1,13 @@
-import { useConfigStore } from '@/store/configStore'
+import {
+  messageText,
+  openSolverSocket,
+  readSolverMessage,
+  solverWsUrl,
+} from './solver-websocket'
 import type { LadSnapshot } from '@/lib/ladder/model'
 import type { GraphModelDTO } from '@/lib/schemas/solver-model'
 
 const SIMULATION_WS_PATH = '/NCSLabLink/websocketsimulatert'
-const SIMULATION_WS_URL =
-  process.env.NEXT_PUBLIC_SIMULATION_WS_URL?.trim() || SIMULATION_WS_PATH
 interface ScopeResult {
   uuid?: string
   path?: string
@@ -57,34 +60,10 @@ function findScopeResult(scopes: readonly ScopeResult[], scopeId: string) {
   )
 }
 
-function getSimulationWsUrl(): string {
-  const { localSolverDebugEnabled, localSolverPort } = useConfigStore.getState()
-  if (localSolverDebugEnabled) {
-    const port = localSolverPort.trim() || '8071'
-    return `ws://localhost:${port}/NCSLabLink/websocketsimulatert`
-  }
-
-  const configured = process.env.NEXT_PUBLIC_SIMULATION_WS_URL?.trim()
-  if (configured) return configured
-
-  if (typeof window !== 'undefined') {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    return `${protocol}//${window.location.host}${SIMULATION_WS_PATH}`
-  }
-
-  return SIMULATION_WS_PATH
-}
-
 function normalizeResults(value: unknown): SimulationResults | null {
   if (!value || typeof value !== 'object') return null
   const results = value as Partial<SimulationResults>
   return Array.isArray(results.scopes) ? { scopes: results.scopes } : null
-}
-
-function messageText(value: unknown, fallback: string): string {
-  return typeof value === 'string' || typeof value === 'number'
-    ? String(value)
-    : fallback
 }
 
 function readSimulationTime(value: unknown) {
@@ -101,8 +80,11 @@ function startSimulation({
   onLadderUpdate,
 }: StartSimulationOptions): Promise<SimulationResults> {
   return new Promise((resolve, reject) => {
-    const simulationWsUrl = getSimulationWsUrl()
-    const socket = new WebSocket(simulationWsUrl)
+    const simulationWsUrl = solverWsUrl(
+      SIMULATION_WS_PATH,
+      process.env.NEXT_PUBLIC_SIMULATION_WS_URL,
+    )
+    const socket = openSolverSocket(simulationWsUrl, model)
     let completed = false
     let ladderRunId: string | null = null
 
@@ -114,26 +96,10 @@ function startSimulation({
       socket.close(1000)
     }
 
-    socket.onopen = () => {
-      socket.send(
-        JSON.stringify({
-          com: 'start',
-          mdlData: {
-            jsonData: JSON.stringify(model),
-            plantInfo: { id: model.testRig },
-          },
-        }),
-      )
-    }
-
     socket.onmessage = ({ data }) => {
       if (completed) return
       try {
-        const message = JSON.parse(String(data)) as Record<string, unknown>
-        const type = messageText(
-          message.msg ?? message.message_type ?? message.type,
-          'unknown',
-        )
+        const { message, type } = readSolverMessage(data)
 
         if (type === 'ladder_update') {
           const update = (message.controllers ? message : message.data) as
@@ -233,10 +199,5 @@ function startSimulation({
   })
 }
 
-export {
-  findScopeResult,
-  getSimulationWsUrl,
-  SIMULATION_WS_URL,
-  startSimulation,
-}
+export { findScopeResult, startSimulation }
 export type { LadderUpdate, ScopeResult, SimulationProgress, SimulationResults }

@@ -2,15 +2,9 @@
   {
     "libraryId": 2,
     "blocks": [
-      {
-        "type": "IntegratorBlock"
-      },
-      {
-        "type": "DerivativeBlock"
-      },
-      {
-        "type": "StateSpaceBlock"
-      },
+      "IntegratorBlock",
+      "DerivativeBlock",
+      "StateSpaceBlock",
       {
         "type": "TransferFcnBlock",
         "label": "Transfer Fcn"
@@ -23,222 +17,106 @@
         "type": "PIDControllerBlock(s)",
         "label": "PID Controller(s)"
       },
-      {
-        "type": "IntegratorLimitedBlock"
-      },
-      {
-        "type": "ZeroPoleBlock"
-      },
-      {
-        "type": "SecondOrderIntegratorBlock"
-      }
+      "IntegratorLimitedBlock",
+      "ZeroPoleBlock",
+      "SecondOrderIntegratorBlock"
     ]
   },
   {
     "libraryId": 3,
     "blocks": [
-      {
-        "type": "SaturationBlock"
-      },
-      {
-        "type": "RelayBlock"
-      },
-      {
-        "type": "BacklashBlock"
-      },
+      "SaturationBlock",
+      "RelayBlock",
+      "BacklashBlock",
       {
         "type": "DeadZoneBlock",
         "label": "Dead Zone"
       },
-      {
-        "type": "CoulombViscousFrictionBlock"
-      },
-      {
-        "type": "QuantizerBlock"
-      },
-      {
-        "type": "HitCrossingBlock"
-      },
-      {
-        "type": "SaturationDynamicBlock"
-      },
-      {
-        "type": "DeadZoneDynamicBlock"
-      }
+      "CoulombViscousFrictionBlock",
+      "QuantizerBlock",
+      "HitCrossingBlock",
+      "SaturationDynamicBlock",
+      "DeadZoneDynamicBlock"
     ]
   },
   {
     "libraryId": 4,
     "blocks": [
-      {
-        "type": "Zero-OrderHoldBlock"
-      },
-      {
-        "type": "DiscreteTransferFcnBlock"
-      },
-      {
-        "type": "Discrete-TimeIntegratorBlock"
-      },
-      {
-        "type": "UnitDelayBlock"
-      },
-      {
-        "type": "DelayBlock"
-      },
-      {
-        "type": "DiscreteTransferFcnBlock(z)"
-      },
-      {
-        "type": "DiscreteDerivativeBlock"
-      },
-      {
-        "type": "DifferenceBlock"
-      },
-      {
-        "type": "DiscretePIDControllerBlock"
-      }
+      "Zero-OrderHoldBlock",
+      "DiscreteTransferFcnBlock",
+      "Discrete-TimeIntegratorBlock",
+      "UnitDelayBlock",
+      "DelayBlock",
+      "DiscreteTransferFcnBlock(z)",
+      "DiscreteDerivativeBlock",
+      "DifferenceBlock",
+      "DiscretePIDControllerBlock"
     ]
   },
   {
     "libraryId": 5,
     "blocks": [
-      {
-        "type": "AddBlock"
-      },
-      {
-        "type": "ProductBlock"
-      },
-      {
-        "type": "SumBlock"
-      },
-      {
-        "type": "GainBlock"
-      },
-      {
-        "type": "SignBlock"
-      },
-      {
-        "type": "TrigonometricFunctionBlock"
-      },
-      {
-        "type": "MathFunctionBlock"
-      },
-      {
-        "type": "AbsBlock"
-      },
-      {
-        "type": "BiasBlock"
-      },
-      {
-        "type": "SqrtBlock"
-      },
-      {
-        "type": "RoundingBlock"
-      },
-      {
-        "type": "SumOfElementsBlock"
-      },
-      {
-        "type": "ProductOfElementsBlock"
-      },
-      {
-        "type": "ReciprocalSqrtBlock"
-      },
-      {
-        "type": "DotProductBlock"
-      },
-      {
-        "type": "UnaryMinusBlock"
-      },
-      {
-        "type": "NDLookupTableBlock"
-      }
+      "AddBlock",
+      "ProductBlock",
+      "SumBlock",
+      "GainBlock",
+      "SignBlock",
+      "TrigonometricFunctionBlock",
+      "MathFunctionBlock",
+      "AbsBlock",
+      "BiasBlock",
+      "SqrtBlock",
+      "RoundingBlock",
+      "SumOfElementsBlock",
+      "ProductOfElementsBlock",
+      "ReciprocalSqrtBlock",
+      "DotProductBlock",
+      "UnaryMinusBlock",
+      "NDLookupTableBlock"
     ]
   },
   {
     "libraryId": 8,
     "blocks": [
-      {
-        "type": "MuxBlock"
-      },
-      {
-        "type": "DemuxBlock"
-      },
-      {
-        "type": "SwitchBlock"
-      },
-      {
-        "type": "GotoBlock"
-      },
-      {
-        "type": "FromBlock"
-      }
+      "MuxBlock",
+      "DemuxBlock",
+      "SwitchBlock",
+      "GotoBlock",
+      "FromBlock"
     ]
   },
   {
     "libraryId": 6,
     "blocks": [
-      {
-        "type": "ScopeBlock"
-      },
-      {
-        "type": "TerminatorBlock"
-      },
-      {
-        "type": "DisplayBlock"
-      },
-      {
-        "type": "ToWorkspaceBlock"
-      },
-      {
-        "type": "ToFileBlock"
-      }
+      "ScopeBlock",
+      "TerminatorBlock",
+      "DisplayBlock",
+      "ToWorkspaceBlock",
+      "ToFileBlock"
     ]
   },
   {
     "libraryId": 7,
     "blocks": [
-      {
-        "type": "ConstantBlock"
-      },
-      {
-        "type": "StepBlock"
-      },
+      "ConstantBlock",
+      "StepBlock",
       {
         "type": "SineWaveBlock",
         "label": "Sine Wave"
       },
-      {
-        "type": "RampBlock"
-      },
-      {
-        "type": "PulseGeneratorBlock"
-      },
-      {
-        "type": "RepeatingSequenceBlock"
-      },
-      {
-        "type": "ClockBlock"
-      },
+      "RampBlock",
+      "PulseGeneratorBlock",
+      "RepeatingSequenceBlock",
+      "ClockBlock",
       {
         "type": "Band-LimitedWhiteNoiseBlock",
         "label": "Band-Limited\nWhite Noise"
       },
-      {
-        "type": "FromWorkspaceBlock"
-      },
-      {
-        "type": "FromFileBlock"
-      },
-      {
-        "type": "DigitalClockBlock"
-      },
-      {
-        "type": "CounterFreeRunningBlock"
-      },
-      {
-        "type": "CounterLimitedBlock"
-      }
+      "FromWorkspaceBlock",
+      "FromFileBlock",
+      "DigitalClockBlock",
+      "CounterFreeRunningBlock",
+      "CounterLimitedBlock"
     ]
   },
   {
@@ -252,9 +130,7 @@
         "type": "DoubleTank",
         "label": "Double\tTank"
       },
-      {
-        "type": "Fan"
-      },
+      "Fan",
       {
         "type": "L1IP",
         "label": "Inverted\nPendulum"
@@ -275,9 +151,7 @@
         "type": "R2IP",
         "label": "Rotary\tDouble\tInverted\nPendulum"
       },
-      {
-        "type": "Fans"
-      },
+      "Fans",
       {
         "type": "FanRasp",
         "label": "Fan"
@@ -294,9 +168,7 @@
         "type": "WaterLevel",
         "label": "Water\tLevel"
       },
-      {
-        "type": "ALP"
-      },
+      "ALP",
       {
         "type": "ServoMotorSlider",
         "label": "ServoMotor\tSlider"
@@ -309,9 +181,7 @@
         "type": "NetWaterLevel",
         "label": "Net\nWater\tLevel"
       },
-      {
-        "type": "Kirchhoff"
-      },
+      "Kirchhoff",
       {
         "type": "Telegenic",
         "label": "Telegenic"
@@ -324,9 +194,7 @@
         "type": "Substitution",
         "label": "Substitution"
       },
-      {
-        "type": "LoongarchPLC"
-      },
+      "LoongarchPLC",
       {
         "type": "DCMotorAngleNew",
         "label": "DCMotorAngle"
@@ -336,73 +204,35 @@
   {
     "libraryId": 9,
     "blocks": [
-      {
-        "type": "S-FunctionBlock"
-      }
+      "S-FunctionBlock"
     ]
   },
   {
     "libraryId": 10,
     "blocks": [
-      {
-        "type": "ResistorBlock"
-      },
-      {
-        "type": "VariableResistorBlock"
-      },
-      {
-        "type": "InductorBlock"
-      },
-      {
-        "type": "CapacitorBlock"
-      },
-      {
-        "type": "ElectricalReferenceBlock"
-      },
-      {
-        "type": "OpAmpBlock"
-      },
-      {
-        "type": "SolverConfigurationBlock"
-      },
-      {
-        "type": "Simulink-PSConverterBlock"
-      },
-      {
-        "type": "PS-SimulinkConverterBlock"
-      },
-      {
-        "type": "ControlledVoltageSourceBlock"
-      },
-      {
-        "type": "ACVoltageSourceBlock"
-      },
-      {
-        "type": "DCVoltageSourceBlock"
-      },
-      {
-        "type": "VoltageSensorBlock"
-      },
-      {
-        "type": "VariableCapacitorBlock"
-      },
-      {
-        "type": "DiodeBlock"
-      }
+      "ResistorBlock",
+      "VariableResistorBlock",
+      "InductorBlock",
+      "CapacitorBlock",
+      "ElectricalReferenceBlock",
+      "OpAmpBlock",
+      "SolverConfigurationBlock",
+      "Simulink-PSConverterBlock",
+      "PS-SimulinkConverterBlock",
+      "ControlledVoltageSourceBlock",
+      "ACVoltageSourceBlock",
+      "DCVoltageSourceBlock",
+      "VoltageSensorBlock",
+      "VariableCapacitorBlock",
+      "DiodeBlock"
     ]
   },
   {
     "libraryId": 11,
     "blocks": [
-      {
-        "type": "SubsystemBlock"
-      },
-      {
-        "type": "InBlock"
-      },
-      {
-        "type": "OutBlock"
-      }
+      "SubsystemBlock",
+      "InBlock",
+      "OutBlock"
     ]
   },
   {
@@ -416,12 +246,8 @@
         "type": "UDPSendBlock",
         "label": "UDPSend"
       },
-      {
-        "type": "BytePackBlock"
-      },
-      {
-        "type": "ByteUnpackBlock"
-      },
+      "BytePackBlock",
+      "ByteUnpackBlock",
       {
         "type": "DataConversionBlock",
         "label": "Data Type Conversion"
@@ -447,109 +273,12 @@
   {
     "libraryId": 12,
     "blocks": [
-      {
-        "type": "LogicalOperatorBlock"
-      },
-      {
-        "type": "CompareToZeroBlock"
-      },
-      {
-        "type": "CompareToConstantBlock"
-      },
-      {
-        "type": "ShiftArithmeticBlock"
-      },
-      {
-        "type": "RelationalOperatorBlock"
-      },
-      {
-        "type": "BitwiseOperatorBlock"
-      }
-    ]
-  },
-  {
-    "libraryId": 15,
-    "blocks": [
-      {
-        "type": "StringCompare",
-        "label": "String Compare"
-      },
-      {
-        "type": "StringConcatenate",
-        "label": "String Concatenate"
-      },
-      {
-        "type": "StringLower",
-        "label": "String Lower"
-      },
-      {
-        "type": "StringToDouble",
-        "label": "String to Double"
-      },
-      {
-        "type": "StringToEnum",
-        "label": "String to Enum"
-      },
-      {
-        "type": "StringToSingle",
-        "label": "String to Single"
-      },
-      {
-        "type": "StringTrim",
-        "label": "String Trim"
-      },
-      {
-        "type": "StringUpper",
-        "label": "String Upper"
-      },
-      {
-        "type": "ToString"
-      },
-      {
-        "type": "StringConstant",
-        "label": "String Constant"
-      },
-      {
-        "type": "StringToASCII",
-        "label": "String to ASCII"
-      },
-      {
-        "type": "ASCIIToString",
-        "label": "ASCII to String"
-      },
-      {
-        "type": "ComposeString"
-      },
-      {
-        "type": "ScanString"
-      },
-      {
-        "type": "Substring"
-      },
-      {
-        "type": "StringLength",
-        "label": "String Length"
-      }
-    ]
-  },
-  {
-    "libraryId": 16,
-    "blocks": [
-      {
-        "type": "AD"
-      },
-      {
-        "type": "DA"
-      },
-      {
-        "type": "GPIO"
-      },
-      {
-        "type": "PWM"
-      },
-      {
-        "type": "FREQ"
-      }
+      "LogicalOperatorBlock",
+      "CompareToZeroBlock",
+      "CompareToConstantBlock",
+      "ShiftArithmeticBlock",
+      "RelationalOperatorBlock",
+      "BitwiseOperatorBlock"
     ]
   }
 ]

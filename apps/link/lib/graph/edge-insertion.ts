@@ -489,7 +489,6 @@ function createNodeDragHandlers(graph: Graph) {
 }
 
 export {
-  canInsertNodeOnEdge,
   clearEdgeInsertionPreview,
   commitEdgeInsertion,
   createNodeDragHandlers,

@@ -13,7 +13,7 @@ import type { Edge, Graph, Node } from '@antv/x6'
 const commonService = createCommonService()
 
 /** 从分支 Edge 回溯到真正的上游输出端口。 */
-function resolveSourceFromUpstreamEdge(
+export function resolveSourceFromUpstreamEdge(
   startEdge: Edge,
   forbiddenEdgeId?: string,
 ): { cell: Node; portId: string } | null {

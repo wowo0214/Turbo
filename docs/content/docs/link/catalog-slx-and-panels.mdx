@@ -9,7 +9,7 @@ description: Prisma 8 模块目录管线、Stencil 左侧面板与快速搜索�
 
 编辑器中的标准模块定义、端口规则与 SVG 模板均持久化在数据库中并通过全栈管线供前后端消费：
 
-- **服务端持久化查询**：`readLocalBlockLibraries` 与 `readLocalBlockCatalog` 通过 `getCatalogDb().orm.public`（Prisma 8）分别读取公共库分组 `CatalogLibrary`（按 `position`、`id` 升序）以及 `CatalogBlock` 联合其 `visualTemplate`（按 `type` 升序，由 `catalogParametersSchema` 校验参数定义），并关联分组成员表提供分组归属信息。离线初始化时，可由抽取工具扫描 SQL 导出生成静态 JSON 种子、端口规则表与去重 PNG 图标集。
+- **服务端持久化查询**：`readLocalBlockLibraries` 与 `readLocalBlockCatalog` 通过 `getCatalogDb().orm.public`（Prisma 8）分别读取模块库分组 `CatalogLibrary`（按 `position`、`id` 升序）以及 `CatalogBlock` 联合其 `visualTemplate`（按 `type` 升序，由 `catalogParametersSchema` 校验参数定义），并关联分组成员表提供分组归属信息。离线初始化时，可由抽取工具扫描 SQL 导出生成静态 JSON 种子、端口规则表与去重 PNG 图标集。
 - **客户端缓存与元数据组装**：前端通过 `fetchBlockResources` 并行请求 `/api/antvblocks` 与 `/api/library`，调用 `createBlockMetadata` 将 `definition`、`template`、对应模块 `type` 的端口规则表（`groups` 与 `items`）、`xlinkHref` 图标路径及默认参数名/标题/可选项融合校验为 `BlockResource`（`blockSchema`）。加载完成后常驻模块级缓存 `cachedResources`、`catalogBlocks` 与 `blockDefaultWidths`，供 `getCatalogBlock`、`getBlockTemplateBody` 与 `getBlockDefaultWidth`（例如获取 `MuxBlock` 默认最小宽度用于节点缩放下限）零开销查询。
 
 ## 左侧模块面板与快速添加
@@ -18,7 +18,7 @@ description: Prisma 8 模块目录管线、Stencil 左侧面板与快速搜索�
 
 左侧（或随 `sidebarPosition` 切换至右侧的）目录面板由 `StencilLayout` 与 `createStencilService` 协同控制：
 
-- **权限裁剪与 Beta 分组**：通过 `permissionService` 按权限筛选可见分组与模块；测试专用的 `beta` 分组（内含 `SUBSYSTEM_TEST_BLOCK`）默认隐藏，仅当 `useConfigStore.betaGroupEnabled` 为真时可见，并额外受 `hiddenStencilGroups` 穿梭框列表过滤。
+- **目录分组**：显示数据库目录中的全部模块库和模块。用户可在设置中隐藏不常用的分组。
 - **动态布局与平滑折叠**：内部定制继承 `Stencil` 的 `ManagedStencil` 类，配合 `createStencilLayoutService` 与 `ResizeObserver`（`300ms` 防抖）随侧边栏宽度自适应列数；`StencilLayout` 利用 `MutationObserver` 与 `transitionend`/`transitioncancel` 动态管理 `.x6-widget-stencil-group.is-collapsing` 过渡类名。
 - **三种搜索模式**：`SearchBar` 支持 `caseSensitive`（区分大小写 `Aa`）、`wholeWord`（全词匹配 `ab`）与 `regex`（正则 `.*`）。切换进入 `'results'` 搜索结果视图时自动记录 `'library'` 原本的折叠状态并强行展开匹配组（通过 `group:collapse` 监听拦截折叠），清零搜索回到 `'library'` 后原样恢复原先折叠状态。
 - **悬停预览卡片**：当全局设置启用 `stencilPreviewEnabled` 时，`createStencilTooltip` 悬停模块后动态创建一个 `260×160` 的离屏 `Graph` 实例精准绘制该模块图形，并附上尺寸与默认参数对照表。

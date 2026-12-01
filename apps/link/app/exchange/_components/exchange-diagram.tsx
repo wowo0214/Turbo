@@ -20,7 +20,8 @@ import {
   Tooltip,
   Upload,
 } from 'antd'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { z } from 'zod'
 import { ROOT_GRAPH_ID } from '@/assets/constant'
 import {
   createDiagramModel,
@@ -37,6 +38,7 @@ import {
   parseImportedLinkTheme,
   readLinkFile,
 } from '@/lib/client/link-file'
+import { pageTool, registerPageTools } from '@/lib/mcp/register'
 import { useNcslabContextStore } from '@/lib/ncslab-context'
 import { useConfigStore } from '@/store/configStore'
 import { DEFAULT_INTERPRETER_CONFIG } from '@/store/interpreterStore'
@@ -100,6 +102,15 @@ function createEmptyGraphModel(): EntryGraphModel {
   }
 }
 
+function createEmptyModel(modelName: string, description: string) {
+  return createDiagramModel({
+    modelName,
+    description,
+    graphModel: createEmptyGraphModel(),
+    config: DEFAULT_INTERPRETER_CONFIG,
+  })
+}
+
 function ExchangeDiagram({
   active,
   openingKey,
@@ -146,6 +157,59 @@ function ExchangeDiagram({
   const currentLoadError =
     loadError?.listKey === listKey ? loadError.message : null
   const exchangeReady = hasLoaded || currentLoadError != null
+
+  const openFromTool = useEffectEvent((id: DiagramModelSummary['id']) =>
+    onOpenModel(id, String(id)),
+  )
+  useEffect(() => {
+    if (
+      !active ||
+      !hasLoaded ||
+      userId == null ||
+      dialog ||
+      linkImport ||
+      openingKey
+    )
+      return
+    return registerPageTools([
+      pageTool(
+        'link_list_models',
+        '读取当前账号的公共及私有模型目录。',
+        z.strictObject({}),
+        true,
+        listDiagramModels,
+      ),
+      pageTool(
+        'link_create_model',
+        '创建新的私有空白模型并打开。重名时返回错误。',
+        z.strictObject({
+          name: z.string().trim().min(1).max(100),
+          description: z.string().max(500).optional(),
+        }),
+        false,
+        async ({ name, description }, signal) => {
+          const model = await createEmptyModel(name, description ?? '')
+          if (!signal?.aborted) {
+            setPrivateModels((items) =>
+              [...items, model].sort(compareRecentlyUpdated),
+            )
+            openFromTool(model.id)
+          }
+          return { modelId: model.id, modelName: model.modelName }
+        },
+      ),
+      pageTool(
+        'link_open_model',
+        '按模型 ID 打开目录内的模型。',
+        z.strictObject({ modelId: z.number().int().positive() }),
+        false,
+        ({ modelId }) => {
+          openFromTool(modelId)
+          return { modelId }
+        },
+      ),
+    ])
+  }, [active, hasLoaded, userId, dialog, linkImport, openingKey])
 
   useEffect(() => {
     if (userId == null) return
@@ -212,12 +276,10 @@ function ExchangeDiagram({
     try {
       if (dialog.type === 'create') {
         const modelName = values.modelName.trim()
-        const created = await createDiagramModel({
+        const created = await createEmptyModel(
           modelName,
-          description: values.description?.trim() ?? '',
-          graphModel: createEmptyGraphModel(),
-          config: DEFAULT_INTERPRETER_CONFIG,
-        })
+          values.description?.trim() ?? '',
+        )
         setPrivateModels((items) =>
           [...items, created].sort(compareRecentlyUpdated),
         )

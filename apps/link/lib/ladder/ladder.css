@@ -125,22 +125,7 @@
     color: #686f75;
   }
 }
-.lad-run-badge {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 6px;
-  white-space: nowrap;
-  font-size: 12px;
-  i {
-    width: 7px;
-    height: 7px;
-    background: currentColor;
-    border-radius: 50%;
-  }
-}
 .lad-status-badge,
-.lad-run-badge,
 .lad-document-status,
 .lad-check-status,
 .lad-status-message {
@@ -180,7 +165,6 @@
   }
 }
 .lad-page .lad-status-badge,
-.lad-page .lad-run-badge,
 .lad-document .lad-document-status,
 .lad-page .lad-check-status,
 .lad-page .lad-status-message {
@@ -271,9 +255,6 @@
     background: var(--lad-button-hover);
     border-color: var(--lad-button-hover-border);
     color: var(--lad-button-ink);
-  }
-  &.primary {
-    font-weight: 600;
   }
   &.is-compact {
     width: 28px;
@@ -402,19 +383,6 @@
     background: #edf4f9;
   }
 }
-.lad-palette-note {
-  margin: 7px 0;
-  border-top: 1px solid var(--lad-border);
-  padding: 7px 0 0;
-  b {
-    font: bold 18px monospace;
-  }
-  p {
-    font-size: 11px;
-    color: #646c73;
-    margin: 7px 0 0;
-  }
-}
 .lad-palette > .lad-button {
   width: 100%;
   margin-bottom: 3px;
@@ -426,13 +394,6 @@
   > button {
     flex: 1;
   }
-}
-.lad-text-action {
-  border: 0;
-  background: transparent;
-  color: #41515e;
-  font-size: 12px;
-  padding: 5px 0;
 }
 .lad-help {
   font-size: 11px;
@@ -507,13 +468,6 @@
     padding: 2px 4px !important;
   }
 }
-.lad-canvas-hint {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #64717b;
-  font-size: 11px;
-}
 .lad-canvas-scroll {
   flex: 1 1 0;
   min-height: 0;
@@ -542,10 +496,6 @@
 .lad-bit-label {
   font: 11px monospace;
 }
-.lad-group-label {
-  fill: #68727a;
-  font-size: 11px;
-}
 .lad-empty-label {
   fill: #707980;
   font-size: 11px;
@@ -557,10 +507,6 @@
 }
 .lad-network-comment {
   fill: #616b74;
-  font-size: 11px;
-}
-.lad-rail-label {
-  fill: #66717a;
   font-size: 11px;
 }
 .lad-empty-canvas {
@@ -721,13 +667,6 @@
     opacity: 0.4;
   }
 }
-.lad-input-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font: 11px monospace;
-  color: #4e5b67;
-}
 .lad-value {
   display: inline-block;
   min-width: 49px;
@@ -812,10 +751,6 @@
     color: #a14032;
   }
 }
-.lad-ok {
-  color: #436750;
-  font-size: 11px;
-}
 .lad-status {
   display: flex;
   gap: 15px;
@@ -837,62 +772,6 @@
     height: 10px;
     border-left: 1px solid #c0c7cd;
     margin: 0 12px;
-  }
-}
-.lad-model-list > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 0;
-  border-bottom: 1px solid #dde1e4;
-  > div {
-    flex: 1;
-  }
-  strong {
-    display: block;
-    font-size: 13px;
-  }
-  small {
-    color: #64717c;
-  }
-}
-.lad-source-code {
-  max-height: 55vh;
-  overflow: auto;
-  background: #f3f4f5;
-  border: 1px solid #d7dce0;
-  border-radius: var(--lad-container-radius);
-  padding: 15px;
-  font-size: 11px;
-  line-height: 1.6;
-  tab-size: 2;
-}
-.lad-example-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 0 auto;
-  padding: 3px 10px;
-  background: #f1f2f3;
-  border-bottom: 1px solid #d5dade;
-  font-size: 11px;
-  color: #596a79;
-  label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    white-space: nowrap;
-    color: #455767;
-  }
-  select {
-    width: 210px;
-    font-size: 11px;
-    padding: 2px 5px;
-  }
-  > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
 }
 .lad-example-picker {
@@ -1162,8 +1041,7 @@
     vector-effect: non-scaling-stroke;
   }
 }
-.lad-drop-zone.is-active,
-.lad-drop-active {
+.lad-drop-zone.is-active {
   opacity: 1;
 }
 .lad-network-handle {
@@ -1182,16 +1060,6 @@
   }
   .lad-variables {
     min-height: 155px;
-  }
-}
-@media (max-width: 850px) {
-  .lad-example-bar {
-    flex-wrap: wrap;
-    gap: 5px;
-    padding: 7px 10px;
-    > span {
-      white-space: normal;
-    }
   }
 }
 @media (max-width: 1150px) {
@@ -1220,9 +1088,6 @@
   .lad-document input {
     width: 140px;
   }
-  .lad-page .lad-run-badge {
-    display: none;
-  }
   .lad-example-picker {
     margin-left: 0;
   }
@@ -1237,7 +1102,6 @@
   .lad-sr-tools button,
   .lad-back,
   .lad-icon-button,
-  .lad-text-action,
   .lad-variable-name,
   summary {
     transition:
@@ -1260,7 +1124,6 @@
   .lad-back,
   .lad-icon-button,
   .lad-variable-name,
-  .lad-text-action,
   summary {
     border-radius: var(--lad-control-radius);
   }

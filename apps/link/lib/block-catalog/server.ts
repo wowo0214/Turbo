@@ -1,16 +1,21 @@
 import { z } from 'zod'
 import { getCatalogDb } from '../../app/prisma/db.ts'
 import { catalogParametersSchema } from '../schemas/stencil.ts'
-import memberships from './memberships.json' with { type: 'json' }
+import membershipGroups from './memberships.json' with { type: 'json' }
 
 const catalogDefinitionSchema = z.looseObject({
   parameters: catalogParametersSchema,
 })
+const memberships = membershipGroups.map(({ libraryId, blocks }) => ({
+  libraryId,
+  blocks: blocks.map((entry) =>
+    typeof entry === 'string' ? { type: entry } : entry,
+  ),
+}))
 
 export function readLocalBlockLibraries() {
   return getCatalogDb()
-    .orm.public.CatalogLibrary.where({ isPublic: true })
-    .select('id', 'name')
+    .orm.public.CatalogLibrary.select('id', 'name')
     .orderBy([
       (library) => library.position.asc(),
       (library) => library.id.asc(),

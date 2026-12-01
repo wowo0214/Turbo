@@ -389,4 +389,4 @@ async function readSlxModel(file: File): Promise<SlxModel> {
 }
 
 export { readSlxModel }
-export type { SlxBlock, SlxEdge, SlxModel }
+export type { SlxBlock, SlxModel }

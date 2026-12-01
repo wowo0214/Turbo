@@ -9,7 +9,7 @@
     "start": "next start --port 3005",
     "lint": "vp lint",
     "fmt": "vp fmt",
-    "catalog:seed": "node --env-file-if-exists=.env.local app/prisma/seed-block-catalog.ts",
+    "catalog:seed": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts --blocks-only",
     "db:sync": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts"
   },
   "dependencies": {

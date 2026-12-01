@@ -1,6 +1,8 @@
+import { StringExt } from '@antv/x6'
 import { message } from 'antd'
-import subsystemDefaultGraph from '@/assets/subsystemDefaultGraph.json'
+import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
 import { withNodeGuard } from '@/hof/withNodeGuard'
+import { getCatalogBlock } from '@/lib/client/blocks'
 import { captureCommittedGraph } from '@/lib/graph/committed-graph'
 import {
   cancelParentSubsystemPortSync,
@@ -22,6 +24,34 @@ import type { GraphJSON } from '@/lib/schemas/graph-model'
 import type { EventArgs, Graph, Node } from '@antv/x6'
 
 const interactiveService = createInteractiveService()
+
+function createDefaultSubsystemGraph(): GraphJSON | undefined {
+  const inputBlock = getCatalogBlock('InBlock')
+  const outputBlock = getCatalogBlock('OutBlock')
+  if (!inputBlock || !outputBlock) return
+
+  const input = interactiveService.createCatalogNode(
+    structuredClone(inputBlock),
+  )
+  const output = interactiveService.createCatalogNode(
+    structuredClone(outputBlock),
+  )
+  input.setPosition(0, 0)
+  output.setPosition(240, 0)
+  return {
+    cells: [
+      input.toJSON(),
+      output.toJSON(),
+      {
+        id: StringExt.uuid(),
+        shape: 'edge',
+        source: { cell: input.id, port: 'o1' },
+        target: { cell: output.id, port: 'i1' },
+        attrs: getEdgeAppearanceAttrs(true, true),
+      },
+    ],
+  }
+}
 
 // ── 子系统 ──────────────────────────────────────────────────────────
 function createSubsystemHandlers(graph: Graph) {
@@ -52,7 +82,7 @@ function createSubsystemHandlers(graph: Graph) {
       reparentedIds = restoreSubGraphHistory(subGraphHistory)
     } else {
       const initialGraphJson = options.stencil
-        ? (subsystemDefaultGraph as unknown as GraphJSON)
+        ? createDefaultSubsystemGraph()
         : undefined
       if (!syncSubGraph(node, 'add', initialGraphJson)) return
     }

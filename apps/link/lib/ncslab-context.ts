@@ -100,10 +100,4 @@ function startNcslabContextBridge() {
   return () => window.removeEventListener('message', onMessage)
 }
 
-export {
-  CONTEXT_MESSAGE,
-  READY_MESSAGE,
-  startNcslabContextBridge,
-  useNcslabContextStore,
-}
-export type { NcslabRuntimeContext }
+export { startNcslabContextBridge, useNcslabContextStore }

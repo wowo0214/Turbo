@@ -1,4 +1,9 @@
-import { useConfigStore } from '@/store/configStore'
+import {
+  messageText,
+  openSolverSocket,
+  readSolverMessage,
+  solverWsUrl,
+} from './solver-websocket'
 import type { GraphModelDTO } from '@/lib/schemas/solver-model'
 
 const COMPILATION_WS_PATH = '/NCSLabLink/websocketcompile'
@@ -25,38 +30,17 @@ const progressByMessage: Record<string, CompilationProgress> = {
   finished: { message: '编译完成', percent: 100 },
 }
 
-function getCompilationWsUrl(): string {
-  const { localSolverDebugEnabled, localSolverPort } = useConfigStore.getState()
-  if (localSolverDebugEnabled) {
-    const port = localSolverPort.trim() || '8071'
-    return `ws://localhost:${port}${COMPILATION_WS_PATH}`
-  }
-
-  const configured = process.env.NEXT_PUBLIC_COMPILATION_WS_URL?.trim()
-  if (configured) return configured
-
-  if (typeof window !== 'undefined') {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    return `${protocol}//${window.location.host}${COMPILATION_WS_PATH}`
-  }
-
-  return COMPILATION_WS_PATH
-}
-
-function messageText(value: unknown, fallback: string): string {
-  return typeof value === 'string' || typeof value === 'number'
-    ? String(value)
-    : fallback
-}
-
 function startCompilation({
   model,
   onProgress,
   onWarning,
 }: StartCompilationOptions): Promise<void> {
   return new Promise((resolve, reject) => {
-    const compilationWsUrl = getCompilationWsUrl()
-    const socket = new WebSocket(compilationWsUrl)
+    const compilationWsUrl = solverWsUrl(
+      COMPILATION_WS_PATH,
+      process.env.NEXT_PUBLIC_COMPILATION_WS_URL,
+    )
+    const socket = openSolverSocket(compilationWsUrl, model)
     let completed = false
 
     const fail = (error: Error) => {
@@ -66,25 +50,9 @@ function startCompilation({
       socket.close()
     }
 
-    socket.onopen = () => {
-      socket.send(
-        JSON.stringify({
-          com: 'start',
-          mdlData: {
-            jsonData: JSON.stringify(model),
-            plantInfo: { id: model.testRig },
-          },
-        }),
-      )
-    }
-
     socket.onmessage = ({ data }) => {
       try {
-        const response = JSON.parse(String(data)) as Record<string, unknown>
-        const type = messageText(
-          response.msg ?? response.message_type ?? response.type,
-          'unknown',
-        )
+        const { message: response, type } = readSolverMessage(data)
 
         if (type === 'error') {
           fail(
@@ -145,5 +113,5 @@ function startCompilation({
   })
 }
 
-export { getCompilationWsUrl, startCompilation }
+export { startCompilation }
 export type { CompilationProgress }

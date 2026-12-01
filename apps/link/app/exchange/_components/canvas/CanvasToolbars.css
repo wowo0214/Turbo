@@ -8,7 +8,6 @@
   pointer-events: none;
 }
 
-.canvas-toolbar-overlay > .opacity-0,
 .canvas-toolbar-overlay[inert] > :not(.canvas-toolbar-glass) {
   opacity: 0 !important;
 }

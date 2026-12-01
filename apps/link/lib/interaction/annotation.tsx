@@ -1,7 +1,6 @@
 import { Button, ColorPicker, Input, InputNumber, theme } from 'antd'
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AnnotationNode } from '@/assets/TestModel'
 import { LinkThemeProvider } from '@/lib/interaction/antd-theme'
 import {
   readLabelFont,
@@ -11,7 +10,38 @@ import {
 import { isComposingKey } from '@/lib/interaction/input-events'
 import { trackFloatingWindowClose } from '@/store/floatingWindowStore'
 import type { LabelFont } from '@/lib/schemas/link-theme'
-import type { Graph, Node } from '@antv/x6'
+import type { Graph, Node, NodeMetadata } from '@antv/x6'
+
+export const AnnotationNode: NodeMetadata = {
+  shape: 'rect',
+  size: { width: 80, height: 32 },
+  markup: [
+    { tagName: 'rect', selector: 'body' },
+    { tagName: 'text', selector: 'label' },
+  ],
+  attrs: {
+    body: {
+      refWidth: '100%',
+      refHeight: '100%',
+      fill: '#ffffff',
+      fillOpacity: 0,
+      stroke: 'transparent',
+    },
+    label: {
+      refX: 8,
+      refY: '50%',
+      text: '',
+      fill: '#000000',
+      textAnchor: 'start',
+      textVerticalAnchor: 'middle',
+    },
+  },
+  data: {
+    title: 'Annotation',
+    blockType: 'Annotation',
+    level: 10,
+  },
+}
 
 const activeSessions = new WeakMap<Graph, () => void>()
 
@@ -183,6 +213,33 @@ function openAnnotationEditor(
   activeSessions.set(graph, destroy)
 }
 
+function addCanvasAnnotation(
+  graph: Graph,
+  node: Node,
+  point: { x: number; y: number },
+  value: AnnotationValue,
+) {
+  node.attr({ label: { text: value.text, fill: value.color } })
+  if (value.fontSize !== readLabelFont(node).fontSize)
+    setLabelFontSize(node, value.fontSize)
+  resizeAnnotationToLabel(node, graph)
+  node.position(point.x, point.y)
+  graph.addNode(node)
+  return node
+}
+
+export function addTextAnnotation(
+  graph: Graph,
+  point: { x: number; y: number },
+  text: string,
+) {
+  const node = graph.createNode(structuredClone(AnnotationNode))
+  return addCanvasAnnotation(graph, node, point, {
+    ...readAnnotationValue(node, graph),
+    text,
+  })
+}
+
 function startAnnotationPlacement(graph: Graph, onPlacementEnd?: () => void) {
   activeSessions.get(graph)?.()
 
@@ -204,17 +261,7 @@ function startAnnotationPlacement(graph: Graph, onPlacementEnd?: () => void) {
     const node = graph.createNode(structuredClone(AnnotationNode))
     const initialValue = readAnnotationValue(node, graph)
     openAnnotationEditor(graph, clientX, clientY, initialValue, (value) => {
-      node.attr({
-        label: {
-          text: value.text,
-          fill: value.color,
-        },
-      })
-      if (value.fontSize !== initialValue.fontSize)
-        setLabelFontSize(node, value.fontSize)
-      resizeAnnotationToLabel(node, graph)
-      node.position(point.x, point.y)
-      graph.addNode(node)
+      addCanvasAnnotation(graph, node, point, value)
       graph.resetSelection([node])
     })
   }

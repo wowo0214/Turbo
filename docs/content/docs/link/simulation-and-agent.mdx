@@ -1,9 +1,9 @@
 ---
-title: 求解器、示波器与 Agent
-description: 从画布到求解器 DTO 的转换管线、实时仿真与本机编译 WebSocket 协议、示波器 CSV 导出与 Eve 自动化入口
+title: 求解器与示波器
+description: 从画布到求解器 DTO 的转换管线、实时仿真与本机编译 WebSocket 协议、示波器 CSV 导出
 ---
 
-本页覆盖 Link 模型运行与自动化阶段的完整链路，包含模型向求解器 DTO 的序列化、远程仿真与本机编译 WebSocket 状态机、示波器波形与 CSV 导出机制，以及面向本机 Agent 的模块注入接口。
+本页覆盖 Link 模型运行的链路，包含模型向求解器 DTO 的序列化、远程仿真与本机编译 WebSocket 状态机以及示波器波形与 CSV 导出机制。
 
 ## 从画布到求解器 DTO
 
@@ -23,9 +23,9 @@ description: 从画布到求解器 DTO 的转换管线、实时仿真与本机�
 
 ### 实时仿真客户端
 
-由 `startSimulation` 驱动，`getSimulationWsUrl()` 根据设置自动切换目标：
+由 `startSimulation` 驱动，仿真与编译共用的 `solverWsUrl()` 根据设置选择连接地址：
 
-- **默认地址**：`wss://stencil.top/NCSLabLink/websocketsimulatert`（由常量 `SIMULATION_WS_URL` 定义）。
+- **默认地址**：使用页面同源的 WebSocket 路径，可通过 NEXT_PUBLIC_SIMULATION_WS_URL 覆盖。
 - **本地调试模式**：当全局设置打开 `localSolverDebugEnabled` 时，改为连接 `ws://localhost:<localSolverPort || '8071'>/NCSLabLink/websocketsimulatert`。
 - **消息类型与进度阶段**：解析消息字段 `msg ?? message_type ?? type`：
   - `'error'`：抛出异常错误信息并关闭连接。
@@ -35,7 +35,7 @@ description: 从画布到求解器 DTO 的转换管线、实时仿真与本机�
 
 ### 本机编译客户端
 
-由 `startCompilation` 驱动，地址由常量 `COMPILATION_WS_URL` 固定指向本机 `ws://localhost:8071/NCSLabLink/websocketcompile`（目前**不**读取全局设置中的 `localSolverPort` 端口配置）：
+由 `startCompilation` 驱动。默认连接同源路径 `/NCSLabLink/websocketcompile`，也可通过 `NEXT_PUBLIC_COMPILATION_WS_URL` 配置完整地址。启用本地调试时，优先使用 `localSolverPort`（默认 `8071`）。
 
 - **警告与错误处理**：遇到 `'error'` 直接拒绝；遇到 `'warning'` 时解析 `data.blocks` 字符串数组回调 `onWarning` 提示存在问题的模块而不必中断流程。
 - **阶段进度与结束**：阶段映射为 `start`（`10%`）→ `generating`（`20%`）→ `generated`（`40%`）→ `compiling`（`60%`）→ `compiled`（`80%`）→ `'database inserting'`（`90%`）→ `'database inserted'`（`95%`）→ `'finished'`（`100%`）；收到 `'finished'` 后以 `1000` 正常关停。
@@ -48,12 +48,3 @@ description: 从画布到求解器 DTO 的转换管线、实时仿真与本机�
 - **单/多示波器 CSV 导出与剪贴板复制**：`getCsvData(series, useSeriesNames)` 同时覆盖单一 Scope 的单/多通道波形与跨多 Scope 的联合比对信号导出：
   - **时间轴对齐策略**：先由 `hasSharedTimeAxis` 检查所有待导出序列的 `time` 数组长度与每个时间戳是否完全一致——**时间轴一致**时直接逐行拼接 `[time[i], ...signals[i]]`；**时间轴不一致**（例如不同采样率或不同启动步长的多示波器比较）时，收集全部时间戳并集去重升序排列为 `allTimes`，各序列按时间戳建表查找并在缺失采样时刻填入空串 `''`。
   - **CSV 规范转义**：列名优先取序列名称（或回退 `'Signal'` / `'Signal N'`），表头经 `escapeCsvCell` 严格执行 RFC 4180 转义规则，行间以 `\r\n` 分隔以兼容各类表格工具与剪贴板粘贴。
-
-## 本机自动化与 Eve 建模入口
-
-Link 与桌面自动化 Agent（Eve）协作支持直接向本地打开的画布批量注入并连线建模，内部由 `registerCatalogPlacement` 暴露浏览器窗口接口：
-
-- **暴露接口**：画布挂载后向全局挂接 `window.linkBlockCatalog = { addBlock({ type, x, y, parameters, image }) }`。
-- **视口与容器安全校验**：调用时会先用 `document.elementFromPoint(x, y)` 确认目标屏幕坐标确实落在当前激活的 `graph.container` 内部，未命中则拒绝放置，防止把节点放到被弹窗或面板遮挡的区域。
-- **强校验参数与图像覆盖**：根据传入 `type` 从已缓存目录中深拷贝模块，通过 `applyParameterOverrides` 逐键校验参数名合法性、字符串类型、`paramOptions` 枚举限制及针对 `Sum`/`Add`/`Product` `Inputs` 符号串的正则约束；若传入 `image` 则经 `applyImageOverride` 验证为合法的本地图标资源 `/stencil/icons/*.{png,svg}` 路径或大小受限于 `IMAGE_FILE_MAX_SIZE` 的位图 Base64 Data URL。
-- **网格吸附落盘**：全部验证通过后统一转换为网格坐标并通过 `interactiveService.addNodeFromBlock` 加入当前画布视图（配合历史栈与端口连接规则实时生效）。
