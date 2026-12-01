@@ -1,3 +1,8 @@
+import {
+  routeNodeEdges,
+  captureNodeRoutes,
+  finishNodeRoutes,
+} from 'libavoid-js/x6'
 import { isRoutingReplay } from 'libavoid-js/x6'
 import { isEqual } from 'lodash-es'
 import { resizeBlockByParamValues } from './resize'
@@ -57,4 +62,37 @@ export {
   createBlockParameterHandlers,
   syncBlockParameterView,
   UPDATE_BLOCK_PARAMS,
+}
+
+function getNodeRouteSignature(node: Node): string {
+  return JSON.stringify({
+    size: node.getSize(),
+    ports: node.getPorts().map((port) => ({
+      id: port.id ?? '',
+      group: port.group ?? '',
+      args: port.args ?? null,
+    })),
+  })
+}
+
+export async function updateBlockParameters(
+  graph: Graph,
+  node: Node,
+  nextParamValues: BlockData['paramValues'],
+) {
+  const beforeRouteSignature = getNodeRouteSignature(node)
+  graph.startBatch(UPDATE_BLOCK_PARAMS)
+  captureNodeRoutes(graph, [node])
+  try {
+    node.setData(
+      { paramValues: nextParamValues },
+      { historyAction: UPDATE_BLOCK_PARAMS },
+    )
+    if (getNodeRouteSignature(node) !== beforeRouteSignature) {
+      await routeNodeEdges(graph, [node], { reason: 'ports' })
+    }
+  } finally {
+    finishNodeRoutes(graph, [node])
+    graph.stopBatch(UPDATE_BLOCK_PARAMS)
+  }
 }

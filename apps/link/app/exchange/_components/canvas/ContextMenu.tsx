@@ -274,7 +274,7 @@ function ContextMenu({
         }}
         popupRender={(menu) => (
           <div
-            className="link-context-menu relative"
+            className="link-context-menu relative min-h-2 min-w-11"
             data-input={context.touch ? 'touch' : undefined}
           >
             {context.type !== 'toolbar' && context.type !== 'mask' && (
@@ -333,7 +333,7 @@ function ContextMenu({
                 </div>
               </>
             )}
-            {menu}
+            {items.length > 0 && menu}
           </div>
         )}
       >

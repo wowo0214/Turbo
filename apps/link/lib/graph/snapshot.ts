@@ -80,10 +80,7 @@ function decorateSnapshot(svg: SVGSVGElement) {
  * 离屏渲染 graphJson，返回 PNG data URL
  * 用于子系统 Block 的缩略图预览
  */
-export async function snapshotToDataURL(
-  graphJson: GraphJSON,
-  _targetSize: SnapshotSize,
-): Promise<string> {
+export async function snapshotToDataURL(graphJson: GraphJSON): Promise<string> {
   const container = document.createElement('div')
   container.style.cssText = `position:fixed;left:-10000px;top:-10000px;width:${SNAPSHOT_WIDTH}px;height:${SNAPSHOT_HEIGHT}px;pointer-events:none;z-index:-1;`
   document.body.appendChild(container)
@@ -138,5 +135,3 @@ export async function snapshotToDataURL(
     container.remove()
   }
 }
-
-export type { SnapshotSize }

@@ -20,6 +20,7 @@ import {
   Tooltip,
 } from 'antd'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { z } from 'zod'
 import { COMPILE_MODEL_EVENT, SAVE_MODEL_EVENT } from '@/assets/constant'
 import { startCompilation } from '@/lib/client/compilation'
 import { createDiagramModel, saveModel } from '@/lib/client/diagram-models'
@@ -28,6 +29,7 @@ import { startSimulation } from '@/lib/client/simulation'
 import { createCommonService } from '@/lib/common'
 import { captureCommittedGraph } from '@/lib/graph/committed-graph'
 import { buildGraphModelDTO } from '@/lib/graph/subsystem'
+import { pageTool, registerPageTools } from '@/lib/mcp/register'
 import { getActiveModelDraft } from '@/lib/model-autosave'
 import { useNcslabContextStore } from '@/lib/ncslab-context'
 import { getModelExportName } from '@/lib/utils'
@@ -98,12 +100,16 @@ function PaperToolbar({
       modelId == null ||
       draft?.modelId !== modelId
     )
-      return false
+      return {
+        status: 'error' as const,
+        error: saveInFlight.current ? 'SAVE_BUSY' : 'EDITOR_INACTIVE',
+      }
     const currentGraphJson = captureCommittedGraph(graph)
     const store = useSubGraphStore.getState()
     store.syncGraph(currentGraphJson)
     store.recomputeDirty()
-    if (!useSubGraphStore.getState().isDirty) return false
+    if (!useSubGraphStore.getState().isDirty)
+      return { status: 'unchanged' as const, stillEditing: true }
     if (useConfigStore.getState().printDtoEnabled) {
       console.log(JSON.stringify(currentGraphJson, null, 2))
     }
@@ -132,12 +138,15 @@ function PaperToolbar({
         }
       }
       if (stillEditing) message.success('模型保存成功')
-      return stillEditing
+      return { status: 'saved' as const, revision, stillEditing }
     } catch (error) {
       if (getActiveModelDraft() === draft) {
         message.error(error instanceof Error ? error.message : '模型保存失败')
       }
-      return false
+      return {
+        status: 'error' as const,
+        error: error instanceof Error ? error.message : String(error),
+      }
     } finally {
       finishSave()
       saveInFlight.current = false
@@ -153,6 +162,77 @@ function PaperToolbar({
     else onReturn()
   }
 
+  function checkToolTarget(expected: number | string) {
+    if (
+      expected !== modelId ||
+      !graph ||
+      graph.disposed ||
+      graph.container.closest('[inert]') ||
+      !graph.container.closest('[data-workspace-stage="ready"]') ||
+      document
+        .querySelector('[role="dialog"][aria-modal="true"]')
+        ?.checkVisibility()
+    )
+      throw new Error('EDITOR_INACTIVE')
+    if (saveInFlight.current) throw new Error('SAVE_BUSY')
+  }
+  const returnFromTool = useEffectEvent((expected: number | string) => {
+    checkToolTarget(expected)
+    const store = useSubGraphStore.getState()
+    store.syncGraph(captureCommittedGraph(graph!))
+    store.recomputeDirty()
+    if (store.isDirty)
+      return { error: 'UNSAVED_CHANGES', modelId, returnedToDirectory: false }
+    onReturn()
+    return { modelId, returnedToDirectory: true }
+  })
+  const saveFromTool = useEffectEvent(
+    async (expected: number | string, returnToDirectory: boolean) => {
+      checkToolTarget(expected)
+      const saved = await handleSave()
+      if (saved.status === 'error') throw new Error(saved.error)
+      const dirty = saved.stillEditing
+        ? useSubGraphStore.getState().isDirty
+        : null
+      const returnedToDirectory = returnToDirectory && dirty === false
+      if (returnedToDirectory) onReturn()
+      return {
+        status: saved.status,
+        modelId,
+        revision: saved.revision,
+        dirty,
+        returnedToDirectory,
+      }
+    },
+  )
+  useEffect(() => {
+    if (!graph || modelId == null) return
+    const tools = [
+      pageTool(
+        'link_return_to_directory',
+        '从当前模型返回目录。有未保存的改动时返回 UNSAVED_CHANGES 并保留画布。',
+        z.strictObject({ modelId: z.union([z.number(), z.string()]) }),
+        false,
+        ({ modelId }) => returnFromTool(modelId),
+      ),
+    ]
+    if (canPersist)
+      tools.push(
+        pageTool(
+          'link_save_model',
+          '保存当前模型。status 为 saved 或 unchanged；写入成功返回 revision。仅当请求返回且画布干净时返回目录，以 returnedToDirectory 为准。dirty 为 null 表示编辑器已切换。',
+          z.strictObject({
+            modelId: z.union([z.number(), z.string()]),
+            returnToDirectory: z.boolean().optional(),
+          }),
+          false,
+          ({ modelId, returnToDirectory }) =>
+            saveFromTool(modelId, returnToDirectory ?? false),
+        ),
+      )
+    return registerPageTools(tools)
+  }, [canPersist, graph, modelId])
+
   function discardAndReturn() {
     if (saving) return
     try {
@@ -167,7 +247,8 @@ function PaperToolbar({
   }
 
   async function saveAndReturn() {
-    if (!(await handleSave())) return
+    const saved = await handleSave()
+    if (saved.status === 'error' || !saved.stillEditing) return
     if (useSubGraphStore.getState().isDirty) {
       message.info('保存期间产生了新的修改，请再次保存后返回')
       return

@@ -1,0 +1,312 @@
+import { ensureRoutingReady, routeEdgesImmediately } from 'libavoid-js/x6'
+import { z } from 'zod'
+import { GRAPH_PAGE_WIDTH, GRAPH_PAGE_HEIGHT } from '@/assets/constant'
+import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
+import { getCatalogBlock } from '@/lib/client/blocks'
+import { createCommonService } from '@/lib/common'
+import { arrangeGraph } from '@/lib/graph/auto-arrange'
+import { parseBlockParameter } from '@/lib/graph/block-parameter-rules'
+import { setModuleLabelVisibility } from '@/lib/graph/module-label-visibility'
+import { flushGraphRendering } from '@/lib/graph/rendering'
+import { createInteractiveService } from '@/lib/interaction/interactive'
+import { useConfigStore } from '@/store/configStore'
+import { useSubGraphStore } from '@/store/subGraphStore'
+import { pageTool } from './register'
+import type { Graph, Edge, Node } from '@antv/x6'
+
+const key = z.string().min(1).max(128)
+const endpoint = z.strictObject({ node: key, port: key })
+const agentChoice = z
+  .strictObject({
+    requested: z.string(),
+    applied: z.string(),
+    reason: z.string().trim().min(1),
+  })
+  .describe(
+    '调用方根据用户意图选择的目录替代值，以及选择理由；仅在枚举缺少原值时使用。',
+  )
+const editSchema = z.strictObject({
+  modelId: z.union([z.string(), z.number()]),
+  layerId: key,
+  requestId: key,
+  nodes: z
+    .array(
+      z.strictObject({
+        ref: key,
+        type: key,
+        label: key.optional(),
+        x: z.number().optional(),
+        y: z.number().optional(),
+        angle: z
+          .union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)])
+          .optional(),
+        labelVisibility: z.enum(['auto', 'show', 'hide']).optional(),
+        parameters: z
+          .record(z.string(), z.union([z.string(), agentChoice]))
+          .optional(),
+      }),
+    )
+    .max(200),
+  connections: z
+    .array(z.strictObject({ from: endpoint, to: endpoint }))
+    .max(500),
+})
+const { createPlacedNode } = createInteractiveService()
+const { getPortGroup } = createCommonService()
+
+export function editTool(graph: Graph, modelId: string | number) {
+  type Receipt = {
+    nodes: Record<string, string>
+    edges: string[]
+    fallbacks: (z.infer<typeof agentChoice> & {
+      ref: string
+      type: string
+      parameter: string
+    })[]
+    arranged: boolean
+  }
+  const applied = new Map<
+    string,
+    { fingerprint: string; receipt: Promise<Receipt> }
+  >()
+  return pageTool(
+    'link_apply_edits',
+    '在当前可编辑图层批量添加模块和指定端口的连线。建图后自动排列整个活动图层；可省略初始中心坐标 x/y。angle 为绝对角度。node 可引用本批 ref 或已有节点 ID。重复输出生成分支线。无效端口会返回 ref、port、direction、available。PARAMETER_CHOICE_REQUIRED 的 choices 按等价冲突列出 refs，本批尚未写入。枚举缺少请求值（含默认值）时，结合模块说明、用户意图和候选项判断是否可以近似替代。能说明语义依据时通过 parameters 对应字段提交 {requested, applied, reason}；语义不清或影响运算结果时向用户确认。完成后逐项说明回执 fallbacks。arranged 为 false 时编辑已提交，可单独调用 link_auto_arrange。',
+    editSchema,
+    false,
+    async (edit, signal) => {
+      if (edit.connections.length) await ensureRoutingReady()
+      signal?.throwIfAborted()
+      if (
+        graph.disposed ||
+        !graph.container.isConnected ||
+        graph.container.closest('[inert]') ||
+        edit.modelId !== modelId ||
+        edit.layerId !== useSubGraphStore.getState().currentGraphId
+      )
+        throw new Error('EDITOR_CHANGED')
+      if (graph.model.hasActiveBatch()) throw new Error('EDITOR_BUSY')
+      const fingerprint = JSON.stringify(edit)
+      const previous = applied.get(edit.requestId)
+      if (previous) {
+        if (previous.fingerprint !== fingerprint)
+          throw new Error('REQUEST_ID_CONFLICT')
+        const receipt = await previous.receipt
+        if (
+          ![...Object.values(receipt.nodes), ...receipt.edges].every((id) =>
+            graph.getCellById(id),
+          )
+        )
+          throw new Error('PREVIOUS_EDIT_CHANGED')
+        return receipt
+      }
+      const fallbacks: Receipt['fallbacks'] = []
+      const pending = new Map<
+        string,
+        {
+          refs: string[]
+          type: string
+          parameter: string
+          requested: string
+          options: string[]
+          description: string
+        }
+      >()
+      const prepared = new Map<
+        string,
+        NonNullable<ReturnType<typeof getCatalogBlock>>
+      >()
+      for (const spec of edit.nodes) {
+        if (prepared.has(spec.ref) || graph.getCellById(spec.ref))
+          throw new Error(`重复节点引用：${spec.ref}`)
+        const original = getCatalogBlock(spec.type)
+        if (!original) throw new Error(`未知模块：${spec.type}`)
+        const block = structuredClone(original)
+        for (const [name, value] of Object.entries({
+          ...block.data.paramValues,
+          ...spec.parameters,
+        })) {
+          const options = original.data.paramOptions?.[name] ?? []
+          const requested = typeof value === 'string' ? value : value.requested
+          if (
+            typeof value === 'string' &&
+            options.length &&
+            !options.includes(value)
+          ) {
+            const group = JSON.stringify([spec.type, name, requested, options])
+            const existing = pending.get(group)
+            if (existing) existing.refs.push(spec.ref)
+            else
+              pending.set(group, {
+                refs: [spec.ref],
+                type: spec.type,
+                parameter: name,
+                requested,
+                options,
+                description: original.data.description,
+              })
+            continue
+          }
+          if (
+            typeof value !== 'string' &&
+            (!options.length || options.includes(requested))
+          )
+            throw new Error(`无需枚举替代：${spec.ref}.${name}`)
+          block.data.paramValues[name] = parseBlockParameter(
+            original.data,
+            name,
+            typeof value === 'string' ? value : value.applied,
+          )
+          if (typeof value !== 'string')
+            fallbacks.push({
+              ref: spec.ref,
+              type: spec.type,
+              parameter: name,
+              ...value,
+            })
+        }
+        prepared.set(spec.ref, block)
+      }
+      if (pending.size)
+        return {
+          error: 'PARAMETER_CHOICE_REQUIRED',
+          choices: [...pending.values()],
+        }
+      const nodes = new Map<string, Node>()
+      for (const spec of edit.nodes) {
+        const block = prepared.get(spec.ref)!
+        const node = createPlacedNode(
+          graph,
+          block,
+          spec.x ?? GRAPH_PAGE_WIDTH / 2 + (nodes.size % 8) * 100,
+          spec.y ?? GRAPH_PAGE_HEIGHT / 2 + Math.floor(nodes.size / 8) * 100,
+        )
+        if (spec.angle) node.rotate(spec.angle, { absolute: true })
+        if (spec.labelVisibility)
+          setModuleLabelVisibility(node, spec.labelVisibility)
+        if (spec.label) node.attr('label/text', spec.label)
+        nodes.set(spec.ref, node)
+      }
+      const resolve = (id: string) => {
+        const node = nodes.get(id) ?? graph.getCellById(id)
+        if (!node?.isNode()) throw new Error(`未知节点：${id}`)
+        return node
+      }
+      const usedInputs = new Set<string>()
+      const trunks = new Map<string, Edge>()
+      const portKey = (id: string, port: string) => JSON.stringify([id, port])
+      for (const edge of graph.getEdges()) {
+        usedInputs.add(portKey(edge.getTargetCellId(), edge.getTargetPortId()))
+        if (edge.getSourcePortId())
+          trunks.set(
+            portKey(edge.getSourceCellId(), edge.getSourcePortId()),
+            edge,
+          )
+      }
+      const connections = []
+      for (const { from, to } of edit.connections) {
+        const source = resolve(from.node)
+        const target = resolve(to.node)
+        for (const [node, endpoint, direction] of [
+          [source, from, 'out'],
+          [target, to, 'in'],
+        ] as const) {
+          const available = node
+            .getPorts()
+            .filter(
+              (port) =>
+                getPortGroup(port) === direction &&
+                (direction === 'out' ||
+                  !usedInputs.has(portKey(node.id, port.id!))),
+            )
+            .map((port) => port.id)
+          if (!available.includes(endpoint.port))
+            return {
+              error:
+                direction === 'in' &&
+                usedInputs.has(portKey(node.id, endpoint.port))
+                  ? 'INPUT_OCCUPIED'
+                  : 'INVALID_PORT',
+              ref: endpoint.node,
+              port: endpoint.port,
+              direction,
+              available,
+            }
+        }
+        const input = portKey(target.id, to.port)
+        usedInputs.add(input)
+        connections.push({
+          source,
+          target,
+          fromPort: from.port,
+          toPort: to.port,
+        })
+      }
+      const edges: Edge[] = []
+      graph.startBatch('link-apply-edits')
+      try {
+        for (const node of nodes.values())
+          graph.addNode(node, { stencil: true })
+        for (const { source, target, fromPort, toPort } of connections) {
+          const key = portKey(source.id, fromPort)
+          const trunk = trunks.get(key)
+          const edge = graph.addEdge({
+            source: trunk
+              ? {
+                  cell: trunk.id,
+                  anchor: { name: 'ratio', args: { ratio: 0.5 } },
+                }
+              : { cell: source.id, port: fromPort },
+            target: { cell: target.id, port: toPort },
+            attrs: getEdgeAppearanceAttrs(true, true),
+          })
+          if (!trunk) trunks.set(key, edge)
+          edges.push(edge)
+        }
+        flushGraphRendering(graph)
+        if (edges.length)
+          routeEdgesImmediately(graph, edges, {
+            reason: 'connect',
+            force: true,
+            normalizeBranch: true,
+          })
+      } catch (error) {
+        graph.removeCells(
+          [...edges.reverse(), ...nodes.values()].filter((cell) =>
+            graph.hasCell(cell),
+          ),
+        )
+        throw error
+      } finally {
+        graph.stopBatch('link-apply-edits')
+      }
+      const receipt = {
+        nodes: Object.fromEntries(
+          [...nodes].map(([ref, node]) => [ref, node.id]),
+        ),
+        edges: edges.map((edge) => edge.id),
+        fallbacks,
+        arranged: false,
+      }
+      const completion = (async () => {
+        if (nodes.size || edges.length) {
+          try {
+            receipt.arranged = await arrangeGraph(
+              graph,
+              useConfigStore.getState().autoLayoutAlgorithm,
+            )
+          } catch (error) {
+            return {
+              ...receipt,
+              layoutError:
+                error instanceof Error ? error.message : String(error),
+            }
+          }
+        }
+        return receipt
+      })()
+      applied.set(edit.requestId, { fingerprint, receipt: completion })
+      return completion
+    },
+  )
+}

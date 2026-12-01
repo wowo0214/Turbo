@@ -76,6 +76,31 @@ function loadGraph(subGraphId: string, options?: ChangeGraphViewOptions) {
   if (graph) changeGraphView(subGraphId, graph, options)
 }
 
+function moveHistory(offset: -1 | 1) {
+  const { tabs, activeKey } = useSubSystemTabStore.getState()
+  const tab = tabs.find((item) => item.key === activeKey)
+  if (!tab) return
+  const historyIndex = tab.historyIndex + offset
+  if (historyIndex < 0 || historyIndex >= tab.history.length) return
+
+  const targetId = tab.history[historyIndex]
+  const existing = tabs.find(
+    (item) => item.key !== activeKey && item.currentSubGraphId === targetId,
+  )
+  if (existing) {
+    useSubSystemTabStore.setState({ activeKey: existing.key })
+  } else {
+    useSubSystemTabStore.setState({
+      tabs: tabs.map((item) =>
+        item.key === activeKey
+          ? { ...item, currentSubGraphId: targetId, historyIndex }
+          : item,
+      ),
+    })
+  }
+  loadGraph(targetId)
+}
+
 const useSubSystemTabStore = create<SubSystemTabStore>((set, get) => ({
   tabs: [initialTab],
   activeKey: initialTab.key,
@@ -174,55 +199,8 @@ const useSubSystemTabStore = create<SubSystemTabStore>((set, get) => ({
     set({ tabs: next })
   },
 
-  goBack: () => {
-    const { tabs, activeKey } = get()
-    const tab = tabs.find((t) => t.key === activeKey)
-    if (!tab || tab.historyIndex <= 0) return
-
-    const newIndex = tab.historyIndex - 1
-    const targetId = tab.history[newIndex]
-    const existing = tabs.find(
-      (item) => item.key !== activeKey && item.currentSubGraphId === targetId,
-    )
-    if (existing) {
-      set({ activeKey: existing.key })
-      loadGraph(existing.currentSubGraphId)
-      return
-    }
-
-    const nextTabs = tabs.map((t) =>
-      t.key === activeKey
-        ? { ...t, currentSubGraphId: targetId, historyIndex: newIndex }
-        : t,
-    )
-    set({ tabs: nextTabs })
-    loadGraph(targetId)
-  },
-
-  goForward: () => {
-    const { tabs, activeKey } = get()
-    const tab = tabs.find((t) => t.key === activeKey)
-    if (!tab || tab.historyIndex >= tab.history.length - 1) return
-
-    const newIndex = tab.historyIndex + 1
-    const targetId = tab.history[newIndex]
-    const existing = tabs.find(
-      (item) => item.key !== activeKey && item.currentSubGraphId === targetId,
-    )
-    if (existing) {
-      set({ activeKey: existing.key })
-      loadGraph(existing.currentSubGraphId)
-      return
-    }
-
-    const nextTabs = tabs.map((t) =>
-      t.key === activeKey
-        ? { ...t, currentSubGraphId: targetId, historyIndex: newIndex }
-        : t,
-    )
-    set({ tabs: nextTabs })
-    loadGraph(targetId)
-  },
+  goBack: () => moveHistory(-1),
+  goForward: () => moveHistory(1),
 
   removeHistory: (subGraphIds) => {
     const removedIds = new Set(subGraphIds)

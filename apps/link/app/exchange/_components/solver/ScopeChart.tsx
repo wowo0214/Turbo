@@ -95,8 +95,6 @@ interface ChartPointDatum {
   series: string
 }
 
-type ChartToolbar = false | 'scope' | 'signal-analysis'
-
 function getSeriesColor(index: number) {
   return (
     SERIES_PALETTE[index] ??
@@ -258,12 +256,12 @@ function ChartAction({ label, ...props }: ButtonProps & { label: string }) {
 
 function ScopeCharts({
   sources,
-  toolbar = false,
-  fileName = 'scope',
+  toolbar,
+  fileName,
 }: {
   sources: ScopeChartSource[]
-  toolbar?: ChartToolbar
-  fileName?: string
+  toolbar: 'scope' | 'signal-analysis'
+  fileName: string
 }) {
   const {
     token: { colorBgElevated, colorText },
@@ -316,10 +314,9 @@ function ScopeCharts({
       sources.flatMap((source, sourceIndex) => {
         const values = getSeries(source.scope)
         return values.map((data, index) => {
-          const sampled =
-            toolbar !== false && !stepLine
-              ? sampleSignal(source.scope.time, data, samplingInterval)
-              : { time: source.scope.time, data }
+          const sampled = !stepLine
+            ? sampleSignal(source.scope.time, data, samplingInterval)
+            : { time: source.scope.time, data }
           return {
             key: `${source.key}:${index}`,
             colorIndex: sourceIndex === 0 ? index : sourceIndex * 3 + index,
@@ -332,7 +329,7 @@ function ScopeCharts({
           }
         })
       }),
-    [samplingInterval, sources, stepLine, toolbar],
+    [samplingInterval, sources, stepLine],
   )
 
   const seriesWithColors = useMemo(
@@ -409,7 +406,7 @@ function ScopeCharts({
 
   useEffect(() => {
     const element = chartContainerRef.current
-    if (!element || !hasData || toolbar === false || fullMaxX <= fullMinX) {
+    if (!element || !hasData || fullMaxX <= fullMinX) {
       return
     }
 
@@ -469,7 +466,7 @@ function ScopeCharts({
 
     element.addEventListener('wheel', handleWheel, { passive: false })
     return () => element.removeEventListener('wheel', handleWheel)
-  }, [fullMaxX, fullMinX, hasData, samplingInterval, toolbar])
+  }, [fullMaxX, fullMinX, hasData, samplingInterval])
 
   const visibleSeries = useMemo(
     () => seriesWithColors.filter((item) => !hiddenKeys.includes(item.key)),
@@ -619,7 +616,6 @@ function ScopeCharts({
 
   function handleChartPointerDown(event: React.PointerEvent<HTMLDivElement>) {
     if (
-      toolbar === false ||
       !isZoomed ||
       event.button !== 0 ||
       (event.target as HTMLElement).closest('button')
@@ -721,104 +717,102 @@ function ScopeCharts({
   return (
     <div className="flex h-full min-h-0 flex-col gap-1.5">
       {messageHolder}
-      {toolbar !== false && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2 text-xs text-foreground">
-          <div className="flex flex-wrap items-center gap-3">
-            <label className="flex cursor-pointer items-center gap-1.5 select-none">
-              <span>阶梯线</span>
-              <Switch size="small" checked={stepLine} onChange={setStepLine} />
-            </label>
-            <label className="flex cursor-pointer items-center gap-1.5 select-none">
-              <span>图例</span>
-              <Switch
-                size="small"
-                checked={showLegend}
-                onChange={setShowLegend}
-              />
-            </label>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-2 text-xs text-foreground">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex cursor-pointer items-center gap-1.5 select-none">
+            <span>阶梯线</span>
+            <Switch size="small" checked={stepLine} onChange={setStepLine} />
+          </label>
+          <label className="flex cursor-pointer items-center gap-1.5 select-none">
+            <span>图例</span>
+            <Switch
+              size="small"
+              checked={showLegend}
+              onChange={setShowLegend}
+            />
+          </label>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Tooltip title="设置折线显示的采样时间间隔">
+              <Space.Compact size="small">
+                <Space.Addon>采样时间</Space.Addon>
+                <InputNumber
+                  size="small"
+                  min={simulationStep || 0.0001}
+                  step={0.01}
+                  precision={4}
+                  value={displayedSampleTime}
+                  disabled={stepLine}
+                  className="w-20"
+                  aria-label="采样时间"
+                  onChange={(value) => {
+                    setSampleTimeDraft(value)
+                    if (value === null || value <= 0) return
+                    setSampleTime(Math.max(value, simulationStep))
+                  }}
+                  onBlur={() => setSampleTimeDraft(undefined)}
+                />
+                <Space.Addon>s</Space.Addon>
+              </Space.Compact>
+            </Tooltip>
+            <Tooltip title="设置显示数据的小数位数">
+              <Space.Compact size="small">
+                <Space.Addon>小数位数</Space.Addon>
+                <InputNumber
+                  size="small"
+                  min={0}
+                  max={6}
+                  step={1}
+                  precision={0}
+                  value={decimalPlaces}
+                  className="w-12"
+                  aria-label="小数位数"
+                  onChange={(value) => {
+                    if (value !== null) setDecimalPlaces(value)
+                  }}
+                />
+              </Space.Compact>
+            </Tooltip>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <Tooltip title="设置折线显示的采样时间间隔">
-                <Space.Compact size="small">
-                  <Space.Addon>采样时间</Space.Addon>
-                  <InputNumber
-                    size="small"
-                    min={simulationStep || 0.0001}
-                    step={0.01}
-                    precision={4}
-                    value={displayedSampleTime}
-                    disabled={stepLine}
-                    className="w-20"
-                    aria-label="采样时间"
-                    onChange={(value) => {
-                      setSampleTimeDraft(value)
-                      if (value === null || value <= 0) return
-                      setSampleTime(Math.max(value, simulationStep))
-                    }}
-                    onBlur={() => setSampleTimeDraft(undefined)}
-                  />
-                  <Space.Addon>s</Space.Addon>
-                </Space.Compact>
-              </Tooltip>
-              <Tooltip title="设置显示数据的小数位数">
-                <Space.Compact size="small">
-                  <Space.Addon>小数位数</Space.Addon>
-                  <InputNumber
-                    size="small"
-                    min={0}
-                    max={6}
-                    step={1}
-                    precision={0}
-                    value={decimalPlaces}
-                    className="w-12"
-                    aria-label="小数位数"
-                    onChange={(value) => {
-                      if (value !== null) setDecimalPlaces(value)
-                    }}
-                  />
-                </Space.Compact>
-              </Tooltip>
-            </div>
-            <span className="hidden h-4 w-px bg-border/80 sm:inline-block" />
-            <div className="flex items-center gap-1">
-              <ChartAction
-                label="网格线"
-                type={showGrid ? 'primary' : 'default'}
-                icon={<Grid2X2Icon size={14} />}
-                onClick={() => setShowGrid((visible) => !visible)}
-              />
-              <ChartAction
-                label="保存图片"
-                icon={<ImageDownIcon size={14} />}
-                onClick={downloadPng}
-              />
-              <ChartAction
-                label="导出 CSV"
-                icon={<FileDownIcon size={14} />}
-                onClick={() =>
-                  downloadFile(
-                    getCsvData(seriesWithColors, toolbar === 'signal-analysis'),
-                    'text/csv;charset=utf-8',
-                    `${fileName}.csv`,
-                  )
-                }
-              />
-              <ChartAction
-                label="复制数据"
-                icon={<CopyIcon size={14} />}
-                onClick={copyData}
-              />
-              <ChartAction
-                label="重置缩放（滚轮缩放 · 拖拽平移 · 双击重置）"
-                icon={<RotateCcwIcon size={14} />}
-                disabled={!isZoomed}
-                onClick={resetZoom}
-              />
-            </div>
+          <span className="hidden h-4 w-px bg-border/80 sm:inline-block" />
+          <div className="flex items-center gap-1">
+            <ChartAction
+              label="网格线"
+              type={showGrid ? 'primary' : 'default'}
+              icon={<Grid2X2Icon size={14} />}
+              onClick={() => setShowGrid((visible) => !visible)}
+            />
+            <ChartAction
+              label="保存图片"
+              icon={<ImageDownIcon size={14} />}
+              onClick={downloadPng}
+            />
+            <ChartAction
+              label="导出 CSV"
+              icon={<FileDownIcon size={14} />}
+              onClick={() =>
+                downloadFile(
+                  getCsvData(seriesWithColors, toolbar === 'signal-analysis'),
+                  'text/csv;charset=utf-8',
+                  `${fileName}.csv`,
+                )
+              }
+            />
+            <ChartAction
+              label="复制数据"
+              icon={<CopyIcon size={14} />}
+              onClick={copyData}
+            />
+            <ChartAction
+              label="重置缩放（滚轮缩放 · 拖拽平移 · 双击重置）"
+              icon={<RotateCcwIcon size={14} />}
+              disabled={!isZoomed}
+              onClick={resetZoom}
+            />
           </div>
         </div>
-      )}
+      </div>
 
       {showLegend && (
         <div className="flex flex-wrap items-center gap-3 px-1">
@@ -857,7 +851,7 @@ function ScopeCharts({
           isZoomed ? 'cursor-grab active:cursor-grabbing' : ''
         }`}
       >
-        {toolbar !== false && isZoomed && (
+        {isZoomed && (
           <div className="pointer-events-auto absolute top-2 right-3 z-10 inline-flex items-center gap-2.5 rounded-lg border border-border bg-background/95 px-3 py-1 text-xs text-foreground shadow-sm backdrop-blur-xs">
             <span className="inline-flex items-center gap-1.5">
               <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />

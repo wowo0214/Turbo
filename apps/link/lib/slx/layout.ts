@@ -117,5 +117,5 @@ export function layoutSlxNodes(entries: LayoutEntry[]) {
     placed.splice(next < 0 ? placed.length : next, 0, bounds)
   }
 
-  return { scale, project }
+  return { scale }
 }

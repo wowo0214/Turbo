@@ -13,25 +13,7 @@ import { commitLadderBlock } from './blockCommit'
 import { useLadderBlockEditorStore } from './blockEditorStore'
 import { ladderCanvasPorts } from './blockNode'
 import LadderEditor from './LadderEditor'
-import type { ladApi } from './api'
 import './blockEditor.css'
-
-const unavailable = async (): Promise<never> => {
-  throw new Error('嵌入梯形图使用父模型保存与仿真')
-}
-// The embedded host has no standalone HTTP session or model-library capability.
-const embeddedServices: typeof ladApi = {
-  models: unavailable,
-  open: unavailable,
-  save: unavailable,
-  remove: unavailable,
-  validate: unavailable,
-  session: unavailable,
-  step: unavailable,
-  reset: unavailable,
-  close: unavailable,
-  compile: unavailable,
-}
 
 export default function LadderBlockEditorHost() {
   const target = useLadderBlockEditorStore((s) => s.target)
@@ -61,8 +43,6 @@ export default function LadderBlockEditorHost() {
     >
       <LadderEditor
         key={`${target.graphId}:${target.nodeId}`}
-        embedded
-        services={embeddedServices}
         initialProgram={target.ladder.program}
         initialInterfacePorts={target.ladder.interfacePorts}
         initialName={target.name}

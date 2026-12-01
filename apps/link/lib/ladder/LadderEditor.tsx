@@ -9,22 +9,15 @@ import {
   CircleDot,
   Clock3,
   Copy,
-  Download,
-  FileCode2,
-  FilePlus2,
-  FolderOpen,
   Pause,
   Play,
   Plus,
   Redo2,
-  RotateCcw,
   Save,
-  StepForward,
   Trash2,
   Undo2,
 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { LadApiError } from './api'
+import { useEffect, useRef, useState } from 'react'
 import { reconcileLadderPorts } from './block'
 import { applyLadDrop } from './drag'
 import { FUNCTION_INFO, LAD_EXAMPLES } from './examples'
@@ -35,15 +28,12 @@ import {
   blankNetwork,
   cloneProgram,
   contact,
-  demoProgram,
   duplicateNetwork,
-  emptyProgram,
   findElement,
   functionBlocks,
   functionalElement,
   isFunctionBlock,
   occupiedNames,
-  prepareLoadedProgram,
   insertElement,
   ladId,
   removeElement,
@@ -56,7 +46,6 @@ import {
 import PanelResizeHandle from './PanelResizeHandle'
 import { dragLabel, dropLabel, useLadderDrag } from './useLadderDrag'
 import { useLadderPanels } from './useLadderPanels'
-import type { ladApi } from './api'
 import type { LadderInterfacePort } from './block'
 import type { LadDragPayload } from './drag'
 import type {
@@ -69,13 +58,12 @@ import type {
   LadProgram,
   LadSelection,
   LadSnapshot,
-  LadSummary,
   LadVariable,
 } from './model'
 import type { ReactNode } from 'react'
 import './ladder.css'
 
-export type EditorDocument = {
+type EditorDocument = {
   program: LadProgram
   interfacePorts: LadderInterfacePort[]
 }
@@ -84,19 +72,14 @@ type History = {
   present: EditorDocument
   future: EditorDocument[]
 }
-export type LadderEditorProps = {
-  services: typeof ladApi
-  initialProgram?: LadProgram
-  initialName?: string
-  initialInterfacePorts?: LadderInterfacePort[]
-  initialModelId?: number | null
-  embedded?: boolean
-  readOnly?: boolean
-  parentSnapshot?: LadSnapshot | null
+type LadderEditorProps = {
+  initialProgram: LadProgram
+  initialName: string
+  initialInterfacePorts: LadderInterfacePort[]
+  readOnly: boolean
+  parentSnapshot: LadSnapshot | null
   onLeave: () => void
-  onDocumentLocation?: (id: number | null) => void
-  onDirtyChange?: (dirty: boolean) => void
-  onApply?: (
+  onApply: (
     program: LadProgram,
     name: string,
     interfacePorts: LadderInterfacePort[],
@@ -112,7 +95,6 @@ function ToolButton({
   icon,
   onClick,
   disabled,
-  primary,
   title,
   tone = 'neutral',
   compact,
@@ -121,7 +103,6 @@ function ToolButton({
   icon?: ReactNode
   onClick: () => void
   disabled?: boolean
-  primary?: boolean
   title?: string
   tone?: 'green' | 'amber' | 'blue' | 'red' | 'neutral'
   compact?: boolean
@@ -129,12 +110,7 @@ function ToolButton({
   return (
     <button
       type="button"
-      className={
-        'lad-button tone-' +
-        tone +
-        (primary ? ' primary' : '') +
-        (compact ? ' is-compact' : '')
-      }
+      className={'lad-button tone-' + tone + (compact ? ' is-compact' : '')}
       onClick={onClick}
       disabled={disabled}
       title={title ?? label}
@@ -149,77 +125,40 @@ function ToolButton({
     </button>
   )
 }
-function downloadText(name: string, value: string, type = 'text/plain') {
-  const url = URL.createObjectURL(new Blob([value], { type }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
-}
-
 export default function LadderEditor({
-  services: ladApi,
   initialProgram,
   initialInterfacePorts,
-  initialName = 'LAD_自保持',
-  initialModelId = null,
-  embedded = false,
-  readOnly = false,
+  initialName,
+  readOnly,
   parentSnapshot,
   onLeave,
-  onDocumentLocation,
-  onDirtyChange,
   onApply,
 }: LadderEditorProps) {
   const [history, setHistory] = useState<History>(() => ({
     past: [],
     present: {
-      program: simplifyProgramBranches(initialProgram ?? demoProgram()),
-      interfacePorts: structuredClone(initialInterfacePorts ?? []),
+      program: simplifyProgramBranches(initialProgram),
+      interfacePorts: structuredClone(initialInterfacePorts),
     },
     future: [],
   }))
   const program = history.present.program
   const [selection, setSelection] = useState<LadSelection | null>(null)
   const [insertMode, setInsertMode] = useState<InsertMode>('after')
-  const [modelId, setModelId] = useState<number | null>(null)
   const [modelName, setModelName] = useState(initialName)
-  const [savedContent, setSavedContent] = useState<string | null>(() =>
-    embedded
-      ? JSON.stringify({
-          program: initialProgram,
-          modelName: initialName,
-          interfacePorts: initialInterfacePorts ?? [],
-        })
-      : null,
+  const [savedContent] = useState(() =>
+    JSON.stringify({
+      program: initialProgram,
+      modelName: initialName,
+      interfacePorts: initialInterfacePorts,
+    }),
   )
   const [messageApi, messageHolder] = message.useMessage()
   const [modalApi, modalHolder] = Modal.useModal()
   const [busy, setBusy] = useState(false)
-  const [running, setRunning] = useState(false)
-  const [localSnapshot, setSnapshot] = useState<LadSnapshot | null>(null)
-  const [serverIssues, setServerIssues] = useState<LadIssue[]>([])
   const [statusText, setStatusText] = useState('就绪')
-  const [operationError, setOperationError] = useState(false)
   const panels = useLadderPanels({ canvasChromeHeight: 0 })
-  const [inputs, setInputs] = useState<Record<string, boolean>>({
-    Start: false,
-    StopPressed: false,
-  })
-  const inputsRef = useRef(inputs)
-  const sessionRef = useRef<string | null>(null)
-  const runningRef = useRef(false)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const aliveRef = useRef(true)
-  const requestRef = useRef(false)
-  const openGeneration = useRef(0)
-  const documentEpoch = useRef(0)
-  const [models, setModels] = useState<LadSummary[]>([])
-  const [openDialog, setOpenDialog] = useState(false)
-  const [saveAsDialog, setSaveAsDialog] = useState(false)
-  const [saveAsName, setSaveAsName] = useState('')
-  const [code, setCode] = useState<string | null>(null)
   const [variableDraft, setVariableDraft] = useState({
     name: '',
     kind: 'input' as LadVariable['kind'],
@@ -230,16 +169,14 @@ export default function LadderEditor({
   const [exampleId, setExampleId] = useState('self-hold')
   const activeExample = LAD_EXAMPLES.find((example) => example.id === exampleId)
   const instances = functionBlocks(program)
-  const snapshot = embedded
-    ? JSON.stringify(program) === JSON.stringify(initialProgram) &&
-      JSON.stringify(history.present.interfacePorts) ===
-        JSON.stringify(initialInterfacePorts ?? [])
-      ? (parentSnapshot ?? null)
+  const snapshot =
+    JSON.stringify(program) === JSON.stringify(initialProgram) &&
+    JSON.stringify(history.present.interfacePorts) ===
+      JSON.stringify(initialInterfacePorts)
+      ? parentSnapshot
       : null
-    : localSnapshot
-  const locked = busy || running || readOnly
-  const localIssues = validateProgram(program)
-  const issues = serverIssues.length ? serverIssues : localIssues
+  const locked = busy || readOnly
+  const issues = validateProgram(program)
   const network = program.networks.find((n) => n.id === selection?.networkId)
   const element =
     network && selection ? findElement(network, selection.elementId) : undefined
@@ -248,40 +185,14 @@ export default function LadderEditor({
     JSON.stringify({
       program,
       modelName,
-      ...(embedded ? { interfacePorts: history.present.interfacePorts } : {}),
+      interfacePorts: history.present.interfacePorts,
     }) !== savedContent
-  useEffect(() => {
-    onDirtyChange?.(dirty)
-  }, [dirty, onDirtyChange])
-  const isCurrentDocument = (epoch: number) =>
-    aliveRef.current && epoch === documentEpoch.current
-
-  const updateInputs = (next: Record<string, boolean>) => {
-    inputsRef.current = next
-    setInputs(next)
-  }
-  const stop = useCallback(() => {
-    runningRef.current = false
-    setRunning(false)
-    if (timerRef.current) clearTimeout(timerRef.current)
-    timerRef.current = null
-  }, [])
-  const releaseSession = useCallback(() => {
-    const id = sessionRef.current
-    sessionRef.current = null
-    if (id) void ladApi.close(id).catch(() => undefined)
-  }, [])
   useEffect(() => {
     aliveRef.current = true
     return () => {
       aliveRef.current = false
-      openGeneration.current++
-      documentEpoch.current++
-      runningRef.current = false
-      if (timerRef.current) clearTimeout(timerRef.current)
-      releaseSession()
     }
-  }, [releaseSession])
+  }, [])
   useEffect(() => {
     const beforeUnload = (event: BeforeUnloadEvent) => {
       if (dirty) event.preventDefault()
@@ -290,15 +201,6 @@ export default function LadderEditor({
     return () => window.removeEventListener('beforeunload', beforeUnload)
   }, [dirty])
 
-  const invalidate = () => {
-    documentEpoch.current++
-    stop()
-    releaseSession()
-    setSnapshot(null)
-    setServerIssues([])
-    setOperationError(false)
-    setStatusText('已修改')
-  }
   const edit = (next: LadProgram, rename?: { from: string; to: string }) => {
     if (locked) return
     next = simplifyProgramBranches(next)
@@ -309,7 +211,7 @@ export default function LadderEditor({
       )
     )
       next.schemaVersion = 2
-    invalidate()
+    setStatusText('已修改')
     setHistory((previous) => ({
       past: [...previous.past.slice(-79), previous.present],
       present: {
@@ -322,12 +224,6 @@ export default function LadderEditor({
       },
       future: [],
     }))
-    const nextInputs = Object.fromEntries(
-      next.variables
-        .filter((v) => v.kind === 'input')
-        .map((v) => [v.name, v.initialValue]),
-    )
-    updateInputs(nextInputs)
   }
   const editNetwork = (change: (n: LadNetwork) => void) => {
     if (!network) return
@@ -337,7 +233,7 @@ export default function LadderEditor({
   }
   const undo = () => {
     if (locked || !history.past.length) return
-    invalidate()
+    setStatusText('已修改')
     const previous = history.past[history.past.length - 1]
     setHistory({
       past: history.past.slice(0, -1),
@@ -345,17 +241,10 @@ export default function LadderEditor({
       future: [history.present, ...history.future],
     })
     setSelection(null)
-    updateInputs(
-      Object.fromEntries(
-        previous.program.variables
-          .filter((v) => v.kind === 'input')
-          .map((v) => [v.name, v.initialValue]),
-      ),
-    )
   }
   const redo = () => {
     if (locked || !history.future.length) return
-    invalidate()
+    setStatusText('已修改')
     const next = history.future[0]
     setHistory({
       past: [...history.past, history.present],
@@ -363,220 +252,31 @@ export default function LadderEditor({
       future: history.future.slice(1),
     })
     setSelection(null)
-    updateInputs(
-      Object.fromEntries(
-        next.program.variables
-          .filter((v) => v.kind === 'input')
-          .map((v) => [v.name, v.initialValue]),
-      ),
-    )
   }
-  const reportError = (error: unknown) => {
-    stop()
-    setOperationError(true)
-    if (error instanceof LadApiError && error.issues.length)
-      setServerIssues(error.issues)
-    if (
-      error instanceof LadApiError &&
-      [401, 403, 404, 410].includes(error.status)
-    )
-      releaseSession()
-    const text =
-      error instanceof LadApiError && error.status === 401
-        ? '登录状态已失效，请先登录当前站点后重新打开 LAD 页面。'
-        : errorText(error)
-    setStatusText(text)
-    messageApi.error(text)
+  const validate = () => {
+    setStatusText(issues.length ? '校验未通过' : '校验通过')
   }
-  const ensureSession = async (epoch: number) => {
-    if (embedded) throw new Error('嵌入 LAD 由父模型仿真驱动')
-    if (localIssues.length) {
-      setServerIssues([])
-      throw new Error('请先修复下方列出的程序问题')
-    }
-    if (!sessionRef.current) {
-      const result = await ladApi.session(program)
-      if (!isCurrentDocument(epoch)) {
-        void ladApi.close(result.sessionId).catch(() => undefined)
-        throw new Error('程序已切换')
-      }
-      sessionRef.current = result.sessionId
-      setSnapshot(result.snapshot)
-    }
-    return sessionRef.current
-  }
-  const oneScan = async () => {
-    if (requestRef.current) return false
-    const epoch = documentEpoch.current
-    requestRef.current = true
-    setBusy(true)
-    try {
-      const id = await ensureSession(epoch)
-      const result = await ladApi.step(id, { ...inputsRef.current })
-      if (isCurrentDocument(epoch)) {
-        setSnapshot(result.snapshot)
-        setStatusText('扫描完成')
-        setOperationError(false)
-      }
-      return isCurrentDocument(epoch)
-    } catch (error) {
-      if (isCurrentDocument(epoch)) reportError(error)
-      return false
-    } finally {
-      requestRef.current = false
-      if (isCurrentDocument(epoch)) setBusy(false)
-    }
-  }
-  const run = () => {
+  const save = async () => {
     if (locked) return
-    runningRef.current = true
-    setRunning(true)
-    const tick = async () => {
-      const ok = await oneScan()
-      if (ok && runningRef.current && aliveRef.current)
-        timerRef.current = setTimeout(
-          () => void tick(),
-          Math.max(50, program.scanPeriodMs),
-        )
-      else if (aliveRef.current) stop()
-    }
-    void tick()
-  }
-  const reset = async () => {
-    if (locked) return
-    const epoch = documentEpoch.current
     setBusy(true)
     try {
-      const id = await ensureSession(epoch)
-      const result = await ladApi.reset(id)
-      if (!isCurrentDocument(epoch)) return
-      setSnapshot(result.snapshot)
-      updateInputs(
-        Object.fromEntries(
-          program.variables
-            .filter((v) => v.kind === 'input')
-            .map((v) => [v.name, v.initialValue]),
-        ),
-      )
-      setStatusText('已重置')
-      setOperationError(false)
+      await onApply(program, modelName, history.present.interfacePorts)
     } catch (error) {
-      if (isCurrentDocument(epoch)) reportError(error)
+      messageApi.error(errorText(error))
     } finally {
-      if (isCurrentDocument(epoch)) setBusy(false)
+      if (aliveRef.current) setBusy(false)
     }
   }
-  const validate = async () => {
-    if (embedded) {
-      setServerIssues([])
-      setStatusText(localIssues.length ? '校验未通过' : '校验通过')
-      return
-    }
-    const epoch = documentEpoch.current
-    setBusy(true)
-    try {
-      const result = await ladApi.validate(program)
-      if (!isCurrentDocument(epoch)) return
-      setServerIssues(result.errors)
-      setStatusText(result.valid ? '校验通过' : '校验未通过')
-      setOperationError(false)
-      if (result.valid) messageApi.success('校验通过')
-    } catch (error) {
-      if (isCurrentDocument(epoch)) reportError(error)
-    } finally {
-      if (isCurrentDocument(epoch)) setBusy(false)
-    }
-  }
-  const save = async (asNew = false, name = modelName) => {
-    if (locked) return
-    if (embedded) {
-      setBusy(true)
-      try {
-        await onApply?.(program, name, history.present.interfacePorts)
-      } catch (error) {
-        messageApi.error(errorText(error))
-      } finally {
-        if (aliveRef.current) setBusy(false)
-      }
-      return
-    }
-    if (issues.length) {
-      messageApi.warning('请先修复程序问题后保存')
-      return
-    }
-    const epoch = documentEpoch.current
-    setBusy(true)
-    try {
-      const result = await ladApi.save(
-        asNew ? null : modelId,
-        name.trim(),
-        program,
-      )
-      if (!isCurrentDocument(epoch)) return
-      setModelId(result.id)
-      setModelName(result.modelName)
-      setSavedContent(JSON.stringify({ program, modelName: result.modelName }))
-      onDocumentLocation?.(result.id)
-      setSaveAsDialog(false)
-      setStatusText('已保存 · ' + result.modelName)
-      setOperationError(false)
-      messageApi.success('模型已保存')
-    } catch (error) {
-      if (isCurrentDocument(epoch)) reportError(error)
-    } finally {
-      if (isCurrentDocument(epoch)) setBusy(false)
-    }
-  }
-  const replaceProgram = (
-    next: LadProgram,
-    name: string,
-    id: number | null,
-  ) => {
-    invalidate()
-    setStatusText(id === null ? '新建程序' : '已打开')
+  const replaceProgram = (next: LadProgram, name: string) => {
+    setStatusText('新建程序')
     setHistory({
       past: [],
       present: { program: next, interfacePorts: reconcileLadderPorts(next) },
       future: [],
     })
     setSelection(null)
-    setExampleId('custom')
-    setModelId(id)
     setModelName(name)
-    updateInputs(
-      Object.fromEntries(
-        next.variables
-          .filter((v) => v.kind === 'input')
-          .map((v) => [v.name, v.initialValue]),
-      ),
-    )
-    setSavedContent(
-      id === null ? null : JSON.stringify({ program: next, modelName: name }),
-    )
-    onDocumentLocation?.(id)
   }
-  const openModel = async (id: number) => {
-    const generation = ++openGeneration.current
-    setBusy(true)
-    try {
-      const result = await ladApi.open(id)
-      if (!aliveRef.current || generation !== openGeneration.current) return
-      const loadedProgram = prepareLoadedProgram(result.program)
-      replaceProgram(loadedProgram, result.modelName, result.id)
-      setOpenDialog(false)
-    } catch (error) {
-      if (aliveRef.current && generation === openGeneration.current)
-        reportError(error)
-    } finally {
-      if (aliveRef.current && generation === openGeneration.current)
-        setBusy(false)
-    }
-  }
-  useEffect(() => {
-    if (!embedded && initialModelId !== null) void openModel(initialModelId)
-    // The URL is read once on mount; save/open update it without rebuilding the editor.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   const afterDiscard = (action: () => void) => {
     if (!dirty) {
       action()
@@ -589,39 +289,6 @@ export default function LadderEditor({
       cancelText: '继续编辑',
       onOk: action,
     })
-  }
-  const showModels = async () => {
-    const epoch = documentEpoch.current
-    setBusy(true)
-    try {
-      const result = await ladApi.models()
-      if (isCurrentDocument(epoch)) {
-        setModels(result.models)
-        setOpenDialog(true)
-        setStatusText('模型目录已加载')
-        setOperationError(false)
-      }
-    } catch (error) {
-      if (isCurrentDocument(epoch)) reportError(error)
-    } finally {
-      if (isCurrentDocument(epoch)) setBusy(false)
-    }
-  }
-  const compile = async () => {
-    const epoch = documentEpoch.current
-    setBusy(true)
-    try {
-      const result = await ladApi.compile(program)
-      if (isCurrentDocument(epoch)) {
-        setCode(result.source)
-        setStatusText('C99 源码已生成')
-        setOperationError(false)
-      }
-    } catch (error) {
-      if (isCurrentDocument(epoch)) reportError(error)
-    } finally {
-      if (isCurrentDocument(epoch)) setBusy(false)
-    }
   }
   const add = (kind: 'no' | 'nc' | 'not' | FunctionMode) => {
     if (!network) {
@@ -737,10 +404,7 @@ export default function LadderEditor({
       edit(next)
       setSelection(selected)
     },
-    onStatus: (text) => {
-      setStatusText(text)
-      setOperationError(false)
-    },
+    onStatus: setStatusText,
   })
   const setCoil = (tool: Extract<LadDragPayload, { kind: 'tool' }>['tool']) => {
     if (!network) {
@@ -758,26 +422,15 @@ export default function LadderEditor({
     }
   }
 
-  const runState =
-    issues.length || operationError
-      ? {
-          tone: 'error',
-          label: issues.length ? '需修正' : '请求异常',
-          icon: <CircleAlert />,
-        }
-      : readOnly
-        ? { tone: 'success', label: '父模型仿真 · 只读', icon: <Play /> }
-        : running
-          ? { tone: 'success', label: '连续扫描', icon: <Play /> }
-          : busy
-            ? { tone: 'info', label: '处理中', icon: <Clock3 /> }
-            : snapshot
-              ? {
-                  tone: 'warning',
-                  label: embedded ? '父模型结果' : '已暂停',
-                  icon: <Pause />,
-                }
-              : { tone: 'neutral', label: '编辑模式', icon: <CircleDot /> }
+  const runState = issues.length
+    ? { tone: 'error', label: '需修正', icon: <CircleAlert /> }
+    : readOnly
+      ? { tone: 'success', label: '父模型仿真 · 只读', icon: <Play /> }
+      : busy
+        ? { tone: 'info', label: '处理中', icon: <Clock3 /> }
+        : snapshot
+          ? { tone: 'warning', label: '父模型结果', icon: <Pause /> }
+          : { tone: 'neutral', label: '编辑模式', icon: <CircleDot /> }
 
   return (
     <ConfigProvider
@@ -798,12 +451,10 @@ export default function LadderEditor({
         <header className="lad-header">
           <button
             className="lad-back"
-            aria-label={embedded ? '取消并返回父画布' : '返回模型目录'}
-            title={
-              embedded ? '取消未应用修改并返回父画布' : '返回 M2PLink 模型目录'
-            }
+            aria-label="取消并返回父画布"
+            title="取消未应用修改并返回父画布"
             disabled={busy}
-            onClick={() => (embedded ? afterDiscard(onLeave) : onLeave())}
+            onClick={() => afterDiscard(onLeave)}
           >
             <ArrowLeft size={19} />
           </button>
@@ -1026,47 +677,13 @@ export default function LadderEditor({
           <main className="lad-center">
             <nav className="lad-toolbar" aria-label="模型和仿真工具栏">
               <div className="lad-tool-group">
-                {!embedded && (
-                  <>
-                    <ToolButton
-                      label="新建"
-                      tone="blue"
-                      icon={<FilePlus2 size={16} />}
-                      disabled={locked}
-                      onClick={() =>
-                        afterDiscard(() =>
-                          replaceProgram(emptyProgram(), 'LAD_新模型', null),
-                        )
-                      }
-                    />
-                    <ToolButton
-                      label="打开"
-                      tone="amber"
-                      icon={<FolderOpen size={16} />}
-                      disabled={locked}
-                      onClick={() => void showModels()}
-                    />
-                  </>
-                )}
                 <ToolButton
-                  label={embedded ? '应用并返回' : '保存'}
+                  label="应用并返回"
                   tone="blue"
                   icon={<Save size={16} />}
                   disabled={locked}
                   onClick={() => void save()}
                 />
-                {!embedded && (
-                  <ToolButton
-                    label="另存为"
-                    tone="blue"
-                    icon={<Copy size={16} />}
-                    disabled={locked}
-                    onClick={() => {
-                      setSaveAsName(modelName + '_副本')
-                      setSaveAsDialog(true)
-                    }}
-                  />
-                )}
               </div>
               <div className="lad-tool-group">
                 <ToolButton
@@ -1088,53 +705,9 @@ export default function LadderEditor({
                   tone="green"
                   icon={<CheckCheck size={16} />}
                   disabled={locked}
-                  onClick={() => void validate()}
+                  onClick={validate}
                 />
               </div>
-              {!embedded && (
-                <div className="lad-tool-group">
-                  {running ? (
-                    <ToolButton
-                      label="暂停"
-                      tone="amber"
-                      icon={<Pause size={16} />}
-                      primary
-                      onClick={stop}
-                    />
-                  ) : (
-                    <ToolButton
-                      label="运行"
-                      tone="green"
-                      icon={<Play size={16} />}
-                      primary
-                      disabled={busy || !!issues.length}
-                      onClick={run}
-                    />
-                  )}
-                  <ToolButton
-                    label="单步"
-                    tone="blue"
-                    icon={<StepForward size={16} />}
-                    disabled={locked || !!issues.length}
-                    onClick={() => void oneScan()}
-                    title="只执行一次完整扫描"
-                  />
-                  <ToolButton
-                    label="重置"
-                    tone="amber"
-                    icon={<RotateCcw size={16} />}
-                    disabled={locked || !!issues.length}
-                    onClick={() => void reset()}
-                  />
-                  <ToolButton
-                    label="生成 C"
-                    tone="blue"
-                    icon={<FileCode2 size={16} />}
-                    disabled={locked || !!issues.length}
-                    onClick={() => void compile()}
-                  />
-                </div>
-              )}
               <div className="lad-example-picker">
                 <select
                   aria-label="选择教学示例"
@@ -1147,11 +720,7 @@ export default function LadderEditor({
                     )
                     if (example)
                       afterDiscard(() => {
-                        replaceProgram(
-                          example.create(),
-                          example.modelName,
-                          null,
-                        )
+                        replaceProgram(example.create(), example.modelName)
                         setExampleId(example.id)
                       })
                   }}
@@ -1217,13 +786,7 @@ export default function LadderEditor({
                 />
                 <section className="lad-variables" id="lad-variable-panel">
                   <div className="lad-panel-heading">
-                    <h2
-                      title={
-                        embedded
-                          ? '输入和输出通过父画布连接，输入为 0/1 标量；内部变量不出端口'
-                          : '切换输入后在下一次扫描生效'
-                      }
-                    >
+                    <h2 title="输入和输出通过父画布连接，输入为 0/1 标量；内部变量不出端口">
                       变量
                     </h2>
                   </div>
@@ -1234,15 +797,7 @@ export default function LadderEditor({
                           <th>名称</th>
                           <th>类型</th>
                           <th title="BOOL 变量的初始值">初值</th>
-                          <th
-                            title={
-                              embedded
-                                ? '输入由父模型连线提供'
-                                : '输入开关在下一次扫描开始时读取'
-                            }
-                          >
-                            {embedded ? '来源' : '输入'}
-                          </th>
+                          <th title="输入由父模型连线提供">来源</th>
                           <th>当前值</th>
                           <th>操作</th>
                         </tr>
@@ -1295,43 +850,16 @@ export default function LadderEditor({
                               />
                             </td>
                             <td>
-                              {variable.kind === 'input' && !embedded ? (
-                                <label className="lad-input-toggle">
-                                  <input
-                                    type="checkbox"
-                                    aria-label={variable.name + ' 输入'}
-                                    checked={
-                                      Object.hasOwn(inputs, variable.name)
-                                        ? inputs[variable.name]
-                                        : variable.initialValue
-                                    }
-                                    onChange={(event) =>
-                                      updateInputs({
-                                        ...inputsRef.current,
-                                        [variable.name]: event.target.checked,
-                                      })
-                                    }
-                                  />
-                                  <span>
-                                    {inputs[variable.name] === true
-                                      ? 'TRUE'
-                                      : 'FALSE'}
-                                  </span>
-                                </label>
-                              ) : (
-                                <span
-                                  className="lad-muted"
-                                  title={
-                                    embedded && variable.kind === 'input'
-                                      ? '父模型提供 0/1 标量'
-                                      : '由程序写入'
-                                  }
-                                >
-                                  {embedded && variable.kind === 'input'
-                                    ? '父模型'
-                                    : '—'}
-                                </span>
-                              )}
+                              <span
+                                className="lad-muted"
+                                title={
+                                  variable.kind === 'input'
+                                    ? '父模型提供 0/1 标量'
+                                    : '由程序写入'
+                                }
+                              >
+                                {variable.kind === 'input' ? '父模型' : '—'}
+                              </span>
                             </td>
                             <td>
                               <span
@@ -1687,17 +1215,11 @@ export default function LadderEditor({
             className={
               drag.payload
                 ? 'lad-drag-status'
-                : 'lad-status-message tone-' +
-                  (operationError ? 'error' : 'neutral')
+                : 'lad-status-message tone-neutral'
             }
             title={statusText}
           >
-            {!drag.payload &&
-              (operationError ? (
-                <CircleAlert aria-hidden="true" />
-              ) : (
-                <CircleDot aria-hidden="true" />
-              ))}
+            {!drag.payload && <CircleDot aria-hidden="true" />}
             <span>
               {drag.payload
                 ? dragLabel(drag.payload) +
@@ -1731,84 +1253,6 @@ export default function LadderEditor({
         )}
       </div>
       <Modal
-        open={openDialog}
-        title="我的 LAD 模型"
-        footer={null}
-        onCancel={() => setOpenDialog(false)}
-        width={650}
-      >
-        <div className="lad-model-list">
-          {models.length ? (
-            models.map((model) => (
-              <div key={model.id}>
-                <div>
-                  <strong>{model.modelName}</strong>
-                  <small>{model.lastUpdate}</small>
-                </div>
-                <ToolButton
-                  label="打开模型"
-                  icon={<FolderOpen size={15} />}
-                  disabled={busy}
-                  onClick={() => afterDiscard(() => void openModel(model.id))}
-                />
-                <button
-                  className="lad-icon-button"
-                  aria-label={'删除模型 ' + model.modelName}
-                  disabled={busy}
-                  onClick={() =>
-                    modalApi.confirm({
-                      title: '删除模型“' + model.modelName + '”？',
-                      content: '仅删除这个 LAD 模型，当前编辑内容仍保留。',
-                      okText: '删除',
-                      cancelText: '取消',
-                      onOk: async () => {
-                        try {
-                          await ladApi.remove(model.id)
-                          setModels((list) =>
-                            list.filter((item) => item.id !== model.id),
-                          )
-                          if (modelId === model.id) {
-                            setModelId(null)
-                            setSavedContent(null)
-                            onDocumentLocation?.(null)
-                          }
-                        } catch (error) {
-                          reportError(error)
-                          throw error
-                        }
-                      },
-                    })
-                  }
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            ))
-          ) : (
-            <p>尚无已保存的 LAD 模型。</p>
-          )}
-        </div>
-      </Modal>
-      <Modal
-        open={saveAsDialog}
-        title="另存为 LAD 模型"
-        okText="保存副本"
-        cancelText="取消"
-        confirmLoading={busy}
-        onCancel={() => setSaveAsDialog(false)}
-        onOk={() => void save(true, saveAsName)}
-      >
-        <label className="lad-field">
-          模型名称
-          <input
-            aria-label="副本名称"
-            value={saveAsName}
-            maxLength={100}
-            onChange={(event) => setSaveAsName(event.target.value)}
-          />
-        </label>
-      </Modal>
-      <Modal
         open={renameTarget !== null}
         title="重命名变量"
         okText="重命名并更新引用"
@@ -1836,30 +1280,6 @@ export default function LadderEditor({
             onChange={(event) => setRenamedValue(event.target.value)}
           />
         </label>
-      </Modal>
-      <Modal
-        open={code !== null}
-        title="C99 扫描源码"
-        width={920}
-        onCancel={() => setCode(null)}
-        footer={
-          <ToolButton
-            label="下载 C 源码"
-            icon={<Download size={16} />}
-            onClick={() =>
-              downloadText(
-                modelName.replace(/[^\w\u4e00-\u9fa5-]/g, '_') + '.c',
-                code!,
-              )
-            }
-          />
-        }
-      >
-        <p>
-          与 Java 扫描共享 LAD 程序语义。该源码用于本机 C99
-          编译验证，不包含实物设备 I/O 或下载操作。
-        </p>
-        <pre className="lad-source-code">{code}</pre>
       </Modal>
     </ConfigProvider>
   )

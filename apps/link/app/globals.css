@@ -91,9 +91,7 @@
   }
 }
 
-.mask-param-resolved-value,
-.scope-sample-time-label,
-.scope-sample-time-unit {
+.mask-param-resolved-value {
   display: inline-flex;
   align-items: center;
   border: 1px solid var(--stencil-border);

@@ -11,7 +11,6 @@ import {
 import { isEmpty, isEqual } from 'lodash-es'
 import { GRAPH_GRID, ROOT_GRAPH_ID } from '@/assets/constant'
 import {
-  buildSubsystemMarkup,
   createSubsystemBackgroundFill,
   formalLinkAttrs,
   getEdgeAppearanceAttrs,
@@ -30,12 +29,7 @@ import {
 } from '@/lib/graph/orthogonal-branch'
 import { flushGraphRendering } from '@/lib/graph/rendering'
 import { snapshotToDataURL } from '@/lib/graph/snapshot'
-import {
-  IMAGE_FILE_MAX_SIZE,
-  IMAGE_FILE_SIZE_ERROR,
-  readImageFileAsDataURL,
-  selectImageFile,
-} from '@/lib/image-file'
+import { selectImageDataUrl } from '@/lib/image-file'
 import { finishKeyboardMove } from '@/lib/interaction/keyboard-move'
 import {
   assertLadderBlock,
@@ -63,7 +57,6 @@ import {
   useSubGraphStore,
 } from '@/store/subGraphStore'
 import { useSubSystemTabStore } from '@/store/subSystemTabStore'
-import type { SnapshotSize } from '@/lib/graph/snapshot'
 import type {
   EntryGraphModel,
   GraphJSON,
@@ -196,7 +189,7 @@ async function prepareSubsystemThumbnail(node: Node, graphJson: GraphJSON) {
   )
     return
   try {
-    const dataUrl = await snapshotToDataURL(graphJson, node.getSize())
+    const dataUrl = await snapshotToDataURL(graphJson)
     const image = new Image()
     image.src = dataUrl
     await image.decode()
@@ -418,8 +411,7 @@ async function syncParentSubsystemSnapshot(
     return
   }
 
-  const targetSize: SnapshotSize = subsystemCell.size
-  const dataUrl = await snapshotToDataURL(graphJson, targetSize)
+  const dataUrl = await snapshotToDataURL(graphJson)
   if (graph.disposed || snapshotVersions.get(subGraphId) !== version) return
 
   const { currentGraphId, subGraphs } = useSubGraphStore.getState()
@@ -557,20 +549,9 @@ async function toggleSubsystemContentPreview(node: Node, graph: Graph) {
 async function addSubsystemImage(node: Node, graph: Graph) {
   if (node.getData()?.blockType !== 'Subsystem') return
 
-  const file = await selectImageFile()
-  if (!file) return
-  if (!file.type.startsWith('image/')) {
-    void message.error('请选择图片文件')
-    return
-  }
-  if (file.size > IMAGE_FILE_MAX_SIZE) {
-    void message.error(IMAGE_FILE_SIZE_ERROR)
-    return
-  }
-
   try {
-    const dataUrl = await readImageFileAsDataURL(file)
-    setCustomSubsystemImage(node, graph, dataUrl)
+    const dataUrl = await selectImageDataUrl((text) => void message.error(text))
+    if (dataUrl !== null) setCustomSubsystemImage(node, graph, dataUrl)
   } catch (error) {
     console.error(error)
     void message.error('添加图像失败')
@@ -870,7 +851,6 @@ async function mergeToSubsystem(cells: Cell[], graph: Graph) {
         {
           nodeId: actualSource.node.id,
           portId: actualSource.portId,
-          group: actualSource.node.getPort(actualSource.portId)?.group,
         },
       )
     } else {
@@ -879,7 +859,6 @@ async function mergeToSubsystem(cells: Cell[], graph: Graph) {
       unconnectedInPorts.set(`${targetNode.id}:${targetPortId}`, {
         nodeId: targetNode.id,
         portId: targetPortId,
-        group: targetNode.getPort(targetPortId)?.group,
       })
     }
   })
@@ -1419,15 +1398,6 @@ function linesToDTO(lines: LineDTO[], subGraphs: SubGraphMap): DTOResult {
   }
 }
 // ─── 变更 ────────────────────────────────────────────────────────────────
-
-/** 移除子系统 mask（封装） */
-function removeMask(node: Node) {
-  if (!hasSubsystemMask(node)) return
-  node.setMarkup(buildSubsystemMarkup())
-  node.attr(`${MASK_SELECTOR}`, null)
-  node.attr('maskBg', null)
-  node.attr('maskArrow', null)
-}
 
 function getEdgeEndpointId(terminal: unknown): string | undefined {
   if (typeof terminal === 'string') return terminal
@@ -2561,10 +2531,7 @@ export {
   mergeToSubsystem,
   unmergeSubsystem,
   hasSubsystemMask,
-  removeMask,
-  syncParentSubsystemPorts,
   scheduleParentSubsystemPortSync,
-  flushParentSubsystemPortSync,
   cancelParentSubsystemPortSync,
   routeReplayedSubsystemPortEdges,
   syncReplayedSubsystemPorts,
@@ -2579,13 +2546,7 @@ export {
   removeSubsystemImage,
   withSyncedSubsystemPorts,
   buildGraphModelDTO,
-  getInnerCells,
-  portToIONode,
-  ioNodeToPort,
   isIONode,
   assignUniqueIOLabel,
-  flatGraph,
-  filterValidLines,
-  linesToDTO,
 }
 export type { ChangeGraphViewOptions }

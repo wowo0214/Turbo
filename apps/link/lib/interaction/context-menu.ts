@@ -5,7 +5,6 @@ import {
   getPortRouteGeometry,
 } from 'libavoid-js/x6'
 import { BLACK } from '@/assets/constant'
-import { AnnotationNode, ImageNode } from '@/assets/TestModel'
 import { createSubsystemBackgroundFill } from '@/assets/x6Model'
 import { getBlockTemplateBody } from '@/lib/client/blocks'
 import { arrangeGraph } from '@/lib/graph/auto-arrange'
@@ -26,7 +25,10 @@ import {
   toggleSubsystemContentPreview,
   unmergeSubsystem,
 } from '@/lib/graph/subsystem'
-import { resizeAnnotationToLabel } from '@/lib/interaction/annotation'
+import {
+  AnnotationNode,
+  resizeAnnotationToLabel,
+} from '@/lib/interaction/annotation'
 import {
   canSetNodeBackground,
   getCanvasFontValues,
@@ -46,6 +48,7 @@ import {
 import {
   canRemoveNodeIcon,
   canSetNodeIcon,
+  ImageNode,
   removeNodeIcon,
   selectImageForNode,
 } from '@/lib/interaction/image-node'
@@ -89,7 +92,7 @@ function getDefaultNodeBody(node: Node): CellAttrs[string] | undefined {
   }
 }
 
-function getNodeFlipAxis(node?: Node): FlipAxis | undefined {
+export function getNodeFlipAxis(node?: Node): FlipAxis | undefined {
   if (!node) return
 
   let axis: FlipAxis | undefined
@@ -111,23 +114,21 @@ function getNodeFlipAxis(node?: Node): FlipAxis | undefined {
   return axis
 }
 
-function rotateNodeWithRouting(
-  graph: Graph | null,
-  cell: Cell | undefined,
+export async function rotateNodesWithRouting(
+  graph: Graph,
+  nodes: Node[],
   angle: number,
 ) {
-  if (!graph || !cell?.isNode()) return
+  if (!nodes.length) return
   graph.startBatch('rotate-node')
-  void (async () => {
-    try {
-      captureNodeRoutes(graph, [cell])
-      cell.rotate(angle)
-      await routeNodeEdges(graph, [cell], { reason: 'rotate' })
-    } finally {
-      finishNodeRoutes(graph, [cell])
-      graph.stopBatch('rotate-node')
-    }
-  })()
+  try {
+    captureNodeRoutes(graph, nodes)
+    for (const node of nodes) node.rotate(angle)
+    await routeNodeEdges(graph, nodes, { reason: 'rotate' })
+  } finally {
+    finishNodeRoutes(graph, nodes)
+    graph.stopBatch('rotate-node')
+  }
 }
 
 function createContextMenuService(
@@ -146,20 +147,6 @@ function createContextMenuService(
     return moduleNode && getModuleLabelVisibility(moduleNode)
   }
 
-  function isLabelHidden() {
-    const visibility = readModuleLabelVisibility()
-    if (visibility === undefined) {
-      return (
-        cell?.isNode() && cell.attr<string>('label/style/display') === 'none'
-      )
-    }
-    return (
-      visibility === 'hide' ||
-      (visibility === 'auto' &&
-        useSubGraphStore.getState().hideAutomaticModuleNames)
-    )
-  }
-
   return {
     canUndo: graph?.canUndo() ?? false,
     canRedo: graph?.canRedo() ?? false,
@@ -172,7 +159,6 @@ function createContextMenuService(
       : node !== undefined && canRemoveNodeIcon(node),
     canSetModuleIcon: node !== undefined && canSetNodeIcon(node),
     canSetLabelFont: getLabelFontTarget(cell) !== undefined,
-    isLabelHidden: isLabelHidden(),
     getModuleLabelVisibility: readModuleLabelVisibility,
     getSubsystemContentPreviewEnabled() {
       return subsystemNode && isSubsystemContentPreviewEnabled(subsystemNode)
@@ -219,14 +205,14 @@ function createContextMenuService(
       removeCellsWithSubGraphHistory(graph, [cell])
     },
     rotateClockwise() {
-      rotateNodeWithRouting(graph, cell, 90)
+      if (graph && node) void rotateNodesWithRouting(graph, [node], 90)
     },
     rotateCounterclockwise() {
-      rotateNodeWithRouting(graph, cell, -90)
+      if (graph && node) void rotateNodesWithRouting(graph, [node], -90)
     },
     flipNode(axis: FlipAxis) {
-      if (getNodeFlipAxis(node) === axis)
-        rotateNodeWithRouting(graph, node, 180)
+      if (graph && node && getNodeFlipAxis(node) === axis)
+        void rotateNodesWithRouting(graph, [node], 180)
     },
     autoArrange() {
       if (!graph) return
@@ -330,16 +316,6 @@ function createContextMenuService(
     },
     setModuleLabelVisibility(visibility: ModuleLabelVisibility) {
       if (moduleNode) setModuleLabelVisibility(moduleNode, visibility)
-    },
-    toggleLabelVisibility() {
-      if (!cell?.isNode()) return
-      if (moduleNode) {
-        setModuleLabelVisibility(moduleNode, isLabelHidden() ? 'show' : 'hide')
-        return
-      }
-      cell.attr('label/style/display', isLabelHidden() ? '' : 'none', {
-        undo: false,
-      })
     },
     openNodeParameters() {
       if (!cell?.isNode()) return

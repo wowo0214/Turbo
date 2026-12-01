@@ -14,7 +14,6 @@ import {
   createStencilLayoutService,
   type StencilContentArea,
 } from '@/lib/stencil/layout'
-import { createPermissionService } from '@/lib/stencil/permission'
 import { useConfigStore } from '@/store/configStore'
 import { useGraphStore } from '@/store/graphStore'
 import type { BlockResources } from '@/lib/client/blocks'
@@ -23,7 +22,6 @@ import type { Block, BlockData } from '@/lib/schemas/stencil'
 import type { Node } from '@antv/x6'
 
 // 模块常量 ----------------------------------------------------
-const permissionService = createPermissionService()
 const commonService = createCommonService()
 const interactiveService = createInteractiveService()
 const SEARCH_OPTIONS: TextMatchOptions = {
@@ -34,8 +32,6 @@ const SEARCH_OPTIONS: TextMatchOptions = {
 const STENCIL_CONTENT_SELECTOR = '.x6-widget-stencil-content'
 const STENCIL_DRAG_LEFT_PORT_OFFSET = 9
 
-// 模块级：供外部读取当前已加载的库名列表
-let loadedLibraryNames: string[] = []
 // 模块级：供外部读取当前已加载的库 → Block[] 映射
 let loadedLibraryWithBlocks: Map<string, Block[]> = new Map()
 class ManagedStencil extends Stencil {
@@ -177,102 +173,6 @@ function createStencilTooltip(
   }
 }
 
-// ── 测试：Subsystem block 数据 ────────────────────────────────────────────────
-const SUBSYSTEM_TEST_BLOCK = {
-  shape: 'subsystem-block',
-  width: 100,
-  height: 60,
-  attrs: {
-    body: {
-      fill: '#ffffff',
-    },
-    foreignObject: {
-      refWidth: '100%',
-      refHeight: null,
-      refY: '100%',
-    },
-    label: {
-      text: 'Subsystem',
-      style: {
-        width: 'fit-content',
-        height: 'auto',
-        whiteSpace: 'pre',
-        marginLeft: '50%',
-        transform: 'translateX(-50%)',
-      },
-    },
-  },
-  ports: {
-    items: [
-      { id: 'i1', group: 'inSYS' },
-      { id: 'o1', group: 'outSYS' },
-    ],
-    groups: {
-      inSYS: {
-        markup: [
-          {
-            tagName: 'path',
-            selector: 'portBody',
-            attrs: { d: 'M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z' },
-          },
-        ],
-        z: 1,
-        attrs: {
-          portBody: {
-            magnet: true,
-            stroke: '#000000',
-            strokeWidth: 10,
-            strokeOpacity: 0,
-          },
-          text: { fontSize: 12, fontWeight: 'bold' },
-        },
-        position: { name: 'left' },
-        label: {
-          markup: { tagName: 'text', selector: 'text', textContent: 'In' },
-          position: { name: 'right', args: { x: 2 } },
-        },
-      },
-      outSYS: {
-        markup: [
-          {
-            tagName: 'path',
-            selector: 'portBody',
-            attrs: { d: 'M 9 0 0 -5 0 -3 6 0 0 3 0 5 z' },
-          },
-        ],
-        z: 1,
-        attrs: {
-          portBody: {
-            magnet: true,
-            stroke: '#000000',
-            strokeWidth: 10,
-            strokeOpacity: 0,
-          },
-          text: { fontSize: 12, fontWeight: 'bold' },
-        },
-        position: { name: 'right' },
-        label: {
-          markup: { tagName: 'text', selector: 'text', textContent: 'Out' },
-          position: { name: 'left', args: { x: -2 } },
-        },
-      },
-    },
-  },
-  data: {
-    title: 'Subsystem',
-    srcBlock: 'simulink/Ports & Subsystems/Subsystem',
-    blockType: 'Subsystem',
-    portTexts: ['In', 'Out'],
-    description: 'Subsystem',
-    paramLables: {},
-    paramValues: {},
-    level: 10,
-  },
-} as unknown as Block
-
-// 测试组
-const TEST_GROUP_NAME = 'beta'
-
 // ── StencilService ───────────────────────────────────────────────────────────
 function createStencilService() {
   const layoutService = createStencilLayoutService()
@@ -405,29 +305,19 @@ function createStencilService() {
   ): Promise<boolean> {
     const graph = useGraphStore.getState().graph
     if (!graph) return false
-    const { betaGroupEnabled, hiddenStencilGroups, stencilDefaultExpand } =
+    const { hiddenStencilGroups, stencilDefaultExpand } =
       useConfigStore.getState()
     const libraryWithBlock = new Map(
-      permissionService
-        .filterAccessLibraries(libraries)
-        .map((library) => [
-          library.name.toUpperCase(),
-          blocks
-            .filter(
-              (item) =>
-                item.libraryId === library.id &&
-                permissionService.canAccessBlock(item.type, item.libraryId),
-            )
-            .map((item) => item.block),
-        ]),
+      libraries.map((library) => [
+        library.name.toUpperCase(),
+        blocks
+          .filter((item) => item.libraryId === library.id)
+          .map((item) => item.block),
+      ]),
     )
 
-    // ── 测试：push 测试组（独立分组，不干扰后端数据） ──
-    libraryWithBlock.set(TEST_GROUP_NAME, [SUBSYSTEM_TEST_BLOCK])
     libraryWithBlock.set('LAD CONTROL', [createLadderNode()])
 
-    // 缓存库名和 Block 列表供外部读取
-    loadedLibraryNames = Array.from(libraryWithBlock.keys())
     loadedLibraryWithBlocks = libraryWithBlock
 
     const stencilWidth = container.clientWidth
@@ -477,10 +367,6 @@ function createStencilService() {
         interactiveService.prepareCatalogNodeForPlacement(res)
         // 拖拽预览隐藏模块名称，避免 foreignObject 被裁剪。
         res.attr('label/text', '')
-        // // 更新port id 确保唯一性
-        // res.getPorts().forEach((port) => {
-        //   if (port.id) res.portProp(port.id, 'id', StringExt.uuid())
-        // })
         startEdgeInsertionPreview(
           res,
           draggingGraph,
@@ -516,13 +402,8 @@ function createStencilService() {
       layoutService.getOriginalLabel,
     )
 
-    // 初始隐藏已配置的分组以及默认关闭的 Beta 分组
-    for (const libraryName of libraryWithBlock.keys()) {
-      const isHidden =
-        libraryName === TEST_GROUP_NAME
-          ? !betaGroupEnabled
-          : hiddenStencilGroups.includes(libraryName)
-      if (!isHidden) continue
+    for (const libraryName of hiddenStencilGroups) {
+      if (!libraryWithBlock.has(libraryName)) continue
       const groupElem = container.querySelector<HTMLElement>(
         `[data-name="${libraryName}"]`,
       )
@@ -591,10 +472,6 @@ function createStencilService() {
       (state) => state.hiddenStencilGroups,
       () => syncHiddenGroups(),
     )
-    const unsubBetaGroup = useConfigStore.subscribe(
-      (state) => state.betaGroupEnabled,
-      () => syncHiddenGroups(),
-    )
     const unsubLabelAppearance = useConfigStore.subscribe(
       ({ moduleLabelGap, moduleLabelSize }) => [
         moduleLabelGap,
@@ -610,7 +487,6 @@ function createStencilService() {
     session.dispose = () => {
       unsubExpand()
       unsubHidden()
-      unsubBetaGroup()
       unsubLabelAppearance()
       origDispose()
     }
@@ -713,19 +589,8 @@ function createStencilService() {
     session?.stencil.expandGroups()
   }
 
-  function onCollapsedChange(collapsed: boolean): void {
-    if (!session) return
-    if (!collapsed && session.libraryWithBlock.size) {
-      resize(session.container.clientWidth)
-    }
-  }
-
   function configSearchOptions(nextOptions: Partial<TextMatchOptions>): void {
     searchOptions = { ...searchOptions, ...nextOptions }
-  }
-
-  function getLibraryNames(): string[] {
-    return loadedLibraryNames.filter((name) => name !== TEST_GROUP_NAME)
   }
 
   function syncStencilDefaultExpand(): void {
@@ -748,18 +613,16 @@ function createStencilService() {
   function syncHiddenGroups(): void {
     if (!session) return
 
-    const { betaGroupEnabled, hiddenStencilGroups } = useConfigStore.getState()
+    const { hiddenStencilGroups } = useConfigStore.getState()
 
     for (const libraryName of session.libraryWithBlock.keys()) {
-      const isHidden =
-        libraryName === TEST_GROUP_NAME
-          ? !betaGroupEnabled
-          : hiddenStencilGroups.includes(libraryName)
       const groupElem = session.container.querySelector<HTMLElement>(
         `[data-name="${libraryName}"]`,
       )
       if (groupElem) {
-        groupElem.style.display = isHidden ? 'none' : ''
+        groupElem.style.display = hiddenStencilGroups.includes(libraryName)
+          ? 'none'
+          : ''
       }
     }
   }
@@ -767,31 +630,14 @@ function createStencilService() {
   return {
     create,
     dispose,
-    resize,
     collapseAll,
     expandAll,
-    onCollapsedChange,
     configSearchOptions,
     syncSearchKeyword,
-    syncHiddenGroups,
-    syncStencilDefaultExpand,
-    getLibraryNames,
   }
 }
 
-const getLibraryNames = () =>
-  loadedLibraryNames.filter((name) => name !== TEST_GROUP_NAME)
-const getLibraryWithBlocks = () => {
-  if (useConfigStore.getState().betaGroupEnabled) {
-    return loadedLibraryWithBlocks
-  }
-  return new Map(
-    Array.from(loadedLibraryWithBlocks).filter(
-      ([name]) => name !== TEST_GROUP_NAME,
-    ),
-  )
-}
-
-/** 切换当前已挂载的 Stencil Group；未挂载时不执行。 */
+const getLibraryNames = () => Array.from(loadedLibraryWithBlocks.keys())
+const getLibraryWithBlocks = () => loadedLibraryWithBlocks
 
 export { createStencilService, getLibraryNames, getLibraryWithBlocks }

@@ -1,0 +1,60 @@
+---
+title: 数据库与元件模板
+description: Link 数据库架构、表结构定义、数据同步命令与 block_template 的 9 种视觉模板说明。
+---
+
+## 数据库部署与连接
+
+`apps/link` 使用 Prisma 8 管理数据库契约与迁移，与 `apps/admin` 共用本地 `turbo-postgres`（PostgreSQL 19）容器，但在实例内使用独立的 `link` 数据库：
+
+- **同实例分库原因**：`apps/admin` 与 `apps/link` 是两套独立的 Prisma 8 工程，各自会在所属数据库中维护 `prisma_contract` 元数据（`contract`、`ledger`、`marker`）。使用独立数据库 `link` 可彻底避免两套迁移状态冲突。
+- **连接环境变量**：`LINK_CATALOG_DATABASE_URL`（由 `apps/link/app/prisma/db.ts` 与 `apps/link/prisma.config.ts` 读取），本地连接格式为：
+  ```text
+  LINK_CATALOG_DATABASE_URL=postgresql://<user>:<password>@127.0.0.1:5432/link
+  ```
+- **Docker 自动建库**：`docker/docker-compose.yml` 挂载了 `docker/postgres/init/01-create-databases.sql`。在空数据卷首次启动 Postgres 时，除默认建立 `turbo` 库外，会自动执行 `CREATE DATABASE link;`。
+
+## 表结构
+
+契约定义位于 `apps/link/app/prisma/contract.prisma`，共 4 张业务表：
+
+| 表名 | 用途 | 关键字段与约束 |
+| :--- | :--- | :--- |
+| `block_template` | AntV X6 节点可复用视觉外观模板 | `name`（String 主键）、`definition`（Json，存 `markup` 与 `body` 样式） |
+| `catalog_block` | 元件库模块定义 | `id`（Uuid 主键）、`type`（唯一）、`template_name`（外键 → `block_template.name`，`ON DELETE RESTRICT`）、`definition`（Json） |
+| `catalog_library` | 元件库分类 / 分组目录 | `id`（Int 主键）、`name`、`owner_id`、`kind`（可空 Int）、`is_public`（Boolean）、`display_order`（Int） |
+| `diagram_model` | 用户画布模型数据 | `id`（自增主键）、`creator_id`、`model_name`（与 `creator_id` 联合唯一）、`graph_model`（Json）、`config`（Json）、`plant_id`（可空 Int）、`is_public`、`description`、`last_update` |
+
+## 迁移与数据同步
+
+- **应用表结构迁移**（在 `apps/link` 目录下执行）：
+  ```powershell
+  pnpm exec prisma db migrate
+  ```
+- **仅同步模板与元件**（读取 `apps/link/lib/block-catalog/seed.json`）：
+  ```powershell
+  pnpm --filter @repo/link run catalog:seed
+  ```
+- **全量同步目录数据**（读取 `seed.json` 与 `libraries-seed.json`，在事务中 upsert `block_template`、`catalog_block`、`catalog_library`，**不同步** `diagram_model`）：
+  ```powershell
+  pnpm --filter @repo/link run db:sync
+  ```
+
+> [!NOTE]
+> `apps/link/lib/block-catalog/extract.mjs` 早期从 MySQL dump（`mdl_block.sql`）提取出 `seed.json`，当前 PostgreSQL 契约已将元件拆分为 `block_template`（视觉模板）和 `catalog_block`（元件定义）两张表。
+
+## `block_template` 的 9 种视觉模板
+
+种子目录的 124 个标准元件（`catalog_block`）按节点外形去重后，统一复用以下 9 种模板：
+
+| 模板名 | 关联元件数 | 外观与 SVG 结构特征 | 代表元件 |
+| :--- | :---: | :--- | :--- |
+| `rect` | 99 | 标准白底黑框矩形（`fill: #FFFFFF`, `strokeWidth: 2`），包含 `<rect>`、`<image>`、`<text selector="label_middle">` 与底部 HTML 标签 | `AddBlock`、`AbsBlock`、`IntegratorBlock` 等通用模块 |
+| `image-only` | 13 | 无矩形外框，直接以 `<image>` 作为主体（`preserveAspectRatio: xMidYMid meet`）+ 标签 | `CapacitorBlock`、`DiodeBlock`、`DCVoltageSourceBlock` 等电路元件 |
+| `rect-3` | 3 | 透明底黑框矩形（`fillOpacity: 0`），其余结构同 `rect` | `PS-SimulinkConverterBlock`、`Simulink-PSConverterBlock`、`SolverConfigurationBlock` |
+| `circle` | 2 | 白底黑框正圆（`<circle>`）+ 底部标签 | `ClockBlock`、`Band-LimitedWhiteNoiseBlock` |
+| `rect-2` | 2 | 实心纯黑细长条矩形（`fill: #000000`） | `MuxBlock`、`DemuxBlock` |
+| `rect-4` | 2 | 大圆角矩形 / 胶囊形（`rx: 13`, `ry: 13`） | `InBlock`、`OutBlock` |
+| `ellipse` | 1 | 白底黑框椭圆（`<ellipse>`）+ 底部标签 | `SumBlock` |
+| `subsystem` | 1 | 白底矩形 + 内部缩略图（`<image selector="thumb">`）+ 底部标签 | `SubsystemBlock` |
+| `triangle` | 1 | 白底黑框三角形（`<polygon>`, `refPoints: 0,0 100,50 0,100`）+ 图标与标签 | `GainBlock` |

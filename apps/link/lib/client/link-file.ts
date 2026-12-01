@@ -1,8 +1,4 @@
-import {
-  isModelMarkupSafe,
-  isModelTreeValid,
-  modelContentSchema,
-} from '@/lib/schemas/graph-model'
+import { modelContentSchema } from '@/lib/schemas/graph-model'
 import { linkThemeSchema } from '@/lib/schemas/link-theme'
 import { useConfigStore } from '@/store/configStore'
 import type { ModelContent } from '@/lib/schemas/graph-model'
@@ -98,12 +94,7 @@ function parseImportedLinkModel(value: unknown) {
     )
     throw new Error(customIssue?.message ?? '模型数据格式无效')
   }
-  const model = result.data
-  if (!isModelTreeValid(model.graphModel))
-    throw new Error('模型的子系统层级无效')
-  if (!isModelMarkupSafe(model.graphModel))
-    throw new Error('模型包含不受支持的图形内容')
-  return model
+  return result.data
 }
 
 function parseImportedLinkTheme(value: unknown) {

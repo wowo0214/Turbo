@@ -14,8 +14,6 @@ interface ConfigValues extends LinkTheme {
   historyNoticeEnabled: boolean
   edgeVertexVisible: boolean
   autoLayoutAlgorithm: AutoLayoutAlgorithm
-  // 实验功能
-  betaGroupEnabled: boolean
   // 开发者模式
   localSolverDebugEnabled: boolean
   localSolverPort: string
@@ -37,7 +35,6 @@ interface ConfigStore extends ConfigValues {
   setHistoryNoticeEnabled: (enabled: boolean) => void
   setEdgeVertexVisible: (visible: boolean) => void
   setAutoLayoutAlgorithm: (algorithm: AutoLayoutAlgorithm) => void
-  setBetaGroupEnabled: (enabled: boolean) => void
   setLocalSolverDebugEnabled: (enabled: boolean) => void
   setLocalSolverPort: (port: string) => void
   setPrintDtoEnabled: (enabled: boolean) => void
@@ -56,7 +53,6 @@ const DEFAULT_VALUES: ConfigValues = {
   historyNoticeEnabled: true,
   edgeVertexVisible: true,
   autoLayoutAlgorithm: 'signal',
-  betaGroupEnabled: false,
   localSolverDebugEnabled: false,
   localSolverPort: '',
   printDtoEnabled: false,
@@ -83,7 +79,6 @@ const useConfigStore = create<ConfigStore>()(
         setEdgeVertexVisible: (edgeVertexVisible) => set({ edgeVertexVisible }),
         setAutoLayoutAlgorithm: (autoLayoutAlgorithm) =>
           set({ autoLayoutAlgorithm }),
-        setBetaGroupEnabled: (betaGroupEnabled) => set({ betaGroupEnabled }),
         setLocalSolverDebugEnabled: (localSolverDebugEnabled) =>
           set({ localSolverDebugEnabled }),
         setLocalSolverPort: (localSolverPort) => set({ localSolverPort }),

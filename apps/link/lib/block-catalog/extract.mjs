@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
+import libraries from './libraries-seed.json' with { type: 'json' }
+import { addPreset, compactSeed } from './seed-presets.mjs'
 
+const libraryIds = new Set(libraries.map(({ id }) => id))
 const skippedTypes = new Set([
   'XYGraphBlock',
   'ComplexToMagnitudeAngleBlock',
@@ -76,30 +79,6 @@ function* readRows(sql) {
   }
 }
 
-function canonicalJson(value) {
-  return JSON.stringify(value, (_, item) => {
-    if (item && typeof item === 'object' && !Array.isArray(item)) {
-      return Object.fromEntries(
-        Object.entries(item).sort(([a], [b]) => a.localeCompare(b)),
-      )
-    }
-    return item
-  })
-}
-
-function addPreset(presets, byValue, name, value) {
-  const serialized = canonicalJson(value)
-  const existing = byValue.get(serialized)
-  if (existing) return existing
-  let key = name
-  for (let version = 2; Object.hasOwn(presets, key); version += 1) {
-    key = `${name}-${version}`
-  }
-  presets[key] = value
-  byValue.set(serialized, key)
-  return key
-}
-
 const moduleLabelMarkup = {
   tagName: 'foreignObject',
   selector: 'foreignObject',
@@ -159,6 +138,66 @@ function makeParameters(values, labels, options) {
   )
 }
 
+function normalizePortRules({ groups: sourceGroups, blocks: sourceBlocks }) {
+  const parts = { markup: {}, attrs: {}, position: {}, label: {} }
+  const partKeys = Object.fromEntries(
+    Object.keys(parts).map((part) => [part, new Map()]),
+  )
+  const styles = {}
+  const styleKeys = new Map()
+  const groups = {}
+
+  for (const [groupName, group] of Object.entries(sourceGroups)) {
+    groups[groupName] = Object.fromEntries(
+      Object.entries(group).map(([portName, definition]) => {
+        const serialized = JSON.stringify(definition)
+        const existing = styleKeys.get(serialized)
+        if (existing) return [portName, existing]
+
+        const style = `${groupName}.${portName}`
+        styleKeys.set(serialized, style)
+        styles[style] = Object.fromEntries(
+          Object.entries(definition).map(([part, value]) => {
+            const keys = partKeys[part]
+            if (!keys) return [part, value]
+
+            const serializedPart = JSON.stringify(value)
+            const existingPart = keys.get(serializedPart)
+            if (existingPart) return [part, existingPart]
+
+            keys.set(serializedPart, style)
+            parts[part][style] = value
+            return [part, style]
+          }),
+        )
+        return [portName, style]
+      }),
+    )
+  }
+
+  const blocks = new Map()
+  const itemLists = {}
+  const itemKeys = new Map()
+  for (const [type, rule] of Object.entries(sourceBlocks)) {
+    const serialized = JSON.stringify(rule)
+    const existing = blocks.get(serialized)
+    if (existing) {
+      existing.types.push(type)
+      continue
+    }
+    const serializedItems = JSON.stringify(rule.items)
+    let items = itemKeys.get(serializedItems)
+    if (!items) {
+      items = type
+      itemKeys.set(serializedItems, items)
+      itemLists[items] = rule.items
+    }
+    blocks.set(serialized, { types: [type], groups: rule.groups, items })
+  }
+
+  return { groups, styles, ...parts, itemLists, blocks: [...blocks.values()] }
+}
+
 const dumpPath = process.argv[2]
 if (!dumpPath) throw new Error('Pass the path to mdl_block.sql')
 
@@ -170,7 +209,7 @@ const usedImageNames = new Set()
 const templateKeys = new Map()
 const portGroupKeys = new Map()
 const membershipsByLibrary = new Map()
-const seed = { templates: {}, blocks: [], memberships: [] }
+const seed = { templates: {}, blocks: [] }
 const portRules = { groups: {}, blocks: {} }
 const skipped = []
 
@@ -178,7 +217,7 @@ await mkdir(iconsDir, { recursive: true })
 const dump = await readFile(dumpPath, 'utf8')
 for (const row of readRows(dump)) {
   const { type } = row
-  if (skippedTypes.has(type)) {
+  if (!libraryIds.has(row.library_id) || skippedTypes.has(type)) {
     skipped.push(type)
     continue
   }
@@ -292,28 +331,28 @@ for (const row of readRows(dump)) {
   const library = membershipsByLibrary.get(row.library_id) ?? []
   library.push({
     order: row.order,
-    entry: title === canvasLabel ? { type } : { type, label: title },
+    entry: title === canvasLabel ? type : { type, label: title },
   })
   membershipsByLibrary.set(row.library_id, library)
 }
 
 if (!seed.blocks.length) throw new Error('No mdl_block rows in the SQL dump')
-seed.memberships = [...membershipsByLibrary].map(([libraryId, blocks]) => ({
+const memberships = [...membershipsByLibrary].map(([libraryId, blocks]) => ({
   libraryId,
   blocks: blocks.sort((a, b) => a.order - b.order).map(({ entry }) => entry),
 }))
 
 await writeFile(
   new URL('seed.json', import.meta.url),
-  JSON.stringify(seed, null, 2) + '\n',
+  JSON.stringify(compactSeed(seed), null, 2) + '\n',
 )
 await writeFile(
   new URL('port-rules.json', import.meta.url),
-  JSON.stringify(portRules, null, 2) + '\n',
+  JSON.stringify(normalizePortRules(portRules), null, 2) + '\n',
 )
 await writeFile(
   new URL('memberships.json', import.meta.url),
-  JSON.stringify(seed.memberships, null, 2) + '\n',
+  JSON.stringify(memberships, null, 2) + '\n',
 )
 console.log(
   `Extracted ${seed.blocks.length} blocks, ${templateKeys.size} templates and ${imagesByHash.size} images`,

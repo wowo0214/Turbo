@@ -1,14 +1,11 @@
 import { CloseOutlined } from '@ant-design/icons'
 import { Alert, Button, Form, Input, message, Select, Space } from 'antd'
-import {
-  routeNodeEdges,
-  captureNodeRoutes,
-  finishNodeRoutes,
-} from 'libavoid-js/x6'
 import { SlidersHorizontalIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { CONTACT_ME_EMAIL } from '@/assets/constant'
-import { UPDATE_BLOCK_PARAMS } from '@/lib/graph/block-param'
+import { getCatalogBlock } from '@/lib/client/blocks'
+import { updateBlockParameters } from '@/lib/graph/block-param'
+import { parseBlockParameter } from '@/lib/graph/block-parameter-rules'
 import {
   isMaskParamReference,
   MaskParamResolutionError,
@@ -31,17 +28,6 @@ interface NodeParamWindowTarget {
 function getSnapshotLabel(snapshot: NodeProperties): string {
   const label = snapshot.attrs?.label?.text
   return typeof label === 'string' ? label.trim() : ''
-}
-
-function getNodeRouteSignature(node: Node): string {
-  return JSON.stringify({
-    size: node.getSize(),
-    ports: node.getPorts().map((port) => ({
-      id: port.id ?? '',
-      group: port.group ?? '',
-      args: port.args ?? null,
-    })),
-  })
 }
 
 function activateTargetNode(target: NodeParamWindowTarget): {
@@ -114,7 +100,15 @@ function BlockParamWindow({
   const nodeLabel = getSnapshotLabel(target.snapshot)
   const paramValues = data?.paramValues ?? {}
   const paramLables = data?.paramLables ?? {}
-  const paramOptions = data?.paramOptions ?? {}
+  const catalogData =
+    typeof data?.type === 'string'
+      ? getCatalogBlock(data.type)?.data
+      : undefined
+  const definition = data && {
+    ...data,
+    paramOptions: { ...data.paramOptions, ...catalogData?.paramOptions },
+  }
+  const paramOptions = definition?.paramOptions ?? {}
   const paramKeys = Object.keys(paramValues)
   const currentParamValues = Form.useWatch([], form) ?? paramValues
   const subGraphs = useSubGraphStore((state) => state.subGraphs)
@@ -129,29 +123,15 @@ function BlockParamWindow({
       const parsedParamValues = blockParameterValuesSchema.parse(
         await form.validateFields(),
       )
-      if (!target.isOpen()) return
+      if (!target.isOpen() || !definition) return
       const nextParamValues = Object.fromEntries(
         Object.entries(parsedParamValues).map(([key, value]) => [
           key,
-          paramOptions?.[key]?.length ? value : value.trim(),
+          parseBlockParameter(definition, key, value),
         ]),
       )
       const { graph, node } = activateTargetNode(target)
-      const beforeRouteSignature = getNodeRouteSignature(node)
-      graph.startBatch(UPDATE_BLOCK_PARAMS)
-      captureNodeRoutes(graph, [node])
-      try {
-        node.setData(
-          { paramValues: nextParamValues },
-          { historyAction: UPDATE_BLOCK_PARAMS },
-        )
-        if (getNodeRouteSignature(node) !== beforeRouteSignature) {
-          await routeNodeEdges(graph, [node], { reason: 'ports' })
-        }
-      } finally {
-        finishNodeRoutes(graph, [node])
-        graph.stopBatch(UPDATE_BLOCK_PARAMS)
-      }
+      await updateBlockParameters(graph, node, nextParamValues)
       onDestroy()
     } catch (error) {
       if (!isValidationError(error)) {
@@ -181,33 +161,13 @@ function BlockParamWindow({
         if (!(error instanceof MaskParamResolutionError)) throw error
       }
     }
-    const rules =
-      key !== 'Inputs'
-        ? undefined
-        : data?.blockType === 'Sum'
-          ? [
-              {
-                pattern: /^[+-]+$/,
-                transform: (value: unknown) =>
-                  typeof value === 'string' ? value.trim() : '',
-                message: 'Sum 模块的输入符号只能包含 + 或 -',
-              },
-            ]
-          : data?.blockType === 'Add'
-            ? [
-                {
-                  pattern: /^[+-]*$/,
-                  message: 'Add 模块的输入符号只能包含 + 或 -',
-                },
-              ]
-            : data?.blockType === 'Product'
-              ? [
-                  {
-                    pattern: /^[*/]*$/,
-                    message: 'Product 模块的输入符号只能包含 * 或 /',
-                  },
-                ]
-              : undefined
+    const rules = [
+      {
+        async validator(_: unknown, value: string | undefined) {
+          if (definition) parseBlockParameter(definition, key, value ?? '')
+        },
+      },
+    ]
 
     return (
       <Form.Item key={key} label={label} colon={false}>

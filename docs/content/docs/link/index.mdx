@@ -13,7 +13,7 @@ Link 是基于 Next.js（App Router）、Ant Design、AntV X6 与 `libavoid-js/x
 2. **图引擎与插件层**：由 `createGraph` 与 `createAndSetupGraph` 装配 AntV X6 `Graph`，挂载 `Snapline`、`Export`、`Selection`、`Scroller`、`ShiftResizeTransform`、`Clipboard`、`GraphHistory` 等插件，并通过 `X6patch`、`edgePixelSnap`、`EdgeEditTool`、`m2pVerticesTool`、`ratioAnchorTool`、`openAutoPan`、`openPinDragPaper` 等补丁与自定义工具接管正交路由、亚像素吸附、自由拖拽与按图层隔离的撤销/重做栈。
 3. **事件调度与交互层**：`useGraphListener` 通过 `registerListeners` 统一编排 X6 画布事件的业务执行顺序，并联合 `registerKeyboard`（快捷键与方向键移动）、`registerDomListener`（右键/修饰键手势）、`useCanvasActions`（互斥交互模式与触控点击）、`listenForFormatPainter`、`startAnnotationPlacement`、`startImageNodePlacement` 与 `VirtualKeyboard` 覆盖桌面与 iPad 触控端操作。
 4. **领域建模层**：围绕 `EntryGraphModel` 与 `SubGraphMap` 实现子系统嵌套与「展开」（`mergeToSubsystem` / `unmergeSubsystem`）、IO 端口双向同步（`syncParentSubsystemPorts`）、Simulink 风格封装箭头（`addMaskToSubsystem` / `maskArrowAttrs`）与父作用域数字参数传播（`resolveMaskParamValue` / `resolveSubGraphMaskParams`）、模块库元数据构建（`createBlockMetadata` / `createStencilService`）以及 `.slx` 模型导入管线（`readSlxModel` / `buildSlxModel`）。
-5. **求解与自动化层**：由 `buildGraphModelDTO` 经 `resolveSubGraphMaskParams` 与 `flatGraph` 将多层子系统展平为求解器 DTO，经 WebSocket（`startSimulation` / `startCompilation`）驱动实时仿真与本机编译，并将结果流式渲染到 `ScopeWindow`、`ScopeChart`（支持多示波器对齐与 CSV 导出）及 `SignalAnalysisPanel`；本机 Agent 自动化可通过 `registerCatalogPlacement` 挂载的 `window.linkBlockCatalog` 向画布注入模块。
+5. **求解与结果展示**：由 `buildGraphModelDTO` 经 `resolveSubGraphMaskParams` 与 `flatGraph` 将多层子系统展平为求解器 DTO，经 WebSocket（`startSimulation` / `startCompilation`）驱动实时仿真与本机编译，并将结果流式渲染到 `ScopeWindow`、`ScopeChart`（支持多示波器对齐与 CSV 导出）及 `SignalAnalysisPanel`。
 
 ## 全局状态分布
 
@@ -26,7 +26,7 @@ Link 是基于 Next.js（App Router）、Ant Design、AntV X6 与 `libavoid-js/x
 | `useGraphStore` | 持有当前激活的 AntV X6 `Graph` 实例及画布缩放百分比 `zoom`（默认 `100`） |
 | `useSubGraphStore` | 维护模型名称 `modelName`、`hideAutomaticModuleNames`、`currentGraphId`、`currentPathIds`、`rootId`（固定 `'root'`）、`subGraphs`、保存快照 `savedSnapshot` / `savedConfig`、`isDirty` 标记与 `syncGraph` / `syncSubGraph` / `recomputeDirty` |
 | `useSubSystemTabStore` | 管理子系统顶部选项卡列表 `tabs`、当前激活 tab `activeKey`，以及各自独立的前进/后退历史栈（`navigateWithin`、`openOrSwitch`、`closeTab`、`closeOtherTabs`、`reorderTabs`、`goBack`、`goForward`、`goUp`、`removeHistory`） |
-| `useConfigStore` | 使用 `zustand/middleware` 的 `persist` 持久化为 `'antv-link-config'`，保存 `canvasFonts`、`sidebarPosition`（`'left' \| 'right'`）、`moduleLabelGap`、`moduleLabelSize`、`historyNoticeEnabled`、`autoLayoutAlgorithm`（`'dagre' \| 'elk' \| 'signal'`）、`betaGroupEnabled`、`localSolverDebugEnabled`、`localSolverPort`、`printDtoEnabled`、`stencilDefaultExpand`、`stencilPreviewEnabled`、`selectionMovingRouterFallbackEnabled`、`hiddenStencilGroups` |
+| `useConfigStore` | 使用 `zustand/middleware` 的 `persist` 持久化为 `'antv-link-config'`，保存 `canvasFonts`、`sidebarPosition`（`'left' \| 'right'`）、`moduleLabelGap`、`moduleLabelSize`、`historyNoticeEnabled`、`autoLayoutAlgorithm`（`'dagre' \| 'elk' \| 'signal'`）、`localSolverDebugEnabled`、`localSolverPort`、`printDtoEnabled`、`stencilDefaultExpand`、`stencilPreviewEnabled`、`selectionMovingRouterFallbackEnabled`、`hiddenStencilGroups` |
 | `useInterpreterStore` | 维护当前模型的仿真与编译参数 `config: InterpreterConfig`（默认 `DEFAULT_INTERPRETER_CONFIG`），变更时自动触发 `useSubGraphStore.getState().recomputeDirty()` |
 | `useSimulationStore` | 维护 `isRunning`、`progress`、`results`、`config`、`error` 与当前打开的示波器 ID 列表 `openScopeIds` |
 | `useFloatingWindowStore` | 按 `graphId` 隔离管理悬浮窗 `windows` 与 `activeIds`，控制 `zIndex`（基准 `FLOATING_WINDOW_Z_INDEX_BASE = 50`）、最小化/恢复、任务栏锚点与焦点迁移 |
@@ -76,5 +76,8 @@ Link 是基于 Next.js（App Router）、Ant Design、AntV X6 与 `libavoid-js/x
   </Card>
   <Card title="求解器、示波器与 Agent" href="/docs/link/simulation-and-agent">
     buildGraphModelDTO 管线、仿真与编译 WebSocket 协议、多 Scope 对齐 CSV 导出与 Eve 注入入口。
+  </Card>
+  <Card title="用 WebMCP 操作 Link" href="/docs/link/webmcp">
+    在目录和编辑器中发现页面工具，按模块目录建图、改线，再保存重开核对结果。
   </Card>
 </Cards>

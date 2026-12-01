@@ -40,10 +40,18 @@ function readImageFileAsDataURL(file: File): Promise<string> {
   })
 }
 
-export {
-  IMAGE_FILE_MAX_MIB,
-  IMAGE_FILE_MAX_SIZE,
-  IMAGE_FILE_SIZE_ERROR,
-  readImageFileAsDataURL,
-  selectImageFile,
+async function selectImageDataUrl(onInvalid: (text: string) => void) {
+  const file = await selectImageFile()
+  if (!file) return null
+  if (!file.type.startsWith('image/')) {
+    onInvalid('请选择图片文件')
+    return null
+  }
+  if (file.size > IMAGE_FILE_MAX_SIZE) {
+    onInvalid(IMAGE_FILE_SIZE_ERROR)
+    return null
+  }
+  return readImageFileAsDataURL(file)
 }
+
+export { IMAGE_FILE_MAX_SIZE, selectImageDataUrl }

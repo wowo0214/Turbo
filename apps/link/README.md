@@ -24,6 +24,10 @@ pnpm --filter @repo/link build
 pnpm --filter @repo/link start
 ```
 
+## WebMCP
+
+Link 在模型目录和编辑器中向浏览器注册当前页面可用的工具。Agent 可以在当前登录会话内读取模型、建图、修改连线和添加批注。[WebMCP 接口与验收示例](../../docs/content/docs/link/webmcp.mdx)
+
 ## 服务连接
 
 组件库和模型通过同源的 `/api` 读写 Link PostgreSQL。把 `LINK_CATALOG_DATABASE_URL` 配置为 Link 数据库连接。编译与求解连接各自的 WebSocket 服务。

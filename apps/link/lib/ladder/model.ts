@@ -60,12 +60,6 @@ export type FunctionState = {
   etMs?: number
   cv?: number
 }
-export type LadSummary = {
-  id: number
-  modelName: string
-  description: string
-  lastUpdate: string
-}
 export type LadSelection = { networkId: string; elementId: string }
 
 function randomHex() {
@@ -150,15 +144,6 @@ export function blankNetwork(variable = 'Start', output = 'Motor'): LadNetwork {
     label: '',
     condition: { id: ladId(), type: 'series', children: [contact(variable)] },
     coil: { id: ladId(), variable: output, negated: false },
-  }
-}
-export function emptyProgram(): LadProgram {
-  return {
-    kind: 'ladder',
-    schemaVersion: 1,
-    scanPeriodMs: 100,
-    variables: [],
-    networks: [],
   }
 }
 export function demoProgram(): LadProgram {
@@ -539,24 +524,6 @@ export function validateProgram(value: unknown): LadIssue[] {
   })
   if (elements > 2048) issue('networks', '元件数量不能超过 2048')
   return issues
-}
-
-// Validate before replacing an open document; malformed server data must not discard edits.
-export function prepareLoadedProgram(value: unknown): LadProgram {
-  const issues = validateProgram(value)
-  if (issues.length)
-    throw new Error(
-      '模型数据错误：' +
-        issues[0].message +
-        '（' +
-        issues[0].path +
-        '）。当前文档未被替换。',
-    )
-  const program = structuredClone(value) as LadProgram
-  program.networks.forEach((network) => {
-    if (network.label === undefined) network.label = ''
-  })
-  return program
 }
 
 export function selectionFromIssue(

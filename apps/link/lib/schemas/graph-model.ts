@@ -168,7 +168,7 @@ function isMarkupDefinition(value: unknown) {
 }
 
 // X6 的 JSON 支持直接构造 DOM，仅允许 Link 使用的图形标签与安全属性。
-export function isModelMarkupSafe(graphModel: { subGraphs: SubGraphMap }) {
+function isModelMarkupSafe(graphModel: { subGraphs: SubGraphMap }) {
   const pending: { value: unknown; scope: 'graph' | 'attrs' | 'data' }[] = [
     { value: graphModel.subGraphs, scope: 'graph' },
   ]
@@ -212,7 +212,7 @@ export function isModelMarkupSafe(graphModel: { subGraphs: SubGraphMap }) {
   return true
 }
 
-export function isModelTreeValid({
+function isModelTreeValid({
   rootId,
   subGraphs,
 }: {

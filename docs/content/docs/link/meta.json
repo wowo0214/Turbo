@@ -11,6 +11,8 @@
     "touch-and-mobile",
     "subsystems-and-masks",
     "catalog-slx-and-panels",
-    "simulation-and-agent"
+    "simulation-and-agent",
+    "webmcp",
+    "database"
   ]
 }
