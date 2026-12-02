@@ -61,6 +61,11 @@ const SIDEBAR_POSITION_OPTIONS: { label: string; value: SidebarPosition }[] = [
 const SETTING_SCHEMA: Record<string, SettingItem[]> = {
   库函数: [
     {
+      key: 'sidebarDefaultCollapsed',
+      label: '默认折叠库函数',
+      desc: '打开模型时收起库函数面板，点击侧边栏的库函数图标可展开。',
+    },
+    {
       key: 'stencilDefaultExpand',
       label: '库函数默认打开分组',
       desc: '开启后 stencil 面板中所有库函数分组默认展开。',
@@ -106,16 +111,20 @@ function ToggleRow({
 function LibraryContent() {
   const {
     hiddenStencilGroups,
+    sidebarDefaultCollapsed,
     stencilDefaultExpand,
     stencilPreviewEnabled,
+    setSidebarDefaultCollapsed,
     setStencilDefaultExpand,
     setStencilPreviewEnabled,
     setHiddenStencilGroups,
   } = useConfigStore(
     useShallow((s) => ({
       hiddenStencilGroups: s.hiddenStencilGroups,
+      sidebarDefaultCollapsed: s.sidebarDefaultCollapsed,
       stencilDefaultExpand: s.stencilDefaultExpand,
       stencilPreviewEnabled: s.stencilPreviewEnabled,
+      setSidebarDefaultCollapsed: s.setSidebarDefaultCollapsed,
       setStencilDefaultExpand: s.setStencilDefaultExpand,
       setStencilPreviewEnabled: s.setStencilPreviewEnabled,
       setHiddenStencilGroups: s.setHiddenStencilGroups,
@@ -134,11 +143,16 @@ function LibraryContent() {
     <>
       <ToggleRow
         item={SETTING_SCHEMA['库函数'][0]}
+        value={sidebarDefaultCollapsed}
+        onChange={setSidebarDefaultCollapsed}
+      />
+      <ToggleRow
+        item={SETTING_SCHEMA['库函数'][1]}
         value={stencilDefaultExpand}
         onChange={(v) => setStencilDefaultExpand(v)}
       />
       <ToggleRow
-        item={SETTING_SCHEMA['库函数'][1]}
+        item={SETTING_SCHEMA['库函数'][2]}
         value={stencilPreviewEnabled}
         onChange={(v) => setStencilPreviewEnabled(v)}
       />
