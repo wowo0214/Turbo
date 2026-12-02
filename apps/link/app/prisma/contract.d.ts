@@ -20,7 +20,7 @@ import type {
 import type { QueryOperationTypes as PgTargetQueryOps } from '@prisma/orm-postgres/target/operation-types'
 
 export type StorageHash =
-  StorageHashBase<'593a3e73ad631112fc2f3fc4ba6a8fa8ddd4a1e292c864fcb586150cbd6a4c97'>
+  StorageHashBase<'0bb0b8e50828b17dd07c7094f30c5003fd98c35dd6184e957b0cdd1ceb2c4813'>
 export type ExecutionHash = ExecutionHashBase<string>
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>
@@ -526,12 +526,14 @@ export type FieldOutputTypes = {
     readonly BlockTemplate: {
       readonly definition: CodecTypes['pg/json@1']['output']
       readonly name: CodecTypes['pg/text@1']['output']
+      readonly version: CodecTypes['pg/int4@1']['output']
     }
     readonly CatalogBlock: {
       readonly definition: CodecTypes['pg/json@1']['output']
       readonly id: CodecTypes['pg/uuid@1']['output']
       readonly template: CodecTypes['pg/text@1']['output']
       readonly type: CodecTypes['pg/text@1']['output']
+      readonly version: CodecTypes['pg/int4@1']['output']
     }
     readonly CatalogLibrary: {
       readonly id: CodecTypes['pg/int4@1']['output']
@@ -559,12 +561,14 @@ export type FieldInputTypes = {
     readonly BlockTemplate: {
       readonly definition: CodecTypes['pg/json@1']['input']
       readonly name: CodecTypes['pg/text@1']['input']
+      readonly version: CodecTypes['pg/int4@1']['input']
     }
     readonly CatalogBlock: {
       readonly definition: CodecTypes['pg/json@1']['input']
       readonly id: CodecTypes['pg/uuid@1']['input']
       readonly template: CodecTypes['pg/text@1']['input']
       readonly type: CodecTypes['pg/text@1']['input']
+      readonly version: CodecTypes['pg/int4@1']['input']
     }
     readonly CatalogLibrary: {
       readonly id: CodecTypes['pg/int4@1']['input']
@@ -592,12 +596,14 @@ export type StorageColumnTypes = {
     readonly block_template: {
       readonly definition: CodecTypes['pg/json@1']['output']
       readonly name: CodecTypes['pg/text@1']['output']
+      readonly version: CodecTypes['pg/int4@1']['output']
     }
     readonly catalog_block: {
       readonly definition: CodecTypes['pg/json@1']['output']
       readonly id: CodecTypes['pg/uuid@1']['output']
       readonly template_name: CodecTypes['pg/text@1']['output']
       readonly type: CodecTypes['pg/text@1']['output']
+      readonly version: CodecTypes['pg/int4@1']['output']
     }
     readonly catalog_library: {
       readonly display_order: CodecTypes['pg/int4@1']['output']
@@ -625,12 +631,14 @@ export type StorageColumnInputTypes = {
     readonly block_template: {
       readonly definition: CodecTypes['pg/json@1']['input']
       readonly name: CodecTypes['pg/text@1']['input']
+      readonly version: CodecTypes['pg/int4@1']['input']
     }
     readonly catalog_block: {
       readonly definition: CodecTypes['pg/json@1']['input']
       readonly id: CodecTypes['pg/uuid@1']['input']
       readonly template_name: CodecTypes['pg/text@1']['input']
       readonly type: CodecTypes['pg/text@1']['input']
+      readonly version: CodecTypes['pg/int4@1']['input']
     }
     readonly catalog_library: {
       readonly display_order: CodecTypes['pg/int4@1']['input']
@@ -658,6 +666,7 @@ export namespace Models {
   export type public_BlockTemplate = {
     definition: CodecTypes['pg/json@1']['output']
     name: CodecTypes['pg/text@1']['output']
+    version: CodecTypes['pg/int4@1']['output']
     blocks: public_CatalogBlock[]
     readonly [RelationKeys]?: 'blocks'
   }
@@ -666,6 +675,7 @@ export namespace Models {
     id: CodecTypes['pg/uuid@1']['output']
     template: CodecTypes['pg/text@1']['output']
     type: CodecTypes['pg/text@1']['output']
+    version: CodecTypes['pg/int4@1']['output']
     visualTemplate: public_BlockTemplate
     readonly [RelationKeys]?: 'visualTemplate'
   }
@@ -733,8 +743,18 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly many: false
                 }
+                readonly version: {
+                  readonly dataType: 'pg/int4'
+                  readonly codecId: 'pg/int4@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'literal'
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>
+                  }
+                  readonly many: false
+                }
               }
-              primaryKey: { readonly columns: readonly ['name'] }
+              primaryKey: { readonly columns: readonly ['version', 'name'] }
               uniques: readonly []
               indexes: readonly []
               foreignKeys: readonly []
@@ -769,14 +789,26 @@ type ContractBase = Omit<
                   readonly nullable: false
                   readonly many: false
                 }
+                readonly version: {
+                  readonly dataType: 'pg/int4'
+                  readonly codecId: 'pg/int4@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'literal'
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 1>
+                  }
+                  readonly many: false
+                }
               }
               primaryKey: { readonly columns: readonly ['id'] }
-              uniques: readonly [{ readonly columns: readonly ['type'] }]
+              uniques: readonly [
+                { readonly columns: readonly ['version', 'type'] },
+              ]
               indexes: readonly [
                 {
-                  readonly name: 'catalog_block_template_name_idx_7eef8b61'
-                  readonly prefix: 'catalog_block_template_name_idx'
-                  readonly columns: readonly ['template_name']
+                  readonly name: 'catalog_block_version_template_name_idx_8a58b873'
+                  readonly prefix: 'catalog_block_version_template_name_idx'
+                  readonly columns: readonly ['version', 'template_name']
                   readonly unique: false
                 },
               ]
@@ -785,12 +817,12 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId
                     readonly tableName: 'catalog_block'
-                    readonly columns: readonly ['template_name']
+                    readonly columns: readonly ['version', 'template_name']
                   }
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId
                     readonly tableName: 'block_template'
-                    readonly columns: readonly ['name']
+                    readonly columns: readonly ['version', 'name']
                   }
                 },
               ]
@@ -968,6 +1000,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1'
                 }
               }
+              readonly version: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/int4@1'
+                }
+              }
             }
             readonly relations: {
               readonly blocks: {
@@ -977,8 +1016,8 @@ type ContractBase = Omit<
                 }
                 readonly cardinality: '1:N'
                 readonly on: {
-                  readonly localFields: readonly ['name']
-                  readonly targetFields: readonly ['template']
+                  readonly localFields: readonly ['version', 'name']
+                  readonly targetFields: readonly ['version', 'template']
                 }
               }
             }
@@ -988,6 +1027,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly definition: { readonly column: 'definition' }
                 readonly name: { readonly column: 'name' }
+                readonly version: { readonly column: 'version' }
               }
             }
           }
@@ -1021,6 +1061,13 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1'
                 }
               }
+              readonly version: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/int4@1'
+                }
+              }
             }
             readonly relations: {
               readonly visualTemplate: {
@@ -1031,8 +1078,8 @@ type ContractBase = Omit<
                 readonly cardinality: 'N:1'
                 readonly nullable: false
                 readonly on: {
-                  readonly localFields: readonly ['template']
-                  readonly targetFields: readonly ['name']
+                  readonly localFields: readonly ['version', 'template']
+                  readonly targetFields: readonly ['version', 'name']
                 }
               }
             }
@@ -1044,6 +1091,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' }
                 readonly template: { readonly column: 'template_name' }
                 readonly type: { readonly column: 'type' }
+                readonly version: { readonly column: 'version' }
               }
             }
           }

@@ -328,7 +328,7 @@ function ExchangeDiagram({
     setImportingFile(true)
     try {
       const model = linkImport.importModel
-        ? parseImportedLinkModel(linkImport.file.model)
+        ? await parseImportedLinkModel(linkImport.file.model)
         : undefined
       const importedTheme = linkImport.applyTheme
         ? parseImportedLinkTheme(linkImport.file.theme)

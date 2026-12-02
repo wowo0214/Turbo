@@ -126,7 +126,13 @@ function DiagramWorkspace({
     const graph = useGraphStore.getState().graph
     if (!graph) return
 
-    loadEntryGraphModel(displayedModel, graph)
+    loadEntryGraphModel(
+      {
+        ...displayedModel,
+        catalogVersion: displayedModel.catalogVersion ?? blockResources.version,
+      },
+      graph,
+    )
     if (!modelName) throw new Error('模型详情缺少 modelName')
     useSubGraphStore.setState({ modelName })
     useInterpreterStore.getState().setConfig(displayedConfig)
@@ -142,6 +148,7 @@ function DiagramWorkspace({
     useSubGraphStore.getState().markSaved({
       graphModel: {
         ...initialModel,
+        catalogVersion: initialModel.catalogVersion ?? blockResources.version,
         subGraphs: withResolvedBranchSources(
           initialModel.subGraphs,
           layerId,
@@ -151,6 +158,7 @@ function DiagramWorkspace({
       config: initialConfig,
     })
   }, [
+    blockResources.version,
     displayedConfig,
     displayedModel,
     initialConfig,

@@ -80,6 +80,7 @@ const blockLibrarySchema = z.looseObject({
 
 export const blockCatalogSchema = z.object({
   data: z.object({
+    version: z.number().int().positive(),
     templates: z.record(z.string(), blockTemplateSchema),
     blocks: z.array(blockDefinitionSchema),
     memberships: z.array(
@@ -98,5 +99,6 @@ export const blockLibrariesSchema = z.object({
 
 export type Block = z.infer<typeof blockSchema>
 export type BlockDefinition = z.infer<typeof blockDefinitionSchema>
+export type BlockCatalog = z.infer<typeof blockCatalogSchema>['data']
 export type BlockTemplate = z.infer<typeof blockTemplateSchema>
 export type BlockLibrary = z.infer<typeof blockLibrarySchema>

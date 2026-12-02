@@ -1,20 +1,24 @@
 // use prisma-8
 
 model BlockTemplate {
-  name       String         @id
+  version    Int            @default(1)
+  name       String
   definition Json
   blocks     CatalogBlock[]
 
+  @@id([version, name])
   @@map("block_template")
 }
 
 model CatalogBlock {
   id             Uuid          @id @default(sql`gen_random_uuid()`)
-  type           String        @unique
+  version        Int           @default(1)
+  type           String
   template       String        @map("template_name")
   definition     Json
-  visualTemplate BlockTemplate @relation(fields: [template], references: [name], onDelete: Restrict, onUpdate: Cascade)
+  visualTemplate BlockTemplate @relation(fields: [version, template], references: [version, name], onDelete: Restrict, onUpdate: Cascade)
 
+  @@unique([version, type])
   @@map("catalog_block")
 }
 
