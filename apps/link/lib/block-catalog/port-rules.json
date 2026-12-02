@@ -289,7 +289,6 @@
         "magnet": true,
         "fill": "#000000",
         "stroke": "#000000",
-        "strokeWidth": 10,
         "strokeOpacity": 0
       }
     },
@@ -299,7 +298,6 @@
         "magnet": true,
         "fill": "#000000",
         "stroke": "#000000",
-        "strokeWidth": 10,
         "strokeOpacity": 0,
         "transform": "rotate(90)"
       },
@@ -315,7 +313,6 @@
         "magnet": true,
         "fill": "#000000",
         "stroke": "#000000",
-        "strokeWidth": 10,
         "strokeOpacity": 0
       },
       "portLabel": {
@@ -331,7 +328,6 @@
         "magnet": true,
         "fill": "#000000",
         "stroke": "#000000",
-        "strokeWidth": 10,
         "strokeOpacity": 0
       },
       "portLabel": {
@@ -346,7 +342,6 @@
         "magnet": true,
         "fill": "#000000",
         "stroke": "#000000",
-        "strokeWidth": 15,
         "strokeOpacity": 0
       }
     },
@@ -355,7 +350,6 @@
         "magnet": true,
         "fill": "#000000",
         "stroke": "#000000",
-        "strokeWidth": 20,
         "strokeOpacity": 0
       }
     },
@@ -364,7 +358,6 @@
         "fill": "#000000",
         "magnet": true,
         "stroke": "#000000",
-        "strokeWidth": 15,
         "strokeOpacity": 0
       }
     },
@@ -373,7 +366,6 @@
         "fill": "#000000",
         "magnet": true,
         "stroke": "#000000",
-        "strokeWidth": 20,
         "strokeOpacity": 0
       }
     },
@@ -381,7 +373,6 @@
       "portBody": {
         "magnet": true,
         "stroke": "#000000",
-        "strokeWidth": 10,
         "strokeOpacity": 0
       },
       "text": {
@@ -393,7 +384,6 @@
       "portBody": {
         "magnet": true,
         "stroke": "#000000",
-        "strokeWidth": 10,
         "strokeOpacity": 0
       }
     }

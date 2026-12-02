@@ -22,6 +22,7 @@ import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
 import { registerCanvasFontTheme } from '@/lib/graph/canvas-font'
 import { isConnectionValid } from '@/lib/graph/connection'
 import { GraphHistory } from '@/lib/graph/history-events'
+import { renderPortHitArea } from '@/lib/graph/port-hit-area'
 import { mergeToSubsystem } from '@/lib/graph/subsystem'
 import { getNodeResizeMinimum } from '@/lib/graph/transform'
 import { registerKeyboard } from '@/lib/interaction/keyboard'
@@ -54,7 +55,11 @@ Graph.registerHighlighter(
   'link-available-port',
   {
     highlight(view, magnet, options) {
-      if (view.cell.isNode() && view.findAttr('port', magnet)) {
+      if (
+        view.cell.isNode() &&
+        view.findAttr('port', magnet) &&
+        !magnet.classList.contains('link-port-hit-area')
+      ) {
         strokeHighlighter.highlight(view, magnet, options)
       }
     },
@@ -114,6 +119,7 @@ function createGraph(container: HTMLElement): GraphType {
   const graph = new Graph({
     container,
     autoResize: true,
+    onPortRendered: renderPortHitArea,
     connecting: {
       allowNode: false,
       // 只允许从模块输入端反向拖出的 source 吸附到 Edge；target 不能接 Edge。

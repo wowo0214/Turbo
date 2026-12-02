@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- 外层留给浏览器按系统指针尺寸定宽高，两档共用 (16, 16) 热点。 -->
+  <style>
+    @media (min-width: 48px) {
+      #mark { transform: scale(2); }
+    }
+  </style>
+  <g transform="translate(16 16)">
+    <g id="mark">
+      <circle r="7.5" fill="none" stroke="black" />
+      <circle r="1.5" />
+    </g>
+  </g>
+</svg>
