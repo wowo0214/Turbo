@@ -43,7 +43,9 @@ function WorkspaceSplitter({
   const [sidebarSize, setSidebarSize] = useState(
     WORKSPACE_TAB_WIDTH + STENCIL_DEFAULT_SIZE,
   )
-  const [stencilOpen, setStencilOpen] = useState(true)
+  const [stencilOpen, setStencilOpen] = useState(
+    () => !useConfigStore.getState().sidebarDefaultCollapsed,
+  )
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [resizing, setResizing] = useState(false)
 

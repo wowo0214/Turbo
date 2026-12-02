@@ -19,6 +19,7 @@ interface ConfigValues extends LinkTheme {
   localSolverPort: string
   printDtoEnabled: boolean
   // Stencil
+  sidebarDefaultCollapsed: boolean
   stencilDefaultExpand: boolean
   stencilPreviewEnabled: boolean
   selectionMovingRouterFallbackEnabled: boolean
@@ -38,6 +39,7 @@ interface ConfigStore extends ConfigValues {
   setLocalSolverDebugEnabled: (enabled: boolean) => void
   setLocalSolverPort: (port: string) => void
   setPrintDtoEnabled: (enabled: boolean) => void
+  setSidebarDefaultCollapsed: (collapsed: boolean) => void
   setStencilDefaultExpand: (enabled: boolean) => void
   setStencilPreviewEnabled: (enabled: boolean) => void
   setSelectionMovingRouterFallbackEnabled: (enabled: boolean) => void
@@ -56,6 +58,7 @@ const DEFAULT_VALUES: ConfigValues = {
   localSolverDebugEnabled: false,
   localSolverPort: '',
   printDtoEnabled: false,
+  sidebarDefaultCollapsed: false,
   stencilDefaultExpand: false,
   stencilPreviewEnabled: false,
   selectionMovingRouterFallbackEnabled: false,
@@ -83,6 +86,8 @@ const useConfigStore = create<ConfigStore>()(
           set({ localSolverDebugEnabled }),
         setLocalSolverPort: (localSolverPort) => set({ localSolverPort }),
         setPrintDtoEnabled: (printDtoEnabled) => set({ printDtoEnabled }),
+        setSidebarDefaultCollapsed: (sidebarDefaultCollapsed) =>
+          set({ sidebarDefaultCollapsed }),
         setStencilDefaultExpand: (stencilDefaultExpand) =>
           set({ stencilDefaultExpand }),
         setStencilPreviewEnabled: (stencilPreviewEnabled) =>
