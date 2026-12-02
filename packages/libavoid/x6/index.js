@@ -4,6 +4,7 @@ import {
   findBranchContinuation,
   findBranchElbow,
   findBranchJoin,
+  planFanoutJoins,
   findBranchSplit,
   findStraightBranchJoin,
 } from './branch-geometry.js'
@@ -285,6 +286,7 @@ function flushRouteQueue(graph, state, avoid, branchJoins) {
           !remaining.has(graph.getCellById(edge.getTargetCellId())),
       )
       if (!ready.length) break // Invalid cyclic edge dependencies must not loop or clear paths.
+      const fanoutJoins = branchJoins && planReadyFanouts(graph, ready, requests)
       const automatic = []
       const arranged = []
       for (const edge of ready) {
@@ -303,6 +305,7 @@ function flushRouteQueue(graph, state, avoid, branchJoins) {
                 edge,
                 target,
                 fixed,
+                fanoutJoins?.get(edge),
                 arranging
                   ? ARRANGE_EDGE_TO_NODE_GAP
                   : ROUTE_SPACING.edgeToNodeGap,
@@ -436,15 +439,63 @@ function getViewRoutePoints(view) {
   if (!view?.sourcePoint || !view.routePoints || !view.targetPoint) return null
   return [view.sourcePoint, ...view.routePoints, view.targetPoint]
 }
-function repositionBranchAnchor(graph, edge, target, fixed, edgeToNodeGap) {
+function getBranchTrunk(parent, view) {
+  const points = getViewRoutePoints(view)
+  if (!points) return []
+  const start = parent.getSourceCell()?.isNode() ? 1 : 0
+  const end = parent.getTargetCell()?.isNode() ? -1 : points.length
+  return points.slice(start, end)
+}
+
+function planReadyFanouts(graph, ready, requests) {
+  const parents = new Map()
+  for (const edge of ready) {
+    const request = requests.get(edge)
+    if (!request?.repositionBranch || request.reason !== 'arrange') continue
+    const parent = edge.getSourceCell()
+    if (!parent?.isEdge()) continue
+    const target = getTerminalInfo(graph, edge, 'target')
+    if (target?.kind !== 'node') continue
+    if (!parents.has(parent)) parents.set(parent, [])
+    parents
+      .get(parent)
+      .push({
+        edge,
+        target: target.point,
+        approach: offsetByVector(
+          target.stubPoint,
+          target.normal,
+          ARRANGE_EDGE_TO_NODE_GAP,
+        ),
+      })
+  }
+  const joins = new Map()
+  for (const [parent, branches] of parents) {
+    if (branches.length < 2) continue
+    const trunk = getBranchTrunk(parent, graph.findViewByCell(parent))
+    for (const [edge, join] of planFanoutJoins(
+      trunk,
+      branches,
+      ROUTE_SPACING.edgeToEdgeGap,
+    ))
+      joins.set(edge, join)
+  }
+  return joins
+}
+
+function repositionBranchAnchor(
+  graph,
+  edge,
+  target,
+  fixed,
+  fanoutJoin,
+  edgeToNodeGap,
+) {
   const parent = edge.getSourceCell()
   if (!parent?.isEdge()) return
   const view = graph.findViewByCell(parent)
-  const points = getViewRoutePoints(view)
-  if (!points) return
-  const start = parent.getSourceCell()?.isNode() ? 1 : 0
-  const end = parent.getTargetCell()?.isNode() ? -1 : points.length
-  const trunk = points.slice(start, end)
+  const trunk = getBranchTrunk(parent, view)
+  if (!trunk.length) return
   const { edgeToEdgeGap } = ROUTE_SPACING
   const direction = quantizeDirection({
     x: -target.normal.x,
@@ -473,11 +524,9 @@ function repositionBranchAnchor(graph, edge, target, fixed, edgeToNodeGap) {
     if (isClear(points, direction)) return { ratio, direction, points }
   }
   // 直线通过新主干接点、端口方向和 Avoid 间距校验后再写入。
-  const straight = findStraightBranchJoin(
-    trunk,
-    target,
-    edgeToEdgeGap,
-    (join) => {
+  const straight =
+    !fanoutJoin &&
+    findStraightBranchJoin(trunk, target, edgeToEdgeGap, (join) => {
       const ratio = view.getClosestPointRatio(join)
       const actual = Number.isFinite(ratio) && view.getPointAtRatio(ratio)
       if (
@@ -488,8 +537,7 @@ function repositionBranchAnchor(graph, edge, target, fixed, edgeToNodeGap) {
         return
       const points = [actual, target.stubPoint, target.point]
       if (isClear(points, direction)) return { ratio, direction, points }
-    },
-  )
+    })
   const approach = offsetByVector(
     target.stubPoint,
     target.normal,
@@ -497,9 +545,10 @@ function repositionBranchAnchor(graph, edge, target, fixed, edgeToNodeGap) {
   )
   const join = straight
     ? null
-    : findBranchJoin(trunk, approach, edgeToEdgeGap / 2)
+    : (fanoutJoin ?? findBranchJoin(trunk, approach, edgeToEdgeGap / 2))
   // 同一信号在主干拐角处分叉时，沿同轴的另一侧延伸。
   const continuation =
+    !fanoutJoin &&
     join &&
     findBranchContinuation(trunk, join, target, edgeToEdgeGap, (corner) => {
       const ratio = view.getClosestPointRatio(corner)
