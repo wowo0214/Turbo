@@ -306,7 +306,6 @@ function ScopeCharts({
   const [showLegend, setShowLegend] = useState(true)
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
   const [zoomWindow, setZoomWindow] = useState<[number, number] | null>(null)
-  const [chartHeight, setChartHeight] = useState(320)
   const chartContainerRef = useRef<HTMLDivElement>(null)
 
   const series = useMemo(
@@ -386,23 +385,6 @@ function ScopeCharts({
   useEffect(() => {
     activeRangeRef.current = activeRange
   }, [activeRange])
-
-  useEffect(() => {
-    const element = chartContainerRef.current
-    if (!element || !hasData) return
-
-    const updateHeight = () => {
-      const nextHeight = Math.floor(element.getBoundingClientRect().height)
-      if (nextHeight > 0) {
-        setChartHeight(nextHeight)
-      }
-    }
-
-    updateHeight()
-    const observer = new ResizeObserver(updateHeight)
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [hasData])
 
   useEffect(() => {
     const element = chartContainerRef.current
@@ -892,9 +874,8 @@ function ScopeCharts({
         )}
         <Chart
           definition={chartDefinition}
-          height={chartHeight}
           ariaLabel="Scope 仿真折线图"
-          className="h-full w-full"
+          style={{ height: '100%' }}
         />
       </div>
     </div>
