@@ -1,13 +1,13 @@
 import { createGetUrl } from 'fumadocs-core/source';
 
-export const appName = 'M2PDocs';
+export const appName = 'Turbo';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 export const docsContentRoute = '/llms.mdx/docs';
 
 export const gitConfig = {
   user: 'wowo0214',
-  repo: 'devops-turbo',
+  repo: 'Turbo',
   branch: 'main',
   docsPath: 'docs/content/docs',
 };

@@ -1,9 +1,11 @@
 import { blogPosts } from './blog';
+import * as frontierAgent from '@/content/blog/frontier-agent.mdx';
 import * as equipment from '@/content/blog/why-real-equipment-changes-the-lesson.mdx';
 import * as workflow from '@/content/blog/a-control-workflow-for-shared-labs.mdx';
 import * as prisma from '@/content/blog/prisma-orm-manifesto-format-example.mdx';
 
 export const blogContent = {
+  'frontier-agent': frontierAgent,
   'why-real-equipment-changes-the-lesson': equipment,
   'a-control-workflow-for-shared-labs': workflow,
   'prisma-orm-manifesto-format-example': prisma,

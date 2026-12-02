@@ -1,4 +1,4 @@
-import { R } from '@repo/http-contract';
+import { R } from '@repo/contract-http';
 import {
   APICallError,
   StreamProviderError,

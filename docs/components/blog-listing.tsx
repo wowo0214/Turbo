@@ -33,7 +33,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
           <p className="blog-excerpt">{featured.excerpt}</p>
           <p className="blog-byline">{featured.date} · By {featured.author}</p>
         </div>
-        <div className="blog-art-viewport"><BlogArt slug={featured.slug} accent={featured.accent} /></div>
+        <div className="blog-art-viewport"><BlogArt slug={featured.slug} accent={featured.accent} cover={featured.cover} loading="eager" /></div>
       </Link>
       </motion.div>
       </AnimatePresence>
@@ -59,7 +59,7 @@ export function BlogListing({ posts }: { posts: BlogPost[] }) {
         }}>
           <Link href={`/blog/${post.slug}`}>
             <div className="blog-art-viewport">
-              <BlogArt slug={post.slug} accent={post.accent} />
+              <BlogArt slug={post.slug} accent={post.accent} cover={post.cover} />
               <span className="blog-card-pixels" aria-hidden="true">
                 {Array.from({ length: 72 }, (_, pixel) => (
                   <i key={pixel} style={{

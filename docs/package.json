@@ -32,7 +32,7 @@
     "remend": "^1.4.0",
     "unist-util-visit": "^5.1.0",
     "zod": "^4.6.5",
-    "@repo/http-contract": "workspace:*"
+    "@repo/contract-http": "workspace:*"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4.3.4",

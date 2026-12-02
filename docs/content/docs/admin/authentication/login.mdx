@@ -93,7 +93,7 @@ Better Auth 使用签名 Cookie 缓存会话，当前 `maxAge` 为 5 分钟。�
 
 调用业务写接口的外部工具或服务也需要考虑这条规则，只有会话 Cookie 并不够。`/api/auth` 不经过此检查，使用 Better Auth 自己的认证入口保护。
 
-当前本站地址取自 `request.nextUrl.origin`。反向代理终止 HTTPS 时可能出现协议识别差异；部署调整事项见仓库 [TODO](https://github.com/wowo0214/devops-turbo/blob/main/plans/TODO.md) 的“写请求来源检查”。
+当前本站地址取自 `request.nextUrl.origin`。反向代理终止 HTTPS 时可能出现协议识别差异；部署调整事项见仓库 [TODO](https://github.com/wowo0214/Turbo/blob/main/plans/TODO.md) 的“写请求来源检查”。
 
 ## 风险验证与运行配置
 

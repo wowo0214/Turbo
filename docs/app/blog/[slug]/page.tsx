@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { getMDXComponents } from '@/components/mdx';
 import { posts, blogContent, formatBlogDate } from '@/lib/blog-content';
 import { BlogArt } from '@/components/blog-art';
 import { BlogArticleBody } from '@/components/blog-article-body';
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = posts.find((item) => item.slug === slug);
   if (!post) notFound();
-  return { title: `${post.title} | M2PDocs Blog`, description: post.excerpt };
+  return { title: `${post.title} | Turbo Blog`, description: post.excerpt };
 }
 
 export default async function BlogArticle({ params }: { params: Promise<{ slug: string }> }) {
@@ -43,9 +44,12 @@ export default async function BlogArticle({ params }: { params: Promise<{ slug: 
       </dl>
     </aside>
     <div className="article-column">
-      <div className="article-cover"><BlogArt slug={post.slug} accent={post.accent} /></div>
+      <div className="article-cover"><BlogArt slug={post.slug} accent={post.accent} cover={post.cover} loading="eager" /></div>
       <BlogArticleBody>
-        {Content ? <Content components={{ h1: () => null }} /> : post.sections.map((section) => <section key={section.heading}><h2 id={headingId(section.heading)}>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}
+        {Content ? <Content components={{
+          h1: () => null,
+          pre: getMDXComponents().pre,
+        }} /> : post.sections.map((section) => <section key={section.heading}><h2 id={headingId(section.heading)}>{section.heading}</h2>{section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</section>)}
       </BlogArticleBody>
       <div className="article-end"><Link href="/blog"><ArrowLeft size={16} /> Back to blog</Link><Link href="/docs">Documentation <ArrowUpRight size={16} /></Link></div>
     </div>
