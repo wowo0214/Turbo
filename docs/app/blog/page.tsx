@@ -3,8 +3,8 @@ import { BlogReveal } from '@/components/blog-reveal';
 import { posts, formatBlogDate } from '@/lib/blog-content';
 
 export const metadata = {
-  title: 'Blog | M2PDocs',
-  description: '技术探索、实践记录，以及构建 M2PDocs 过程中的思考。',
+  title: 'Blog | Turbo',
+  description: '技术探索、实践记录，以及构建 Turbo 过程中的思考。',
 };
 
 export default function BlogPage() {

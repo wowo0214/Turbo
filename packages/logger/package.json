@@ -25,7 +25,6 @@
     "build": "bunchee",
     "dev": "bunchee --watch",
     "lint": "vp lint",
-    "check": "pnpm run lint",
     "test": "jest"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
 'use client';
 import { DocsLayout as Layout, type DocsLayoutProps } from 'fumadocs-ui/layouts/docs';
+import { usePathname } from 'next/navigation';
+import { getAppKey, getAppTheme } from '../brand-orb';
 import { DocsSocialFooter } from '../docs-social-footer';
 import { DocsSidebar } from '../docs-sidebar';
 import { SidebarProvider, SidebarTrigger, useSidebar } from 'fumadocs-ui/layouts/docs/slots/sidebar';
@@ -15,6 +17,8 @@ export function DocsLayout(props: DocsLayoutProps) {
 }
 
 function ChatLayout(props: DocsLayoutProps) {
+  const pathname = usePathname() ?? '/docs';
+  const activeApp = getAppKey(pathname);
   const { open } = useAIChat();
 
   return (
@@ -25,11 +29,21 @@ function ChatLayout(props: DocsLayoutProps) {
         tabs={{
           transform: (option) => ({
             ...option,
-            icon: <span className="docs-app-icon">{option.icon}</span>,
+            icon: (
+              <span
+                className="docs-app-icon"
+                style={{ color: getAppTheme(option.url).accent }}
+              >
+                {option.icon}
+              </span>
+            ),
           }),
         }}
         containerProps={{
           ...props.containerProps,
+          className: [props.containerProps?.className, `docs-app-${activeApp}`]
+            .filter(Boolean)
+            .join(' '),
           style: {
             ...props.containerProps?.style,
             gridTemplate: `"sidebar sidebar gutter-left header toc gutter-right outside-right"

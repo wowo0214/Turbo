@@ -303,7 +303,6 @@ export const subsystemPortGroups = {
     attrs: {
       portBody: {
         magnet: true,
-        strokeWidth: 10,
         strokeOpacity: 0,
       },
       text: {
@@ -336,7 +335,6 @@ export const subsystemPortGroups = {
       portBody: {
         magnet: true,
         stroke: '#000000',
-        strokeWidth: 10,
         strokeOpacity: 0,
       },
       text: {
@@ -374,7 +372,6 @@ export const signalPortGroups = {
         magnet: true,
         fill: '#000000',
         stroke: '#000000',
-        strokeWidth: 10,
         strokeOpacity: 0,
       },
     },
@@ -395,7 +392,6 @@ export const signalPortGroups = {
         magnet: true,
         fill: '#000000',
         stroke: '#000000',
-        strokeWidth: 10,
         strokeOpacity: 0,
       },
     },
@@ -511,7 +507,6 @@ export const electricalPortGroups = {
         magnet: true,
         fill: '#000000',
         stroke: '#000000',
-        strokeWidth: 15,
         strokeOpacity: 0,
       },
     },
@@ -531,7 +526,6 @@ export const electricalPortGroups = {
         magnet: true,
         fill: '#000000',
         stroke: '#000000',
-        strokeWidth: 15,
         strokeOpacity: 0,
       },
     },

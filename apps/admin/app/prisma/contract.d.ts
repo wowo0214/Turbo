@@ -20,9 +20,9 @@ import type {
 import type { QueryOperationTypes as PgTargetQueryOps } from '@prisma/orm-postgres/target/operation-types'
 
 export type StorageHash =
-  StorageHashBase<'8448c46f7837cc158790645be0e1d06217f69fcbd2bd9e262e3acbe06b1a6fa0'>
+  StorageHashBase<'9e4084339f7f34f650f83702f4b590c17f4f99c65e588ed00251dfd67350b538'>
 export type ExecutionHash =
-  ExecutionHashBase<'f001f5b4ed7e914cbcdb8f60cd3356987dfeb2769d3d71346a3b03937efaf5ab'>
+  ExecutionHashBase<'261c2af4b350f3258b6ced783012453f1502e15b07d9f7aff2cb4c034ac823b3'>
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>
 
@@ -543,6 +543,27 @@ export type FieldOutputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output']
       readonly userId: CodecTypes['pg/text@1']['output']
     }
+    readonly agentConversation: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output']
+      readonly deleted: CodecTypes['pg/bool@1']['output']
+      readonly effort: CodecTypes['pg/text@1']['output'] | null
+      readonly id: CodecTypes['pg/text@1']['output']
+      readonly modelId: CodecTypes['pg/text@1']['output'] | null
+      readonly pinned: CodecTypes['pg/bool@1']['output']
+      readonly title: CodecTypes['pg/text@1']['output']
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output']
+      readonly userId: CodecTypes['pg/text@1']['output']
+    }
+    readonly agentMessage: {
+      readonly conversationId: CodecTypes['pg/text@1']['output']
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output']
+      readonly id: CodecTypes['pg/text@1']['output']
+      readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null
+      readonly parts: CodecTypes['pg/jsonb@1']['output']
+      readonly role: CodecTypes['pg/text@1']['output']
+      readonly sequence: CodecTypes['pg/int4@1']['output']
+      readonly status: CodecTypes['pg/text@1']['output']
+    }
     readonly conversation: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output']
       readonly createdBy: CodecTypes['pg/text@1']['output']
@@ -658,6 +679,27 @@ export type FieldInputTypes = {
       readonly scope: CodecTypes['pg/text@1']['input'] | null
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input']
       readonly userId: CodecTypes['pg/text@1']['input']
+    }
+    readonly agentConversation: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input']
+      readonly deleted: CodecTypes['pg/bool@1']['input']
+      readonly effort: CodecTypes['pg/text@1']['input'] | null
+      readonly id: CodecTypes['pg/text@1']['input']
+      readonly modelId: CodecTypes['pg/text@1']['input'] | null
+      readonly pinned: CodecTypes['pg/bool@1']['input']
+      readonly title: CodecTypes['pg/text@1']['input']
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input']
+      readonly userId: CodecTypes['pg/text@1']['input']
+    }
+    readonly agentMessage: {
+      readonly conversationId: CodecTypes['pg/text@1']['input']
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input']
+      readonly id: CodecTypes['pg/text@1']['input']
+      readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null
+      readonly parts: CodecTypes['pg/jsonb@1']['input']
+      readonly role: CodecTypes['pg/text@1']['input']
+      readonly sequence: CodecTypes['pg/int4@1']['input']
+      readonly status: CodecTypes['pg/text@1']['input']
     }
     readonly conversation: {
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input']
@@ -785,6 +827,27 @@ export type StorageColumnTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output']
       readonly userId: CodecTypes['pg/text@1']['output']
     }
+    readonly agent_conversation: {
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output']
+      readonly deleted: CodecTypes['pg/bool@1']['output']
+      readonly effort: CodecTypes['pg/text@1']['output'] | null
+      readonly id: CodecTypes['pg/text@1']['output']
+      readonly model_id: CodecTypes['pg/text@1']['output'] | null
+      readonly pinned: CodecTypes['pg/bool@1']['output']
+      readonly title: CodecTypes['pg/text@1']['output']
+      readonly updated_at: CodecTypes['pg/timestamptz-string@1']['output']
+      readonly user_id: CodecTypes['pg/text@1']['output']
+    }
+    readonly agent_message: {
+      readonly conversation_id: CodecTypes['pg/text@1']['output']
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['output']
+      readonly id: CodecTypes['pg/text@1']['output']
+      readonly metadata: CodecTypes['pg/jsonb@1']['output'] | null
+      readonly parts: CodecTypes['pg/jsonb@1']['output']
+      readonly role: CodecTypes['pg/text@1']['output']
+      readonly sequence: CodecTypes['pg/int4@1']['output']
+      readonly status: CodecTypes['pg/text@1']['output']
+    }
     readonly conversation: {
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['output']
       readonly created_by: CodecTypes['pg/text@1']['output']
@@ -901,6 +964,27 @@ export type StorageColumnInputTypes = {
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input']
       readonly userId: CodecTypes['pg/text@1']['input']
     }
+    readonly agent_conversation: {
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input']
+      readonly deleted: CodecTypes['pg/bool@1']['input']
+      readonly effort: CodecTypes['pg/text@1']['input'] | null
+      readonly id: CodecTypes['pg/text@1']['input']
+      readonly model_id: CodecTypes['pg/text@1']['input'] | null
+      readonly pinned: CodecTypes['pg/bool@1']['input']
+      readonly title: CodecTypes['pg/text@1']['input']
+      readonly updated_at: CodecTypes['pg/timestamptz-string@1']['input']
+      readonly user_id: CodecTypes['pg/text@1']['input']
+    }
+    readonly agent_message: {
+      readonly conversation_id: CodecTypes['pg/text@1']['input']
+      readonly created_at: CodecTypes['pg/timestamptz-string@1']['input']
+      readonly id: CodecTypes['pg/text@1']['input']
+      readonly metadata: CodecTypes['pg/jsonb@1']['input'] | null
+      readonly parts: CodecTypes['pg/jsonb@1']['input']
+      readonly role: CodecTypes['pg/text@1']['input']
+      readonly sequence: CodecTypes['pg/int4@1']['input']
+      readonly status: CodecTypes['pg/text@1']['input']
+    }
     readonly conversation: {
       readonly created_at: CodecTypes['pg/timestamptz-string@1']['input']
       readonly created_by: CodecTypes['pg/text@1']['input']
@@ -1000,6 +1084,32 @@ export namespace Models {
     userId: CodecTypes['pg/text@1']['output']
     user: public_user
     readonly [RelationKeys]?: 'user'
+  }
+  export type public_agentConversation = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output']
+    deleted: CodecTypes['pg/bool@1']['output']
+    effort: CodecTypes['pg/text@1']['output'] | null
+    id: CodecTypes['pg/text@1']['output']
+    modelId: CodecTypes['pg/text@1']['output'] | null
+    pinned: CodecTypes['pg/bool@1']['output']
+    title: CodecTypes['pg/text@1']['output']
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output']
+    userId: CodecTypes['pg/text@1']['output']
+    messages: public_agentMessage[]
+    user: public_user
+    readonly [RelationKeys]?: 'messages' | 'user'
+  }
+  export type public_agentMessage = {
+    conversationId: CodecTypes['pg/text@1']['output']
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output']
+    id: CodecTypes['pg/text@1']['output']
+    metadata: CodecTypes['pg/jsonb@1']['output'] | null
+    parts: CodecTypes['pg/jsonb@1']['output']
+    role: CodecTypes['pg/text@1']['output']
+    sequence: CodecTypes['pg/int4@1']['output']
+    status: CodecTypes['pg/text@1']['output']
+    conversation: public_agentConversation
+    readonly [RelationKeys]?: 'conversation'
   }
   export type public_conversation = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output']
@@ -1115,6 +1225,8 @@ export namespace Models {
 export declare const models: {
   public: {
     account: Models.public_account
+    agentConversation: Models.public_agentConversation
+    agentMessage: Models.public_agentMessage
     conversation: Models.public_conversation
     conversationMember: Models.public_conversationMember
     message: Models.public_message
@@ -1326,6 +1438,192 @@ type ContractBase = Omit<
                     readonly columns: readonly ['id']
                   }
                   readonly name: 'account_userId_fkey'
+                },
+              ]
+            }
+            readonly agent_conversation: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz'
+                  readonly codecId: 'pg/timestamptz-string@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'function'
+                    readonly expression: 'now()'
+                  }
+                  readonly many: false
+                }
+                readonly deleted: {
+                  readonly dataType: 'pg/bool'
+                  readonly codecId: 'pg/bool@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'literal'
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>
+                  }
+                  readonly many: false
+                }
+                readonly effort: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly id: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly model_id: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly pinned: {
+                  readonly dataType: 'pg/bool'
+                  readonly codecId: 'pg/bool@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'literal'
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>
+                  }
+                  readonly many: false
+                }
+                readonly title: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz'
+                  readonly codecId: 'pg/timestamptz-string@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'function'
+                    readonly expression: 'now()'
+                  }
+                  readonly many: false
+                }
+                readonly user_id: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+              }
+              primaryKey: { readonly columns: readonly ['id'] }
+              uniques: readonly []
+              indexes: readonly [
+                {
+                  readonly name: 'agent_conversation_user_id_idx_6c952402'
+                  readonly prefix: 'agent_conversation_user_id_idx'
+                  readonly columns: readonly ['user_id']
+                  readonly unique: false
+                },
+                {
+                  readonly name: 'agent_conversation_user_id_updated_at_idx_f41263b4'
+                  readonly prefix: 'agent_conversation_user_id_updated_at_idx'
+                  readonly columns: readonly ['user_id', 'updated_at']
+                  readonly unique: false
+                },
+              ]
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId
+                    readonly tableName: 'agent_conversation'
+                    readonly columns: readonly ['user_id']
+                  }
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId
+                    readonly tableName: 'user'
+                    readonly columns: readonly ['id']
+                  }
+                },
+              ]
+            }
+            readonly agent_message: {
+              columns: {
+                readonly conversation_id: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz'
+                  readonly codecId: 'pg/timestamptz-string@1'
+                  readonly nullable: false
+                  readonly default: {
+                    readonly kind: 'function'
+                    readonly expression: 'now()'
+                  }
+                  readonly many: false
+                }
+                readonly id: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly metadata: {
+                  readonly dataType: 'pg/jsonb'
+                  readonly codecId: 'pg/jsonb@1'
+                  readonly nullable: true
+                  readonly many: false
+                }
+                readonly parts: {
+                  readonly dataType: 'pg/jsonb'
+                  readonly codecId: 'pg/jsonb@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly role: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly sequence: {
+                  readonly dataType: 'pg/int4'
+                  readonly codecId: 'pg/int4@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+                readonly status: {
+                  readonly dataType: 'pg/text'
+                  readonly codecId: 'pg/text@1'
+                  readonly nullable: false
+                  readonly many: false
+                }
+              }
+              primaryKey: { readonly columns: readonly ['id'] }
+              uniques: readonly [
+                { readonly columns: readonly ['conversation_id', 'sequence'] },
+              ]
+              indexes: readonly [
+                {
+                  readonly name: 'agent_message_conversation_id_idx_0c3639df'
+                  readonly prefix: 'agent_message_conversation_id_idx'
+                  readonly columns: readonly ['conversation_id']
+                  readonly unique: false
+                },
+              ]
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId
+                    readonly tableName: 'agent_message'
+                    readonly columns: readonly ['conversation_id']
+                  }
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId
+                    readonly tableName: 'agent_conversation'
+                    readonly columns: readonly ['id']
+                  }
                 },
               ]
             }
@@ -2094,6 +2392,14 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId
       readonly model: 'account'
     }
+    readonly agent_conversation: {
+      readonly namespace: 'public' & NamespaceId
+      readonly model: 'agentConversation'
+    }
+    readonly agent_message: {
+      readonly namespace: 'public' & NamespaceId
+      readonly model: 'agentMessage'
+    }
     readonly conversation: {
       readonly namespace: 'public' & NamespaceId
       readonly model: 'conversation'
@@ -2264,6 +2570,201 @@ type ContractBase = Omit<
                 readonly scope: { readonly column: 'scope' }
                 readonly updatedAt: { readonly column: 'updatedAt' }
                 readonly userId: { readonly column: 'userId' }
+              }
+            }
+          }
+          readonly agentConversation: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/timestamptz-string@1'
+                }
+              }
+              readonly deleted: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/bool@1'
+                }
+              }
+              readonly effort: {
+                readonly nullable: true
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly id: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly modelId: {
+                readonly nullable: true
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly pinned: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/bool@1'
+                }
+              }
+              readonly title: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly updatedAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/timestamptz-string@1'
+                }
+              }
+              readonly userId: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+            }
+            readonly relations: {
+              readonly messages: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId
+                  readonly model: 'agentMessage'
+                }
+                readonly cardinality: '1:N'
+                readonly on: {
+                  readonly localFields: readonly ['id']
+                  readonly targetFields: readonly ['conversationId']
+                }
+              }
+              readonly user: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId
+                  readonly model: 'user'
+                }
+                readonly cardinality: 'N:1'
+                readonly nullable: false
+                readonly on: {
+                  readonly localFields: readonly ['userId']
+                  readonly targetFields: readonly ['id']
+                }
+              }
+            }
+            readonly storage: {
+              readonly table: 'agent_conversation'
+              readonly namespaceId: 'public'
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' }
+                readonly deleted: { readonly column: 'deleted' }
+                readonly effort: { readonly column: 'effort' }
+                readonly id: { readonly column: 'id' }
+                readonly modelId: { readonly column: 'model_id' }
+                readonly pinned: { readonly column: 'pinned' }
+                readonly title: { readonly column: 'title' }
+                readonly updatedAt: { readonly column: 'updated_at' }
+                readonly userId: { readonly column: 'user_id' }
+              }
+            }
+          }
+          readonly agentMessage: {
+            readonly fields: {
+              readonly conversationId: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly createdAt: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/timestamptz-string@1'
+                }
+              }
+              readonly id: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly metadata: {
+                readonly nullable: true
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/jsonb@1'
+                }
+              }
+              readonly parts: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/jsonb@1'
+                }
+              }
+              readonly role: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+              readonly sequence: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/int4@1'
+                }
+              }
+              readonly status: {
+                readonly nullable: false
+                readonly type: {
+                  readonly kind: 'scalar'
+                  readonly codecId: 'pg/text@1'
+                }
+              }
+            }
+            readonly relations: {
+              readonly conversation: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId
+                  readonly model: 'agentConversation'
+                }
+                readonly cardinality: 'N:1'
+                readonly nullable: false
+                readonly on: {
+                  readonly localFields: readonly ['conversationId']
+                  readonly targetFields: readonly ['id']
+                }
+              }
+            }
+            readonly storage: {
+              readonly table: 'agent_message'
+              readonly namespaceId: 'public'
+              readonly fields: {
+                readonly conversationId: { readonly column: 'conversation_id' }
+                readonly createdAt: { readonly column: 'created_at' }
+                readonly id: { readonly column: 'id' }
+                readonly metadata: { readonly column: 'metadata' }
+                readonly parts: { readonly column: 'parts' }
+                readonly role: { readonly column: 'role' }
+                readonly sequence: { readonly column: 'sequence' }
+                readonly status: { readonly column: 'status' }
               }
             }
           }
@@ -3136,6 +3637,17 @@ type ContractBase = Omit<
     readonly executionHash: ExecutionHash
     readonly mutations: {
       readonly defaults: readonly [
+        {
+          readonly onCreate: {
+            readonly id: 'uuidv4'
+            readonly kind: 'generator'
+          }
+          readonly ref: {
+            readonly entry: 'agent_conversation'
+            readonly field: 'id'
+            readonly namespace: 'public'
+          }
+        },
         {
           readonly onCreate: {
             readonly id: 'uuidv4'

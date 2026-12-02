@@ -1,0 +1,323 @@
+[
+  {
+    "id": "table.agent_conversation",
+    "label": "Create table \"agent_conversation\"",
+    "summary": "Creates table \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"agent_conversation\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_conversation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"agent_conversation\"",
+        "sql": "CREATE TABLE \"public\".\"agent_conversation\" (\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"title\" text NOT NULL,\n  \"updated_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"user_id\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"agent_conversation\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_conversation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.agent_message",
+    "label": "Create table \"agent_message\"",
+    "summary": "Creates table \"agent_message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "agent_message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"agent_message\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_message\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"agent_message\"",
+        "sql": "CREATE TABLE \"public\".\"agent_message\" (\n  \"conversation_id\" text NOT NULL,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"id\" text NOT NULL,\n  \"metadata\" jsonb,\n  \"parts\" jsonb NOT NULL,\n  \"role\" text NOT NULL,\n  \"sequence\" int4 NOT NULL,\n  \"status\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"agent_message_role_8950e2f9\" CHECK (role IN ('user', 'assistant')),\n  CONSTRAINT \"agent_message_status_df836d13\" CHECK (status IN ('generating', 'completed', 'stopped', 'failed'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"agent_message\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_message\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.agent_message.agent_message_conversation_id_sequence_key",
+    "label": "Add unique constraint on \"agent_message\" (conversation_id, sequence)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "agent_message_conversation_id_sequence_key",
+        "table": "agent_message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"agent_message_conversation_id_sequence_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_message_conversation_id_sequence_key",
+          "public",
+          "\"public\".\"agent_message\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"agent_message_conversation_id_sequence_key\"",
+        "sql": "ALTER TABLE \"public\".\"agent_message\" ADD CONSTRAINT \"agent_message_conversation_id_sequence_key\" UNIQUE (\"conversation_id\", \"sequence\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"agent_message_conversation_id_sequence_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_message_conversation_id_sequence_key",
+          "public",
+          "\"public\".\"agent_message\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_conversation.agent_conversation_user_id_idx_6c952402",
+    "label": "Create index \"agent_conversation_user_id_idx_6c952402\" on \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_conversation_user_id_idx_6c952402",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_conversation_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_conversation_user_id_idx_6c952402\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_conversation_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"agent_conversation_user_id_idx_6c952402\" ON \"public\".\"agent_conversation\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_conversation_user_id_idx_6c952402\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_conversation_user_id_idx_6c952402\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_conversation.agent_conversation_user_id_updated_at_idx_f41263b4",
+    "label": "Create index \"agent_conversation_user_id_updated_at_idx_f41263b4\" on \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_conversation_user_id_updated_at_idx_f41263b4",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_conversation_user_id_updated_at_idx_f41263b4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_conversation_user_id_updated_at_idx_f41263b4\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_conversation_user_id_updated_at_idx_f41263b4\"",
+        "sql": "CREATE INDEX \"agent_conversation_user_id_updated_at_idx_f41263b4\" ON \"public\".\"agent_conversation\" (\"user_id\", \"updated_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_conversation_user_id_updated_at_idx_f41263b4\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_conversation_user_id_updated_at_idx_f41263b4\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.agent_message.agent_message_conversation_id_idx_0c3639df",
+    "label": "Create index \"agent_message_conversation_id_idx_0c3639df\" on \"agent_message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "agent_message_conversation_id_idx_0c3639df",
+        "table": "agent_message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"agent_message_conversation_id_idx_0c3639df\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_message_conversation_id_idx_0c3639df\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"agent_message_conversation_id_idx_0c3639df\"",
+        "sql": "CREATE INDEX \"agent_message_conversation_id_idx_0c3639df\" ON \"public\".\"agent_message\" (\"conversation_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"agent_message_conversation_id_idx_0c3639df\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"agent_message_conversation_id_idx_0c3639df\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.agent_conversation.agent_conversation_user_id_fkey",
+    "label": "Add foreign key \"agent_conversation_user_id_fkey\" on \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "agent_conversation_user_id_fkey",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"agent_conversation_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_conversation_user_id_fkey",
+          "public",
+          "\"public\".\"agent_conversation\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"agent_conversation_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"agent_conversation\"\nADD CONSTRAINT \"agent_conversation_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"agent_conversation_user_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_conversation_user_id_fkey",
+          "public",
+          "\"public\".\"agent_conversation\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.agent_message.agent_message_conversation_id_fkey",
+    "label": "Add foreign key \"agent_message_conversation_id_fkey\" on \"agent_message\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "agent_message_conversation_id_fkey",
+        "table": "agent_message"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"agent_message_conversation_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_message_conversation_id_fkey",
+          "public",
+          "\"public\".\"agent_message\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"agent_message_conversation_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"agent_message\"\nADD CONSTRAINT \"agent_message_conversation_id_fkey\"\nFOREIGN KEY (\"conversation_id\")\nREFERENCES \"public\".\"agent_conversation\" (\"id\")\nON DELETE CASCADE\nON UPDATE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"agent_message_conversation_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "agent_message_conversation_id_fkey",
+          "public",
+          "\"public\".\"agent_message\""
+        ]
+      }
+    ]
+  }
+]

@@ -114,7 +114,7 @@ export function clearStraightBranch(join, target, fixed, clearance) {
   return true
 }
 
-export function findBranchJoin(trunk, target, clearance) {
+function nearestTrunkSegment(trunk, target, clearance) {
   let join
   let best = Infinity
   for (let i = 1; i < trunk.length; i++) {
@@ -135,10 +135,94 @@ export function findBranchJoin(trunk, target, clearance) {
       across +
       (across < POINT_TOLERANCE ? clearance : 0)
     if (score >= best) continue
-    join = { x: a.x, y: a.y, [axis]: along }
+    join = {
+      point: { x: a.x, y: a.y, [axis]: along },
+      index: i,
+      axis,
+      cross,
+      min,
+      max,
+    }
     best = score
   }
   return join
+}
+
+export function findBranchJoin(trunk, target, clearance) {
+  return nearestTrunkSegment(trunk, target, clearance)?.point
+}
+
+// 同一段母线同侧的分支按目标位置分配挂点，反向出线可共用接点。
+export function planFanoutJoins(trunk, branches, gap) {
+  const groups = new Map()
+  for (const { edge, approach, target } of branches) {
+    const segment = nearestTrunkSegment(trunk, approach, gap / 2)
+    if (!segment) continue
+    const { point, index, axis, cross } = segment
+    const side = Math.sign(target[cross] - point[cross])
+    if (!side) continue
+    const key = index * 2 + (side > 0 ? 1 : 0)
+    if (!groups.has(key)) groups.set(key, [])
+    groups.get(key).push({
+      edge,
+      segment,
+      preferred: point[axis],
+      targetAlong: target[axis],
+      towardTarget: Math.sign(target[axis] - point[axis]),
+      // 输入在右侧时，较远的目标走左侧车道；镜像时顺序相反。
+      turnOrder:
+        -Math.sign(target[axis] - point[axis]) *
+        Math.abs(target[cross] - point[cross]),
+    })
+  }
+  const joins = new Map()
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    group.sort(
+      (a, b) =>
+        a.preferred - b.preferred ||
+        a.targetAlong - b.targetAlong ||
+        a.turnOrder - b.turnOrder ||
+        a.edge.id.localeCompare(b.edge.id),
+    )
+    if (
+      group.every(
+        (item, i) =>
+          !i ||
+          item.preferred - group[i - 1].preferred >=
+            gap - RENDERED_POINT_TOLERANCE,
+      )
+    )
+      continue
+    const { min, max, axis } = group[0].segment
+    // 短线段按可用长度均分，保留两个端点的余量。
+    const spacing = Math.min(gap, (max - min) / group.length)
+    // 同向输入向外展开，给输入端的最后一折留出空间。两端都有输入时居中分配。
+    const towardRight = group.every((item) => item.towardTarget > 0)
+    const towardLeft = group.every((item) => item.towardTarget < 0)
+    const positions = []
+    let right = -Infinity
+    for (const { preferred } of group) {
+      right = Math.max(preferred, right + spacing)
+      positions.push(right)
+    }
+    let left = Infinity
+    for (let i = group.length - 1; i >= 0; i--) {
+      left = Math.min(group[i].preferred, left - spacing)
+      const preferred = towardRight
+        ? left
+        : towardLeft
+          ? positions[i]
+          : (positions[i] + left) / 2
+      const lower = min + (i + 0.5) * spacing
+      const upper = max - (group.length - i - 0.5) * spacing
+      joins.set(group[i].edge, {
+        ...group[i].segment.point,
+        [axis]: Math.min(upper, Math.max(lower, preferred)),
+      })
+    }
+  }
+  return joins
 }
 
 function projectOntoSegment(point, start, end) {

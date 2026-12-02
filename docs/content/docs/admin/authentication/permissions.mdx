@@ -133,7 +133,7 @@ const principal = await requirePagePermission(
 ```ts title="route.ts（接入示例）"
 import { auth } from '@/lib/auth/auth'
 import { PermissionError, requirePermission } from '@/lib/permissions/server'
-import { R } from '@repo/http-contract'
+import { R } from '@repo/contract-http'
 
 export async function GET(request: Request) {
   try {
@@ -156,8 +156,8 @@ export async function GET(request: Request) {
 
 这个片段只展示入口结构，不是会话数据查询实现。社群已有 `chatIdentity`、`allow` 和成员关系检查，应沿用模块内的现有函数。复杂业务放到有名字的函数里，避免堆在路由处理函数中。
 
-新业务接口统一使用 `@repo/http-contract` 的 `R` 响应；SSE 等流式接口才使用原生 `Response` 承载流。Better Auth 自身接口继续由其处理器返回，不在外层改写响应格式。
+新业务接口统一使用 `@repo/contract-http` 的 `R` 响应；SSE 等流式接口才使用原生 `Response` 承载流。Better Auth 自身接口继续由其处理器返回，不在外层改写响应格式。
 
 ## 维护约定
 
-修改角色默认授权、权限检查入口或资源范围规则时，同步更新本页。业务待办与后续部署调整继续记录在仓库 [TODO](https://github.com/wowo0214/devops-turbo/blob/main/plans/TODO.md)。
+修改角色默认授权、权限检查入口或资源范围规则时，同步更新本页。业务待办与后续部署调整继续记录在仓库 [TODO](https://github.com/wowo0214/Turbo/blob/main/plans/TODO.md)。

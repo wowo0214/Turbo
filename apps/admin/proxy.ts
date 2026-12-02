@@ -1,9 +1,12 @@
 import { getSessionCookie } from 'better-auth/cookies'
 import { NextResponse, type NextRequest } from 'next/server'
-import { R } from '@repo/http-contract'
+import { R } from '@repo/contract-http'
 
 // Other sites allowed to send writes to this server; add an origin here by hand when one is needed.
-const TRUSTED_ORIGINS: string[] = []
+const TRUSTED_ORIGINS = [
+  process.env.BETTER_AUTH_URL,
+  process.env.AGENT_PUBLIC_URL,
+].filter((origin): origin is string => Boolean(origin))
 const READ_METHODS = ['GET', 'HEAD', 'OPTIONS']
 
 export function proxy(request: NextRequest) {
@@ -19,6 +22,8 @@ export function proxy(request: NextRequest) {
 
   // Without cookie, deny access.
   if (!getSessionCookie(request)) {
+    if (request.nextUrl.pathname.startsWith('/api/'))
+      return R.error('请先登录', 401)
     const loginUrl = new URL('/auth/sign-in', request.url)
     loginUrl.searchParams.set('redirectTo', returnTo)
     return NextResponse.redirect(loginUrl)

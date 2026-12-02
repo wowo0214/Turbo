@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       // },
     ]
   },
+  experimental: {
+    // Avoid the Turbopack dev-cache reload loop (Next.js #100267).
+    turbopackFileSystemCacheForDev: false,
+  },
   turbopack: {
     rules: {
       '*.css': {

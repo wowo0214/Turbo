@@ -6,7 +6,7 @@ This is a Next.js application generated with
 From the monorepo root, build the shared dependencies and start Docs:
 
 ```bash
-pnpm --filter @repo/http-contract build
+pnpm --filter @repo/contract-http build
 pnpm --filter docs dev
 ```
 

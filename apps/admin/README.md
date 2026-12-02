@@ -51,10 +51,10 @@ RETURNING "id", "email", "role";
 
 ## API 响应约定
 
-共享包 `@repo/http-contract` 提供 HTTP 响应契约和 `R` 工厂。带响应体的结果统一为 `HResponse<T>`，结构为 `code / msg / data`；工厂同时设置真实 HTTP 状态，保证响应体 `code` 与 HTTP 状态一致。
+共享包 `@repo/contract-http` 提供 HTTP 响应契约和 `R` 工厂。带响应体的结果统一为 `HResponse<T>`，结构为 `code / msg / data`；工厂同时设置真实 HTTP 状态，保证响应体 `code` 与 HTTP 状态一致。
 
 ```ts
-import { R, type HResponse } from "@repo/http-contract";
+import { R, type HResponse } from "@repo/contract-http";
 
 return R.ok(); // HTTP 200，{ code: 200, msg: '操作成功', data: [] }
 return R.ok(user, "更新成功"); // HTTP 200，code: 200，data 为实际结果

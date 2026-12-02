@@ -2,6 +2,7 @@
 // `pnpm permissions:sync` upserts this into permission / role_permission; runtime checks only read the database.
 
 export const PERMISSIONS = {
+  'agent:use': '使用 Agent 与管理自己的历史对话',
   'dashboard:read': '查看工作台',
   'module:read': '查看自定义模块',
   'test:read': '查看测试',
@@ -36,6 +37,7 @@ const guestGrants = [
 
 const userGrants = [
   ...guestGrants,
+  'agent:use',
   'conversation:create',
   'message:send',
   'conversation:mark-read',

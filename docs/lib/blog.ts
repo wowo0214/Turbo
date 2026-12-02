@@ -1,3 +1,6 @@
+import type { StaticImageData } from 'next/image';
+import frontierAgentCover from '../public/cover.png';
+
 export type BlogPost = {
   slug: string;
   title: string;
@@ -7,10 +10,19 @@ export type BlogPost = {
   author: string;
   readTime: string;
   accent: string;
+  cover?: string | StaticImageData;
   sections: { heading: string; paragraphs: string[] }[];
 };
 
 export const blogPosts: BlogPost[] = [
+  {
+    slug: 'frontier-agent',
+    title: '为什么 Frontier Agent 的载体往往是 PC / CLI，而不是 Web？',
+    excerpt: '从“部署之后，Agent 打开的是谁的浏览器”出发，理解网页的权限边界，以及桌面客户端、CLI 和云端工具各自负责什么。',
+    category: 'Agent', date: '2026-11-12', author: 'M2PLab', readTime: '8 min read', accent: 'cyan',
+    cover: frontierAgentCover,
+    sections: [],
+  },
   {
     slug: 'why-real-equipment-changes-the-lesson',
     title: 'Why real equipment changes the lesson',

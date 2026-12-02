@@ -1,20 +1,16 @@
 html:has(.home-entry) { scrollbar-gutter: auto; }
-.home-entry { min-height: 100dvh; background: #e6f2ff; }
+.home-entry { position: relative; height: 100dvh; overflow-y: hidden; scrollbar-gutter: stable; }
+.home-entry .site-header { position: absolute; }
 .home-entry main { position: relative; height: 100dvh; overflow: hidden; }
 .home-entry-title { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 80px 24px; pointer-events: none; text-align: center; color: #fff; }
-.home-title-art { position: relative; display: flex; flex-direction: column; align-items: center; isolation: isolate; animation: title-arrive 1.6s cubic-bezier(.16,1,.3,1) both, title-drift 9s 1.6s ease-in-out infinite; }
+.home-title-art { position: relative; width: clamp(260px, 46vw, 560px); height: clamp(140px, 24vw, 280px); display: flex; flex-direction: column; align-items: center; isolation: isolate; animation: title-arrive 1.6s cubic-bezier(.16,1,.3,1) both, title-drift 9s 1.6s ease-in-out infinite; }
 .home-title-art::before { content: ''; position: absolute; inset: -25% -10%; z-index: -2; border-radius: 50%; background: radial-gradient(ellipse, #e6f7ff40, #9acfff16 45%, transparent 70%); filter: blur(28px); }
-.home-title-kicker { position: relative; z-index: 2; margin-bottom: -0.12em; padding-right: .3em; font-size: clamp(28px, 4.5vw, 68px); font-weight: 400; line-height: 1.2; letter-spacing: -.055em; text-shadow: 0 2px 12px #164c9b40; transform: rotate(-7deg); }
-.home-title-kicker em { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
-.home-title-main { position: relative; display: block; font-family: inherit; font-style: normal; font-size: clamp(60px, 12vw, 184px); font-weight: 900; line-height: 1.12; letter-spacing: -.065em; padding: 0 .08em .08em 0; background: linear-gradient(165deg, #fff 8%, #effaff 24%, #a7d3ff 37%, #fff 43%, #eaf8ff 47%, #77b4f7 50%, #daeefe 59%, #fff 72%, #a5d3ff 88%); background-clip: text; -webkit-background-clip: text; color: transparent; -webkit-text-stroke: 1px #effaff75; filter: drop-shadow(0 2px 0 #387dc7) drop-shadow(0 5px 0 #2868ad) drop-shadow(0 16px 24px #0c438b40); }
-.home-title-main::after { content: attr(data-text); position: absolute; inset: 0; padding: inherit; color: transparent; -webkit-text-stroke: 0; background: linear-gradient(110deg, transparent 35%, #fff0 42%, #ffffffd9 49%, #fff4 52%, transparent 60%); background-size: 300% 100%; background-position: 100% 0; background-clip: text; -webkit-background-clip: text; animation: title-sheen 7s 1.6s ease-in-out infinite; }
 .home-title-orbit { position: absolute; z-index: -1; left: -8%; top: 20%; width: 116%; height: 65%; border: 2px solid #e4f5ffcc; border-left-color: #d9f0ff66; border-bottom-color: #cce8ff80; border-radius: 50%; transform: rotate(-13deg); box-shadow: 0 0 14px #deefff66, inset 0 0 8px #deefff33; }
 .home-title-star { position: absolute; font-size: clamp(22px, 3vw, 46px); line-height: 1; text-shadow: 0 0 16px #fff9; animation: title-spark 4s ease-in-out infinite; }
 .star-one { left: -3%; top: 30%; }
 .star-two { right: -4%; bottom: 14%; font-size: clamp(16px, 2vw, 30px); animation-delay: -2s; }
 @keyframes title-arrive { from { opacity: 0; transform: translateY(32px) scale(.96) rotate(-1deg); filter: blur(8px); } to { opacity: 1; transform: translateY(0) scale(1) rotate(-1deg); filter: blur(0); } }
 @keyframes title-drift { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
-@keyframes title-sheen { 0%,20% { background-position: 100% 0; } 70%,100% { background-position: 0 0; } }
 @keyframes title-spark { 0%,100% { opacity: .5; transform: scale(.8) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(25deg); } }
-@media (max-width: 600px) { .home-title-main { font-size: 15vw; -webkit-text-stroke-width: .5px; } .home-title-kicker { font-size: 9vw; } .home-title-orbit { left: -4%; width: 108%; } .star-one { left: -2%; top: 20%; } .star-two { right: -2%; bottom: 5%; } }
-@media (prefers-reduced-motion: reduce) { .home-title-art, .home-title-main::after, .home-title-star { animation: none; } }
+@media (max-width: 600px) { .home-title-orbit { left: -4%; width: 108%; } .star-one { left: -2%; top: 20%; } .star-two { right: -2%; bottom: 5%; } }
+@media (prefers-reduced-motion: reduce) { .home-title-art, .home-title-star { animation: none; } }

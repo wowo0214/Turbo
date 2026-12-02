@@ -13,7 +13,7 @@ import {
   sendMessage,
   markRead,
 } from '@/lib/chat/server'
-import { R } from '@repo/http-contract'
+import { R } from '@repo/contract-http'
 import type { Principal } from '@/lib/permissions/server'
 
 const MAX_ID_LENGTH = 200

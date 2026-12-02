@@ -1,0 +1,17 @@
+---
+title: Collection
+description: 数据采集应用的目录、Go 版本与模块状态。
+---
+
+Collection 是 Turbo 中的数据采集应用，目录为 `apps/collection`。当前已初始化 Go 模块，模块名为 `collection`，`go.mod` 声明的 Go 版本为 `1.27.4`。
+
+## 在本地查看模块
+
+安装对应版本的 Go 工具链后，在仓库根目录运行以下命令，查看模块名、Go 版本和模块所在目录。
+
+```sh
+cd apps/collection
+go list -m -json
+```
+
+目前目录中只有 `go.mod`。服务入口、监听端口和采集接口将在实现后补充。

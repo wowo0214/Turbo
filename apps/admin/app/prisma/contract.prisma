@@ -21,6 +21,39 @@ model User {
   @@map("user")
 }
 
+model AgentConversation {
+  id        String            @id @default(uuid())
+  userId    String            @map("user_id")
+  title     String
+  pinned    Boolean           @default(false)  modelId   String?           @map("model_id")
+  effort    String?
+  deleted   Boolean           @default(false)
+  createdAt TimestamptzString @default(now()) @map("created_at")
+  updatedAt TimestamptzString @default(now()) @map("updated_at")
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  messages  AgentMessage[]
+
+  @@index([userId, updatedAt])
+  @@map("agent_conversation")
+}
+
+model AgentMessage {
+  id             String            @id
+  conversationId String            @map("conversation_id")
+  sequence       Int
+  role           String
+  parts          Jsonb
+  metadata       Jsonb?
+  status         String
+  createdAt      TimestamptzString @default(now()) @map("created_at")
+  conversation   AgentConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([conversationId, sequence])
+  @@check(expression: "role IN ('user', 'assistant')", name: "agent_message_role")
+  @@check(expression: "status IN ('generating', 'completed', 'stopped', 'failed')", name: "agent_message_status")
+  @@map("agent_message")
+}
+
 model Account {
   id                    String             @id(map: "account_pkey")
   accountId             String

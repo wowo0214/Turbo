@@ -1,9 +1,4 @@
-import postgres from '@prisma/orm-postgres/runtime'
-import contractJson from './contract.json' with { type: 'json' }
-import type { Contract } from './contract.d'
+import { createDatabase } from './client'
 import 'dotenv/config'
 
-export const db = postgres<Contract>({
-  contractJson,
-  url: process.env['DATABASE_URL']!,
-})
+export const db = createDatabase(process.env['DATABASE_URL']!)

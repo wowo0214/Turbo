@@ -280,6 +280,24 @@
   --paper-scrollbar-h-width: 28px;
 }
 
+/* 端口立即切换悬停透明度，避免 Chrome 在渐变期间重采样整张 SVG。 */
+.paper-container .x6-node [port][magnet='true'] {
+  transition: none;
+}
+
+.paper-container .x6-port-body:has(+ .link-port-hit-area) {
+  pointer-events: none;
+}
+
+.paper-container .x6-port-body:has(+ .link-port-hit-area:hover) {
+  opacity: 0.7;
+}
+
+/* 透明选线区域的端帽止于端点，不盖住窄模块的本体。 */
+.paper-container .link-attached-edge-wrap {
+  stroke-linecap: butt;
+}
+
 .paper-container [data-module-label-visibility='hide'],
 .paper-container[data-hide-automatic-module-names='true']
   [data-module-label-visibility='auto'] {

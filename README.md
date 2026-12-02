@@ -1,43 +1,12 @@
-## Link
+# Turbo
 
-Link 图编辑器位于 `apps/link`，本地端口为 3005。运行方式见 [Link README](apps/link/README.md)。
+| 目录 | 用途 | 本地端口 |
+| --- | --- | --- |
+| `apps/admin` | 管理平台、认证和 Agent 会话接口 | 3000 |
+| `apps/link` | 图形化建模编辑器 | 3005 |
+| `apps/collection` | 数据采集应用的 Go 模块 | 尚无服务入口 |
+| `docs` | 项目文档和博客 | 3002 |
 
-# Turborepo kitchen sink starter
+Node.js 工作区使用 pnpm 和 Turborepo。在根目录运行 `pnpm install --frozen-lockfile` 安装依赖，运行 `pnpm build` 构建应用及其共享包。
 
-This Turborepo starter is maintained by the Turborepo core team.
-
-This example also shows how to use [Workspace Configurations](https://turborepo.dev/docs/core-concepts/monorepos/configuring-workspaces).
-
-## Using this example
-
-Run the following command:
-
-```sh
-vpx create-turbo@latest -e kitchen-sink
-```
-
-## What's inside?
-
-This Turborepo includes the following packages and apps:
-
-### Apps and Packages
-
-- `api`: an [Express](https://expressjs.com/) server
-- `storefront`: a [Next.js](https://nextjs.org/) app
-- `admin`: a [Vite](https://vitejs.dev/) single page app
-- `blog`: a [Remix](https://remix.run/) blog
-- `@repo/jest-presets`: Jest configurations
-- `@repo/logger`: isomorphic logger (a small wrapper around console.log)
-- `@repo/ui`: a dummy React UI library (which contains `<CounterButton>` and `<Link>` components)
-- `@repo/config-ts`: tsconfig.json's used throughout the monorepo
-
-Each package and app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [Oxlint](https://oxc.rs/docs/guide/usage/linter) for code linting (via `vp lint`; config in root `vite.config.ts`)
-- [Jest](https://jestjs.io) test runner for all things JavaScript
-- [Oxfmt](https://oxc.rs/docs/guide/usage/formatter) for code formatting (via `vp fmt`; config in root `vite.config.ts`)
+各应用的启动方式见 [Admin](apps/admin/README.md)、[Link](apps/link/README.md) 和 [Docs](docs/README.md)。Collection 的模块信息见 [Collection 文档](docs/content/docs/collection/index.mdx)。

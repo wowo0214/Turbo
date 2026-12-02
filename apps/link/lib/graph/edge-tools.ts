@@ -4,11 +4,14 @@ import {
   SOURCE_ARROWHEAD_STROKE_WIDTH,
   TARGET_ARROWHEAD_STROKE_WIDTH,
 } from '@/assets/constant'
-import sourceAnchorCursor from '@/assets/source-anchor-cursor.png'
 import {
   getHoverEdgeToolId,
   setHoverEdgeToolsVisible,
 } from '@/plugin/edgeToolVisibility'
+import {
+  PortSourceArrowhead,
+  PortTargetArrowhead,
+} from '@/plugin/portArrowhead'
 import { activeToolEdgeId, setActiveToolEdgeId } from '@/store/flags'
 import type { Edge, EdgeView, EventArgs, Graph } from '@antv/x6'
 import type { ToolsViewOptions } from '@antv/x6/lib/view/tool/tool-view'
@@ -25,6 +28,12 @@ function createEdgeToolHandlers(graph: Graph) {
 
     const isPreview = edge.getAttrs()?.line?.stroke === RED
     const isBranch = graph.getCellById(edge.getSourceCellId())?.isEdge()
+    view
+      .findOne('wrap')
+      ?.classList.toggle(
+        'link-attached-edge-wrap',
+        !!(edge.getSourcePortId() || edge.getTargetPortId()),
+      )
     const name = `link-${isBranch ? 'branch' : 'edge'}-tools${isPreview ? '-preview' : ''}`
     if (view.hasTools(name)) return
 
@@ -38,25 +47,21 @@ function createEdgeToolHandlers(graph: Graph) {
       })
     } else {
       items.push(
-        {
-          name: 'source-arrowhead',
-          args: {
-            className: HOVER_EDGE_TOOL_CLASS,
-            attrs: {
-              d: 'M -7.5 -7.5 H 7.5 V 7.5 H -7.5 Z',
-              fill: 'transparent',
-              stroke: 'transparent',
-              cursor: `url("${sourceAnchorCursor.src}") 16 16, default`,
-              'stroke-width': SOURCE_ARROWHEAD_STROKE_WIDTH,
-            },
+        new PortSourceArrowhead({
+          className: HOVER_EDGE_TOOL_CLASS,
+          attrs: {
+            d: 'M -7.5 -7.5 H 7.5 V 7.5 H -7.5 Z',
+            fill: 'transparent',
+            stroke: 'transparent',
+            cursor: "url('/iconfont/source-anchor-cursor.svg') 16 16, default",
+            'stroke-width': SOURCE_ARROWHEAD_STROKE_WIDTH,
           },
-        },
+        }),
         { name: 'm2p-vertices' },
       )
     }
-    items.push({
-      name: 'target-arrowhead',
-      args: {
+    items.push(
+      new PortTargetArrowhead({
         className: HOVER_EDGE_TOOL_CLASS,
         // ratio: isPreview ? 1 : 1,
         attrs: {
@@ -67,8 +72,8 @@ function createEdgeToolHandlers(graph: Graph) {
           'stroke-width': TARGET_ARROWHEAD_STROKE_WIDTH,
           cursor: 'move',
         },
-      },
-    })
+      }),
+    )
     view.addTools({ name, items })
     if (activeToolEdgeId === edge.id) {
       setHoverEdgeToolsVisible(graph, edge.id, true)

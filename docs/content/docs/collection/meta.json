@@ -1,0 +1,9 @@
+{
+  "title": "Collection",
+  "description": "数据采集应用的 Go 模块",
+  "icon": "Database",
+  "root": true,
+  "pages": [
+    "index"
+  ]
+}

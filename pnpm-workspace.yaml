@@ -12,15 +12,19 @@ catalog:
   typescript: ^7
 
 catalogs:
-  testing:
-    vitest: ^5
   ui:
     tailwindcss: ^4
 
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
+  agent-browser: true
   better-sqlite3: true
+  cbor-extract: false
   esbuild: true
   unrs-resolver: true
   workerd: true
+
+ignoredOptionalDependencies:
+  - "@mongodb-js/zstd"
+  - "node-liblzma"

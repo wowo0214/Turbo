@@ -39,6 +39,30 @@
   --color-fd-ring: #8c8c8c;
 }
 
+.docs-app-admin {
+  --color-fd-primary: #d97706;
+}
+
+.dark .docs-app-admin {
+  --color-fd-primary: #fbbf24;
+}
+
+.docs-app-agent {
+  --color-fd-primary: #7c3aed;
+}
+
+.dark .docs-app-agent {
+  --color-fd-primary: #a78bfa;
+}
+
+.docs-app-link {
+  --color-fd-primary: #059669;
+}
+
+.dark .docs-app-link {
+  --color-fd-primary: #34d399;
+}
+
 body,
 #nd-sidebar,
 #nd-sidebar-mobile,
@@ -55,7 +79,7 @@ body,
 }
 
 .docs-toc-clerk svg :is(path, line) {
-  stroke-width: 2;
+  stroke-width: 1.5;
 }
 
 #nd-sidebar [data-search-full] {
@@ -379,7 +403,7 @@ div:has(> .docs-social-footer) {
   display: none;
 }
 
-#nd-page .prose figure.shiki {
+:is(#nd-page, .article-column) .prose figure.shiki {
   font-size: 0.875em;
   background-color: var(--color-fd-card);
   border-radius: 0.75rem;
@@ -388,19 +412,19 @@ div:has(> .docs-social-footer) {
 }
 
 /* Inherit the block size without shrinking nested code again. */
-#nd-page .shiki > [role='region'] {
+:is(#nd-page, .article-column) .shiki > [role='region'] {
   --padding-right: 16px;
   padding-block: 0;
   font-size: inherit;
   line-height: 1.75;
 }
 
-#nd-page .shiki > .docs-code-viewport {
+:is(#nd-page, .article-column) .shiki > .docs-code-viewport {
   overflow: hidden;
   max-height: none;
 }
 
-#nd-page .shiki pre {
+:is(#nd-page, .article-column) .shiki pre {
   width: auto;
   padding: 16px;
   font-family: var(--blog-font-mono), ui-monospace, monospace;
@@ -408,18 +432,18 @@ div:has(> .docs-social-footer) {
   line-height: 1.75;
 }
 
-#nd-page .shiki pre > code {
+:is(#nd-page, .article-column) .shiki pre > code {
   display: block;
   font-family: inherit;
   font-size: inherit;
   line-height: inherit;
 }
 
-#nd-page .shiki :is(code, span) {
+:is(#nd-page, .article-column) .shiki :is(code, span) {
   font-style: normal !important;
 }
 
-#nd-page .prose :not(pre) > code {
+:is(#nd-page, .article-column) .prose :not(pre) > code {
   border: 0;
   border-radius: 0.25em;
   padding: 0.1em 0.3em;
@@ -439,13 +463,7 @@ div:has(> .docs-social-footer) {
   border-collapse: collapse;
   border-radius: 0;
   background: transparent;
-  font-family: var(--blog-font-mono), ui-monospace, monospace;
-  font-size: 0.875em;
-  line-height: 1.75;
-}
-
-#nd-page .prose :is(th, td) code {
-  font-size: inherit;
+  font: inherit;
 }
 
 #nd-page .prose :is(thead, tbody, tr, th, td) {
@@ -464,7 +482,20 @@ div:has(> .docs-social-footer) {
   text-align: start;
 }
 
-#nd-page .shiki .line {
+#nd-page .prose th:first-child {
+  min-inline-size: 7em;
+}
+
+#nd-page .prose kbd {
+  font: inherit;
+  white-space: nowrap;
+}
+
+#nd-page .prose table:has(kbd) thead th:not(:first-child) {
+  min-inline-size: 9rem;
+}
+
+:is(#nd-page, .article-column) .shiki .line {
   padding-inline: 16px;
 }
 

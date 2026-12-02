@@ -10,16 +10,14 @@ description: Monorepo 的目录结构、共享依赖与本地运行方式。
 下面列出主要目录，省略 `node_modules`、`.next`、`dist` 等依赖、缓存和构建产物。
 
 ```text
-devops-turbo/
+Turbo/
 ├── .vite-hooks/
 │   └── pre-commit             # 提交前执行 vp staged
 ├── apps/
 │   ├── admin/                 # 管理平台，默认端口 3000
 │   │   ├── app/               # 页面、API 路由及 Prisma 文件
 │   │   └── lib/               # 应用业务逻辑
-│   ├── agent/                 # AI 应用，默认端口 3001
-│   │   ├── app/               # 页面与路由
-│   │   └── components/        # 应用专用组件
+│   ├── collection/            # 数据采集应用，Go 模块
 │   └── link/                  # Link 图编辑器，默认端口 3005
 │       ├── app/
 │       │   ├── exchange/      # 模型目录与图编辑器，组件位于 _components
@@ -27,7 +25,7 @@ devops-turbo/
 │       └── lib/               # 请求、数据校验与图编辑逻辑
 ├── packages/
 │   ├── ui/                    # 跨应用共用的 UI、认证组件及相关工具
-│   ├── http-contract/         # 统一 HTTP 响应格式
+│   ├── contract-http/         # 统一 HTTP 响应格式
 │   ├── config-ts/             # 共享 TypeScript 配置
 │   ├── logger/                # 共享日志包
 │   └── e2e/                   # 端到端测试工具与运行脚本
@@ -40,6 +38,7 @@ devops-turbo/
 │   │   │   ├── (home)/        # Docs 分区，括号目录不加入网址
 │   │   │   ├── admin/         # Admin 文档
 │   │   │   ├── agent/         # Agent 文档
+│   │   │   ├── collection/    # Collection 文档
 │   │   │   └── link/          # Link 文档
 │   │   └── blog/              # 博客正文
 │   ├── components/            # 文档站专用组件
@@ -67,7 +66,7 @@ devops-turbo/
 
 依赖方向是应用使用共享包：`apps → packages`。各应用在自己的 `package.json` 中通过 `workspace:*` 声明需要的包，再通过包名导入。
 
-例如，Admin 依赖 `@repo/ui` 和 `@repo/http-contract`，Agent 依赖 `@repo/ui`。共享包不应反过来依赖某个应用的业务代码，应用之间也不要直接导入彼此的源码。
+例如，Admin 依赖 `@repo/ui` 和 `@repo/contract-http`，Link 依赖 `libavoid-js`。共享包不应反过来依赖某个应用的业务代码，应用之间也不要直接导入彼此的源码。
 
 **公共组件应在 `packages/ui` 中实现和维护。** 多个应用需要同一个组件时，在共享包中修改，由应用统一使用。仅服务于单个应用的业务组件留在该应用中；提取为公共组件时，通过参数传入业务差异。
 
@@ -88,10 +87,10 @@ devops-turbo/
 
 ## 统一 HTTP 响应
 
-仓库中的实际包名是 `http-contract`，导入名为 `@repo/http-contract`。它负责统一接口返回格式。
+仓库中的实际包名是 `contract-http`，导入名为 `@repo/contract-http`。它负责统一接口返回格式。
 
 ```ts
-import { R } from '@repo/http-contract';
+import { R } from '@repo/contract-http';
 
 return R.ok({ id: 'example' });
 ```

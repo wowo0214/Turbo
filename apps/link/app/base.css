@@ -124,6 +124,8 @@ body:not(.link-resizing)
   pointer-events: none;
 }
 
+/* 已连接端口始终由重连手柄接管，鼠标可以从模块本体直接进入。 */
+.edge-hover-tool.link-connected-port-handle,
 .edge-hover-tool.edge-hover-tool-visible {
   visibility: visible;
   pointer-events: auto;
