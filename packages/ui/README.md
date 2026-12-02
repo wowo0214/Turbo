@@ -70,4 +70,4 @@ import { anonymousPlugin } from "@repo/ui/lib/auth/anonymous-plugin";
 
 应用直接从插件路径导入并在 `AuthProvider` 注册，无需修改公共包的聚合入口。仍需按插件文档配置 Better Auth 服务端、客户端及数据库迁移；下载 UI 不会自动配置这些应用级能力。更新已有文件时先使用 `--dry-run --diff` 检查差异，避免覆盖项目定制。registry 可能声明 `@latest` 依赖，安装后应检查 package.json 和 lockfile 的版本变更。
 
-运行 `vpr test:registry` 可构建并验证 registry 默认路径的 ESM 导入、CommonJS 导出路径解析和类型声明产物。Better Auth UI 上游依赖仅提供 ESM 入口，因此认证模块面向 Next.js 等 ESM 消费场景；生成 CommonJS 文件不代表上游依赖支持原生 Node.js `require()`。
+Better Auth UI 上游依赖仅提供 ESM 入口，因此认证模块面向 Next.js 等 ESM 消费场景；生成 CommonJS 文件不代表上游依赖支持原生 Node.js `require()`。
