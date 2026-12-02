@@ -1,7 +1,7 @@
 import { db } from '@/app/prisma/db'
 import { auth } from '@/lib/auth/auth'
 import { PermissionError, requirePermission } from '@/lib/permissions/server'
-import { R } from '@repo/http-contract'
+import { R } from '@repo/contract-http'
 
 export async function PATCH(request: Request) {
   try {

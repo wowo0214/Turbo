@@ -1,0 +1,44 @@
+[
+  {
+    "id": "dropColumn.agent_conversation.backend",
+    "label": "Drop column \"backend\" from \"agent_conversation\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "backend",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"backend\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "backend"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"backend\"",
+        "sql": "ALTER TABLE \"public\".\"agent_conversation\" DROP COLUMN \"backend\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"backend\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "backend"
+        ]
+      }
+    ]
+  }
+]

@@ -1,4 +1,4 @@
-import type { HResponse } from '@repo/http-contract'
+import type { HResponse } from '@repo/contract-http'
 
 // A FormData body uploads a file; a URLSearchParams reads; any other object is a JSON write.
 export async function request<T>(

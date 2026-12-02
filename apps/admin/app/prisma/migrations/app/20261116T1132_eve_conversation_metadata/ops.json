@@ -1,0 +1,170 @@
+[
+  {
+    "id": "column.public.agent_conversation.backend",
+    "label": "Add column \"backend\" to \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "backend",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"backend\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "backend"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"backend\"",
+        "sql": "ALTER TABLE \"public\".\"agent_conversation\" ADD COLUMN \"backend\" text DEFAULT 'sdk' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"backend\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "backend"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.agent_conversation.deleted",
+    "label": "Add column \"deleted\" to \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "deleted",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deleted\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "deleted"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deleted\"",
+        "sql": "ALTER TABLE \"public\".\"agent_conversation\" ADD COLUMN \"deleted\" bool DEFAULT false NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deleted\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "deleted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.agent_conversation.effort",
+    "label": "Add column \"effort\" to \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "effort",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"effort\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "effort"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"effort\"",
+        "sql": "ALTER TABLE \"public\".\"agent_conversation\" ADD COLUMN \"effort\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"effort\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "effort"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.agent_conversation.model_id",
+    "label": "Add column \"model_id\" to \"agent_conversation\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "model_id",
+        "table": "agent_conversation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"model_id\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "model_id"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"model_id\"",
+        "sql": "ALTER TABLE \"public\".\"agent_conversation\" ADD COLUMN \"model_id\" text"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"model_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "agent_conversation",
+          "model_id"
+        ]
+      }
+    ]
+  }
+]

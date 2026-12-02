@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { auth, database } from '@/lib/auth/auth'
 import { principalFor, type Principal } from '@/lib/permissions/server'
-import { R } from '@repo/http-contract'
+import { R } from '@repo/contract-http'
 import type { Conversation, Message } from './types'
 import type { PermissionCode } from '@/lib/permissions/catalog'
 import 'server-only'
