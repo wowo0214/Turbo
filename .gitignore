@@ -23,6 +23,8 @@ plans
 .agents/
 .claude/
 CLAUDE.md
+.codex/
+skills-lock.json
 # Local docker service data
 docker/*/data/*
 !docker/*/data/.gitkeep
