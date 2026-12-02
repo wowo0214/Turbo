@@ -40,6 +40,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -47,9 +54,11 @@
                 "cardinality": "1:N",
                 "on": {
                   "localFields": [
+                    "version",
                     "name"
                   ],
                   "targetFields": [
+                    "version",
                     "template"
                   ]
                 },
@@ -66,6 +75,9 @@
                 },
                 "name": {
                   "column": "name"
+                },
+                "version": {
+                  "column": "version"
                 }
               },
               "namespaceId": "public",
@@ -101,6 +113,13 @@
                   "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
+              },
+              "version": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -109,9 +128,11 @@
                 "nullable": false,
                 "on": {
                   "localFields": [
+                    "version",
                     "template"
                   ],
                   "targetFields": [
+                    "version",
                     "name"
                   ]
                 },
@@ -134,6 +155,9 @@
                 },
                 "type": {
                   "column": "type"
+                },
+                "version": {
+                  "column": "version"
                 }
               },
               "namespaceId": "public",
@@ -335,12 +359,22 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [],
               "indexes": [],
               "primaryKey": {
                 "columns": [
+                  "version",
                   "name"
                 ]
               },
@@ -371,17 +405,27 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "version": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "catalog_block_template_name_idx_7eef8b61"
+                    "name": "catalog_block_version_template_name_idx_8a58b873"
                   },
                   "onDelete": "restrict",
                   "onUpdate": "cascade",
                   "source": {
                     "columns": [
+                      "version",
                       "template_name"
                     ],
                     "namespaceId": "public",
@@ -389,6 +433,7 @@
                   },
                   "target": {
                     "columns": [
+                      "version",
                       "name"
                     ],
                     "namespaceId": "public",
@@ -399,10 +444,11 @@
               "indexes": [
                 {
                   "columns": [
+                    "version",
                     "template_name"
                   ],
-                  "name": "catalog_block_template_name_idx_7eef8b61",
-                  "prefix": "catalog_block_template_name_idx",
+                  "name": "catalog_block_version_template_name_idx_8a58b873",
+                  "prefix": "catalog_block_version_template_name_idx",
                   "unique": false
                 }
               ],
@@ -414,6 +460,7 @@
               "uniques": [
                 {
                   "columns": [
+                    "version",
                     "type"
                   ]
                 }
@@ -550,7 +597,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "593a3e73ad631112fc2f3fc4ba6a8fa8ddd4a1e292c864fcb586150cbd6a4c97"
+    "storageHash": "0bb0b8e50828b17dd07c7094f30c5003fd98c35dd6184e957b0cdd1ceb2c4813"
   },
   "capabilities": {
     "postgres": {

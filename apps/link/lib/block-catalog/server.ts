@@ -23,19 +23,30 @@ export function readLocalBlockLibraries() {
     .all()
 }
 
-export async function readLocalBlockCatalog() {
-  const rows = await getCatalogDb()
-    .orm.public.CatalogBlock.include('visualTemplate', (template) =>
-      template.select('name', 'definition'),
-    )
-    .orderBy((block) => block.type.asc())
-    .all()
+export async function readLocalBlockCatalog(requestedVersion?: number) {
+  const orm = getCatalogDb().orm.public
+  const catalog = orm.CatalogBlock
+  const version =
+    requestedVersion ??
+    (
+      await catalog
+        .select('version')
+        .orderBy((block) => block.version.desc())
+        .first()
+    )?.version
+  if (version === undefined) return null
+  const [rows, visualTemplates] = await Promise.all([
+    catalog
+      .where({ version })
+      .select('id', 'type', 'template', 'definition')
+      .orderBy((block) => block.type.asc())
+      .all(),
+    orm.BlockTemplate.where({ version }).select('name', 'definition').all(),
+  ])
 
+  if (!rows.length) return null
   const templates = Object.fromEntries(
-    rows.map(({ template, visualTemplate }) => {
-      if (!visualTemplate) throw new Error(`找不到模块模板 ${template}`)
-      return [visualTemplate.name, visualTemplate.definition]
-    }),
+    visualTemplates.map(({ name, definition }) => [name, definition]),
   )
   const blocks = rows.map(({ id, type, template, definition }) => ({
     ...catalogDefinitionSchema.parse(definition),
@@ -44,5 +55,14 @@ export async function readLocalBlockCatalog() {
     template,
   }))
 
-  return { templates, blocks, memberships }
+  const types = new Set(blocks.map((block) => block.type))
+  return {
+    version,
+    templates,
+    blocks,
+    memberships: memberships.map((group) => ({
+      ...group,
+      blocks: group.blocks.filter((block) => types.has(block.type)),
+    })),
+  }
 }

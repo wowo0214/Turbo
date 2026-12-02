@@ -44,11 +44,11 @@ description: 模型目录与权限体系、本地草稿自动保存与恢复、�
 
 ## 主题与模型文件导入导出
 
-Link 定义了统一的 JSON 文件协议（版本号 `VERSION = 1`），由 `link-file` 模块负责导出下载与上传校验：
+「导出模型」生成单行 `link-model` JSON。`version` 标识文件格式，`catalogVersion` 指定还原模块所用的目录版本。标准模块引用该版本的模块类型，文件记录实例差异、自定义图元、连接端点和折点。相同的端口组和连线样式在文件内复用。
 
-- **文件封装类型**：`readLinkFile` 支持三类 JSON 载荷：仅包含主题配置的 `'link-theme'`、同时包含模型与主题的 `'link-model-and-theme'`，以及原始的 `{ graphModel, config }` 对象。
-- **导出入口**：`downloadLinkTheme` 导出全局画布字体、侧边栏位置及视觉参数；`downloadLinkModel` 导出完整 `ModelContent` 及主题配置。
-- **导入校验**：`parseImportedLinkModel` 使用 Zod 校验模型结构后，调用 `isModelTreeValid`（验证父子层级与 `childrenIds` 一致性）和 `isModelMarkupSafe`（拦截危险 SVG/HTML 节点与事件属性）防止恶意文件注入；`getImportedModelName` 从文件名剥离扩展名并规整默认模型名。
+「导出主题」生成 `link-theme` v1 文件。「导出模型和主题」生成 `link-model-and-theme` v2 文件，包含模板模型与主题。所有 JSON 导出都保留文本值内部的空白。
+
+「上传文件」支持模板模型 JSON、已有的全量 `{ graphModel, config }`、新旧模型与主题组合文件，以及 Simulink 的 `.slx`。导入模板模型时，客户端先读取文件指定的目录版本，展开图元，再执行与全量 JSON 相同的模型校验。若该版本缺失，导入会提示错误。`.slx` 按原有 Simulink 流程打开为临时模型。
 
 ## 悬浮窗层级与任务栏
 

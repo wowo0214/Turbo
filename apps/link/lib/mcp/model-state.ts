@@ -110,6 +110,7 @@ export function registerModelState(
       async ({ query }, signal) => {
         const { blocks } = await fetchBlockResources(
           signal ?? new AbortController().signal,
+          useSubGraphStore.getState().catalogVersion,
         )
         const types = new Map(blocks.map((entry) => [entry.type, entry.block]))
         const search = query.toLowerCase()

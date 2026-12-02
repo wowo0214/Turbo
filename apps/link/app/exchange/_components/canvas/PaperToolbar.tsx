@@ -257,15 +257,19 @@ function PaperToolbar({
     onReturn()
   }
 
-  function handleExportModel(includeTheme = false) {
+  async function handleExportModel(includeTheme = false) {
     if (!graph) return
-    const graphModel = saveEntryGraphModel(graph)
-    const config = useInterpreterStore.getState().config
-    downloadLinkModel(
-      getModelExportName(modelName),
-      { graphModel, config },
-      includeTheme,
-    )
+    try {
+      const graphModel = saveEntryGraphModel(graph)
+      const config = useInterpreterStore.getState().config
+      await downloadLinkModel(
+        getModelExportName(modelName),
+        { graphModel, config },
+        includeTheme,
+      )
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : '模型导出失败')
+    }
   }
 
   function openSaveAsModal(returnAfter: boolean) {

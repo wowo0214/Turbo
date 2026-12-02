@@ -43,15 +43,12 @@ const rules = new Map(
   ),
 )
 
-export function createBlockMetadata(
+export function createBlockTemplate(
   definition: BlockDefinition,
   template: BlockTemplate,
   libraryLabel?: string,
 ) {
   const { type, label, solver, parameters, metadata, view, image } = definition
-  const rule = rules.get(type)
-  if (!rule) throw new Error(`模块端口规则不存在：${type}`)
-
   const attrs: BlockDefinition['view']['attrs'] = {
     ...view.attrs,
     body: template.body,
@@ -73,11 +70,10 @@ export function createBlockMetadata(
     if (parameter.options !== undefined) paramOptions[key] = parameter.options
   }
 
-  return blockSchema.parse({
-    ...view,
+  return {
+    shape: view.shape,
     markup: template.markup,
     attrs,
-    ports: { groups: portGroups[rule.groups], items: rule.items },
     data: {
       ...metadata,
       ...solver,
@@ -87,5 +83,19 @@ export function createBlockMetadata(
       paramLables,
       paramOptions,
     },
+  }
+}
+
+export function createBlockMetadata(
+  definition: BlockDefinition,
+  template: BlockTemplate,
+  libraryLabel?: string,
+) {
+  const rule = rules.get(definition.type)
+  if (!rule) throw new Error(`模块端口规则不存在：${definition.type}`)
+  return blockSchema.parse({
+    ...definition.view,
+    ...createBlockTemplate(definition, template, libraryLabel),
+    ports: { groups: portGroups[rule.groups], items: rule.items },
   })
 }

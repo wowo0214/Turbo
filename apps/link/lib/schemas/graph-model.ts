@@ -117,6 +117,7 @@ const subGraphSchema = z.looseObject({
 
 const subGraphMapSchema = z.record(z.string(), subGraphSchema)
 const storedGraphModelSchema = z.object({
+  catalogVersion: z.number().int().positive().optional(),
   currentGraphId: z.string(),
   rootId: z.string(),
   hideAutomaticModuleNames: z.boolean().default(true),

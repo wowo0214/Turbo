@@ -140,7 +140,10 @@ function ExchangeWorkspace() {
         if (signal.aborted) return
         let blockResources: BlockResources
         try {
-          blockResources = await fetchBlockResources(signal)
+          blockResources = await fetchBlockResources(
+            signal,
+            entry.detail?.graphModel.catalogVersion,
+          )
         } catch (error) {
           if (signal.aborted) return
           controller.abort()

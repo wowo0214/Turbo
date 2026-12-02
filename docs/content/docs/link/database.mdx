@@ -20,8 +20,8 @@ description: Link 数据库架构、表结构定义、数据同步命令与 bloc
 
 | 表名 | 用途 | 关键字段与约束 |
 | :--- | :--- | :--- |
-| `block_template` | AntV X6 节点可复用视觉外观模板 | `name`（String 主键）、`definition`（Json，存 `markup` 与 `body` 样式） |
-| `catalog_block` | 元件库模块定义 | `id`（Uuid 主键）、`type`（唯一）、`template_name`（外键 → `block_template.name`，`ON DELETE RESTRICT`）、`definition`（Json） |
+| `block_template` | AntV X6 节点可复用视觉外观模板 | `(version, name)` 联合主键，`definition` 保存 `markup` 与 `body` 样式 |
+| `catalog_block` | 元件库模块定义 | `id` 为 UUID 主键，`(version, type)` 唯一，`(version, template_name)` 引用同一版本的视觉模板 |
 | `catalog_library` | 元件库分类 / 分组目录 | `id`（Int 主键）、`name`、`owner_id`、`kind`（可空 Int）、`is_public`（Boolean）、`display_order`（Int） |
 | `diagram_model` | 用户画布模型数据 | `id`（自增主键）、`creator_id`、`model_name`（与 `creator_id` 联合唯一）、`graph_model`（Json）、`config`（Json）、`plant_id`（可空 Int）、`is_public`、`description`、`last_update` |
 
@@ -35,13 +35,14 @@ description: Link 数据库架构、表结构定义、数据同步命令与 bloc
   ```powershell
   pnpm --filter @repo/link run catalog:seed
   ```
-- **全量同步目录数据**（读取 `seed.json` 与 `libraries-seed.json`，在事务中 upsert `block_template`、`catalog_block`、`catalog_library`，**不同步** `diagram_model`）：
+- **全量同步目录数据**（发布或校验 `seed.json` 指定的目录版本，并同步 `libraries-seed.json` 中的分类）：
   ```powershell
   pnpm --filter @repo/link run db:sync
   ```
 
-> [!NOTE]
-> `apps/link/lib/block-catalog/extract.mjs` 早期从 MySQL dump（`mdl_block.sql`）提取出 `seed.json`，当前 PostgreSQL 契约已将元件拆分为 `block_template`（视觉模板）和 `catalog_block`（元件定义）两张表。
+Link 运行时从 PostgreSQL catalog 读取元件定义和视觉模板。端口规则直接维护在 `apps/link/lib/block-catalog/port-rules.json`，由前端按元件类型应用。
+
+现有模板和元件随数据库迁移归入 v1。发布改动时提高 `seed.json` 的 `version` 并保留之前的版本。重复同步已发布版本会校验其内容，新内容需要使用新版本号。`GET /api/antvblocks` 返回最新版，传入 `?version=1` 可读取指定版本。
 
 ## `block_template` 的 9 种视觉模板
 

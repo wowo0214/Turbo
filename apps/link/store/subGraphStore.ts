@@ -29,6 +29,7 @@ import type {
  * @description 子系统全局数据 Store
  */
 interface SubGraphStore {
+  catalogVersion?: number
   // 模型名称
   modelName: string
   hideAutomaticModuleNames: boolean
@@ -387,9 +388,15 @@ const useSubGraphStore = create<SubGraphStore>((set, get) => ({
   subGraphs: structuredClone(initialSubGraphs),
 
   exportEntryGraphModel: () => {
-    const { currentGraphId, hideAutomaticModuleNames, subGraphs } = get()
+    const {
+      catalogVersion,
+      currentGraphId,
+      hideAutomaticModuleNames,
+      subGraphs,
+    } = get()
     return withLadderCapabilities(
       zipGraphModelJson({
+        catalogVersion,
         currentGraphId,
         rootId: ROOT_GRAPH_ID,
         hideAutomaticModuleNames,
@@ -636,7 +643,6 @@ function saveEntryGraphModel(graph: Graph) {
   syncGraph(captureCommittedGraph(graph))
   const model = exportEntryGraphModel()
   validateLadderModel(model)
-  console.log(JSON.stringify(model, null, 2))
   return model
 }
 

@@ -377,6 +377,7 @@ function loadEntryGraphModel(model: EntryGraphModel, graph: Graph) {
   rememberEntryIO(graph, model.subGraphs[model.currentGraphId])
 
   useSubGraphStore.setState({
+    catalogVersion: model.catalogVersion,
     currentGraphId: model.currentGraphId,
     currentPathIds: buildPaths(model.subGraphs, model.currentGraphId),
     rootId: ROOT_GRAPH_ID,

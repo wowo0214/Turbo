@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import librariesSeed from '../../lib/block-catalog/libraries-seed.json' with { type: 'json' }
 import seed from '../../lib/block-catalog/seed.json' with { type: 'json' }
@@ -7,6 +8,7 @@ import { getCatalogDb } from './db.ts'
 const viewSchema = z.record(z.string(), z.json())
 const catalog = z
   .object({
+    version: z.int().positive(),
     templates: z.record(z.string(), z.json()),
     metadataDefaults: z.record(z.string(), z.json()).optional(),
     views: z.record(z.string(), viewSchema),
@@ -24,15 +26,22 @@ const catalog = z
   })
   .parse(seed)
 
-const blocks = catalog.blocks.map(({ view, metadata, ...block }) => {
-  if (typeof view === 'string' && !Object.hasOwn(catalog.views, view))
-    throw new Error(`找不到模块 ${block.type} 的视图配置：${view}`)
-  return {
-    ...block,
-    metadata: { ...catalog.metadataDefaults, ...metadata },
-    view: typeof view === 'string' ? catalog.views[view] : view,
-  }
-})
+const { version } = catalog
+const blocks = catalog.blocks.map(
+  ({ type, template, view, metadata, ...block }) => {
+    if (typeof view === 'string' && !Object.hasOwn(catalog.views, view))
+      throw new Error(`找不到模块 ${type} 的视图配置：${view}`)
+    return {
+      type,
+      template,
+      definition: {
+        ...block,
+        metadata: { ...catalog.metadataDefaults, ...metadata },
+        view: typeof view === 'string' ? catalog.views[view] : view,
+      },
+    }
+  },
+)
 
 const blocksOnly = process.argv.includes('--blocks-only')
 const libraries = blocksOnly
@@ -52,22 +61,39 @@ const libraries = blocksOnly
 
 const db = getCatalogDb()
 const templates = Object.entries(catalog.templates)
+const compareByType = (a: { type: string }, b: { type: string }) =>
+  a.type.localeCompare(b.type)
 
 try {
   await db.transaction(async ({ orm }) => {
-    for (const [name, definition] of templates) {
-      await orm.public.BlockTemplate.upsert({
-        create: { name, definition },
-        update: { definition },
-      })
-    }
-
-    for (const { type, template, ...definition } of blocks) {
-      await orm.public.CatalogBlock.upsert({
-        conflictOn: { type },
-        create: { type, template, definition },
-        update: { template, definition },
-      })
+    const publishedTemplates = await orm.public.BlockTemplate.where({ version })
+      .select('name', 'definition')
+      .all()
+    const publishedBlocks = await orm.public.CatalogBlock.where({ version })
+      .select('type', 'template', 'definition')
+      .all()
+    if (publishedTemplates.length || publishedBlocks.length) {
+      const definitions = Object.fromEntries(
+        publishedTemplates.map(({ name, definition }) => [name, definition]),
+      )
+      if (
+        !isDeepStrictEqual(definitions, catalog.templates) ||
+        !isDeepStrictEqual(
+          publishedBlocks.sort(compareByType),
+          blocks.sort(compareByType),
+        )
+      ) {
+        throw new Error(
+          `模块库 v${version} 已发布，请提高 seed.json 的 version 后再发布修改。`,
+        )
+      }
+    } else {
+      for (const [name, definition] of templates) {
+        await orm.public.BlockTemplate.create({ version, name, definition })
+      }
+      for (const block of blocks) {
+        await orm.public.CatalogBlock.create({ version, ...block })
+      }
     }
 
     for (const lib of libraries) {
@@ -86,8 +112,8 @@ try {
 
   console.log(
     blocksOnly
-      ? `已导入 ${templates.length} 个模板、${blocks.length} 个模块`
-      : `已同步 ${templates.length} 个模板、${blocks.length} 个模块、${libraries.length} 个分类库`,
+      ? `模块库 v${version} 已就绪：${templates.length} 个模板、${blocks.length} 个模块`
+      : `模块库 v${version} 已就绪：${templates.length} 个模板、${blocks.length} 个模块；已同步 ${libraries.length} 个分类库`,
   )
 } finally {
   await db.close()
