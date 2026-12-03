@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "templates": {
     "rect": {
       "markup": [
@@ -1000,7 +1000,7 @@
           "label": "Gain"
         },
         "Multiplication": {
-          "default": "Element-wise(K.*u)",
+          "default": "Element-wise(.*)",
           "label": "Multiplication",
           "options": [
             "Element-wise(.*)",
@@ -2527,8 +2527,7 @@
             "<",
             "==",
             ">=",
-            ">",
-            "<"
+            ">"
           ]
         }
       },
@@ -3211,7 +3210,7 @@
       },
       "parameters": {
         "Parity": {
-          "default": "None",
+          "default": "none",
           "label": "parity",
           "options": [
             "none",
@@ -3224,7 +3223,7 @@
           "label": "baudrate"
         },
         "DataBits": {
-          "default": "1",
+          "default": "8",
           "label": "databits",
           "options": [
             "8",
