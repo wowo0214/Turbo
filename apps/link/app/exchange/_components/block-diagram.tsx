@@ -94,9 +94,9 @@ function DiagramWorkspace({
   const { message } = AntdApp.useApp()
   const paperContainerRef = useRef<HTMLDivElement>(null)
   const [stencilReady, setStencilReady] = useState(false)
-  const [choice, setRecoveryChoice] = useState<
-    'database' | 'autosave' | 'discard' | null
-  >(null)
+  const [choice, setRecoveryChoice] = useState<'database' | 'autosave' | null>(
+    null,
+  )
   const restoredContent = choice === 'autosave' ? recovery?.content : undefined
   const displayedModel = restoredContent?.graphModel ?? initialModel
   const displayedConfig = restoredContent?.config ?? initialConfig
@@ -174,8 +174,7 @@ function DiagramWorkspace({
     modelId,
     databaseRevision: lastUpdate,
     revision: choice === 'autosave' ? recovery?.baseRevision : lastUpdate,
-    observedDraft: choice === 'discard' ? undefined : (recovery ?? undefined),
-    recovered: choice === 'autosave',
+    observedDraft: choice === 'autosave' ? (recovery ?? undefined) : undefined,
   })
   useEffect(() => {
     if (workspaceStage === 'ready') onReady()
@@ -186,10 +185,10 @@ function DiagramWorkspace({
       return registerModelState(graph, modelId, modelName, canPersist)
   }, [visible, workspaceStage, recoveryPending, modelId, modelName, canPersist])
 
-  function chooseRecovery(source: 'database' | 'autosave' | 'discard') {
+  function chooseRecovery(source: 'database' | 'autosave') {
     if (!recovery) return
     try {
-      if (source === 'discard') {
+      if (source === 'database') {
         const userId = useNcslabContextStore.getState().context?.user.id
         if (userId == null) throw new Error('缺少用户上下文')
         removeModelAutosave(userId, modelId, recovery.id)

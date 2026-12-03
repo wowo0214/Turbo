@@ -2,11 +2,14 @@ import { StringExt } from '@antv/x6'
 import { isEqual } from 'lodash-es'
 import { z } from 'zod'
 import { modelContentSchema } from '@/lib/schemas/graph-model'
+import { useConfigStore } from '@/store/configStore'
 import { isSameGraphModel } from '@/store/subGraphStore'
 import type {
   DiagramModelDetail,
   ModelContent,
 } from '@/lib/schemas/graph-model'
+
+export const LOCAL_DRAFT_DELAY_MS = 800
 
 const draftSchema = z.object({
   id: z.string(),
@@ -55,7 +58,11 @@ export function removeModelAutosave(
   draftId: string,
 ) {
   const key = autosaveKey(userId, modelId)
-  if (readDraft(key)?.id === draftId) localStorage.removeItem(key)
+  const current = readDraft(key)
+  if (!current) return
+  if (current.id !== draftId)
+    throw new Error('另一个窗口已更新草稿，请重新打开模型后选择')
+  localStorage.removeItem(key)
 }
 
 export function getModelRecovery(
@@ -103,7 +110,6 @@ export function startModelDraftSession({
   revision,
   databaseRevision = revision,
   observedDraft,
-  recovered,
   readCanvas,
   onError,
 }: {
@@ -112,15 +118,12 @@ export function startModelDraftSession({
   revision: string
   databaseRevision?: string
   observedDraft?: ModelAutosaveInfo
-  recovered: boolean
   readCanvas: () => { content: ModelContent; dirty: boolean }
   onError: (error: unknown) => void
 }) {
   const key = autosaveKey(userId, modelId)
   let expectedId = observedDraft?.id
-  // 加载数据库版本后，放弃本次编辑时恢复原草稿。
-  let preservedDraft = recovered ? undefined : observedDraft
-  let ownsDraft = recovered
+  let ownsDraft = observedDraft != null
   let pendingSubmission: ModelContent | null = null
 
   function updateDraft(content: ModelContent | null) {
@@ -129,18 +132,8 @@ export function startModelDraftSession({
       throw new Error('另一个窗口已更新这个模型的本地草稿')
     }
     if (!content) {
-      if (preservedDraft) {
-        if (current?.id !== preservedDraft.id) {
-          const { id, baseRevision, savedAt, content } = preservedDraft
-          localStorage.setItem(
-            key,
-            JSON.stringify({ id, baseRevision, savedAt, content }),
-          )
-        }
-      } else if (current) {
-        localStorage.removeItem(key)
-      }
-      expectedId = preservedDraft?.id
+      if (current) localStorage.removeItem(key)
+      expectedId = undefined
       ownsDraft = false
       return
     }
@@ -181,7 +174,11 @@ export function startModelDraftSession({
     },
     modelId,
     flush() {
-      if (activeDraft !== session) return
+      if (
+        activeDraft !== session ||
+        !useConfigStore.getState().localDraftAutosaveEnabled
+      )
+        return
       try {
         syncDraft()
       } catch (error) {
@@ -203,18 +200,21 @@ export function startModelDraftSession({
     saved(committedRevision, submitted) {
       databaseRevision = committedRevision
       revision = committedRevision
-      preservedDraft = undefined
       pendingSubmission = null
       if (activeDraft === session) {
+        if (!useConfigStore.getState().localDraftAutosaveEnabled) {
+          if (ownsDraft) updateDraft(null)
+          return
+        }
         syncDraft(true)
         return
       }
       // 离开画布后只处理当前会话留下的草稿。
       const current = readDraft(key)
       if (!current || current.id !== expectedId || !ownsDraft) return
-      updateDraft(
-        isSameModelContent(current.content, submitted) ? null : current.content,
-      )
+      if (isSameModelContent(current.content, submitted)) updateDraft(null)
+      else if (useConfigStore.getState().localDraftAutosaveEnabled)
+        updateDraft(current.content)
     },
     discard() {
       updateDraft(null)

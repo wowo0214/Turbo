@@ -28,7 +28,7 @@ description: 模型目录与权限体系、本地草稿自动保存与恢复、�
 - **存储键格式**：本地草稿以 `'antv-link:autosave:v2:<encodeURIComponent(userId)>:<encodeURIComponent(modelId)>'` 写入 `localStorage`，并通过 `draftSchema` 校验 `{ id, baseRevision, savedAt, content }` 结构（解析失败时自动清理损坏键值）。
 - **防抖与即时刷盘**：`useModelAutosave` 监听 `useSubGraphStore` 的图数据/图层/名称可见性与 `useInterpreterStore` 配置变化，以 `800ms` 防抖执行 `session.flush()`；当 `isDirty` 变为 `false`、`recovered` 首次落地、`visibilitychange` 进入 `'hidden'` 状态或触发 `pagehide` 时立即同步刷新草稿。
 - **打开恢复校验**：打开模型时调用 `getModelRecovery(userId, detail)`，若发现本地草稿但 `isSameModelContent(draft.content, detail)` 为 `true`（与数据库版本等价），则调用 `removeModelAutosave` 自动删除冗余草稿，不打扰用户；否则弹出 `ModelRecoveryDialog` 供用户选择恢复草稿或加载服务器版本。
-- **保留与放弃逻辑**：若用户选择暂不恢复而加载数据库版本（`recovered === false`），原草稿被记录在 `preservedDraft` 中；若用户未产生实际新修改便离开，且原草稿未被覆盖，退出时会恢复保留原有的本地草稿。
+- 在「设置 → 性能」中可切换「自动保存本地草稿」，默认开启。选择「加载数据库版本」会删除弹窗中的草稿，选择「恢复本地草稿」会加载草稿继续编辑。
 - **多窗口冲突检测**：`updateDraft` 在写入或清理前校验 `localStorage` 中现有草稿的 `id` 是否与当前会话期望的 `expectedId` 一致；若不一致且存在有效草稿，则抛出 `'另一个窗口已更新这个模型的本地草稿'`，并在 UI 中仅提醒一次以避免静默覆盖他人编辑。
 - **保存竞态协调**：保存远端前调用 `session.beginSave(submitted)` 在 `pendingModelSaves` 中登记 `Promise`，完成后触发 `session.saved(revision, submitted)` 更新基准版本并清理已落盘草稿（若保存期间用户继续产生新改动，则只更新草稿而不删除）。
 

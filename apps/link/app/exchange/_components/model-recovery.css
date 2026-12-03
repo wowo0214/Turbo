@@ -117,10 +117,6 @@
   flex-shrink: 0;
 }
 
-.model-recovery-discard {
-  margin-top: 20px;
-}
-
 @media (max-width: 480px) {
   .model-recovery-options {
     grid-template-columns: 1fr;
