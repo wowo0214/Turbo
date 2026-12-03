@@ -1,8 +1,10 @@
 import { Graph, Stencil } from '@antv/x6'
+import { message } from 'antd'
 import { debounce } from 'lodash-es'
 import { shallow } from 'zustand/shallow'
 import { MIN_RESIZABLE_WIDTH, STENCIL_GROUP_PADDING } from '@/assets/constant'
 import { createCommonService } from '@/lib/common'
+import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
 import {
   clearEdgeInsertionPreview,
   updateEdgeInsertionPreview,
@@ -374,6 +376,11 @@ function createStencilService() {
           leftPortOffset,
         )
         return res
+      },
+      validateNode(node) {
+        const errors = blockParameterErrors(node.getData<BlockData>())
+        if (errors.length) void message.error(errors.join('；'))
+        return !errors.length
       },
       getDropNode(draggingNode, { sourceNode, targetGraph }) {
         const res = draggingNode.clone()

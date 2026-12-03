@@ -57,7 +57,6 @@ export const ImageNode: NodeMetadata = {
   data: {
     title: 'Image',
     blockType: 'ImageNode',
-    level: 10,
   },
 }
 

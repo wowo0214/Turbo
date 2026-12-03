@@ -10,8 +10,7 @@ import {
   startNcslabContextBridge,
   useNcslabContextStore,
 } from '@/lib/ncslab-context'
-import { DEFAULT_INTERPRETER_CONFIG } from '@/store/interpreterStore'
-import ExchangeDiagram, { SLX_IMPORT_KEY } from './exchange-diagram'
+import ExchangeDiagram from './exchange-diagram'
 import type { ModelAutosaveInfo } from '@/lib/model-autosave'
 import type { DiagramModelDetail } from '@/lib/schemas/graph-model'
 import './ExchangeWorkspace.css'
@@ -32,20 +31,11 @@ type OpenModel = {
 type ModelTarget = {
   id: DiagramModelDetail['id']
   openingKey?: string
-  file?: File
 }
 type CatalogLoadFailure = { target: ModelTarget; message: string }
 
-function readHistoryTarget(
-  state: unknown,
-  preview?: ModelTarget | null,
-): ModelTarget | null {
+function readHistoryTarget(state: unknown): ModelTarget | null {
   if (!state || typeof state !== 'object') return null
-  if ('linkSlxPreviewId' in state) {
-    return preview && preview.id === state.linkSlxPreviewId
-      ? { ...preview }
-      : null
-  }
   if (!('linkModelId' in state)) return null
   const id = state.linkModelId
   return typeof id === 'number' || typeof id === 'string' ? { id } : null
@@ -53,21 +43,6 @@ function readHistoryTarget(
 
 function catalogErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : '请稍后重试'
-}
-
-async function readModelTarget(
-  target: ModelTarget,
-  userId: number | string,
-  signal: AbortSignal,
-) {
-  if (target.file) {
-    const { readSlxModel } = await import('@/lib/slx/read-model')
-    signal.throwIfAborted()
-    return { file: target.file, slx: await readSlxModel(target.file) }
-  }
-  await pendingModelSave(userId, target.id)
-  signal.throwIfAborted()
-  return { detail: await getDiagramModel(target.id, signal) }
 }
 
 function ExchangeWorkspace() {
@@ -82,7 +57,6 @@ function ExchangeWorkspace() {
     useState<CatalogLoadFailure | null>(null)
   const [directoryVersion, setDirectoryVersion] = useState(0)
   const pendingLoad = useRef<AbortController | null>(null)
-  const slxPreview = useRef<ModelTarget | null>(null)
   const model =
     opened && opened.target === target && opened.userId === userId
       ? opened
@@ -101,7 +75,7 @@ function ExchangeWorkspace() {
   }
 
   const navigateFromHistory = useEffectEvent(() =>
-    navigateTo(readHistoryTarget(window.history.state, slxPreview.current)),
+    navigateTo(readHistoryTarget(window.history.state)),
   )
 
   useEffect(startNcslabContextBridge, [])
@@ -113,7 +87,6 @@ function ExchangeWorkspace() {
     const stopWatchingUser = useNcslabContextStore.subscribe(
       (state, previous) => {
         if (state.context?.user.id !== previous.context?.user.id) {
-          slxPreview.current = null
           restoreFromHistory()
         }
       },
@@ -136,13 +109,15 @@ function ExchangeWorkspace() {
 
     async function openModel(target: ModelTarget, userId: number | string) {
       try {
-        const entry = await readModelTarget(target, userId, signal)
+        await pendingModelSave(userId, target.id)
+        signal.throwIfAborted()
+        const detail = await getDiagramModel(target.id, signal)
         if (signal.aborted) return
         let blockResources: BlockResources
         try {
           blockResources = await fetchBlockResources(
             signal,
-            entry.detail?.graphModel.catalogVersion,
+            detail.graphModel.catalogVersion,
           )
         } catch (error) {
           if (signal.aborted) return
@@ -155,54 +130,6 @@ function ExchangeWorkspace() {
         }
         if (signal.aborted) return
 
-        if (entry.file) {
-          const { buildSlxModel } = await import('@/lib/slx/build-model')
-          signal.throwIfAborted()
-          const { graphModel, skippedBlocks, skippedEdges } = buildSlxModel(
-            entry.slx,
-            blockResources,
-          )
-          const cells = Object.values(graphModel.subGraphs).flatMap(
-            (subGraph) => subGraph.graphJson.cells,
-          )
-          const edgeCount = cells.filter((cell) => cell.shape === 'edge').length
-          const blockCount = cells.length - edgeCount
-          if (!blockCount) {
-            const names = skippedBlocks.slice(0, 5).join('、')
-            throw new Error(
-              names
-                ? `SLX 文件没有可导入的模块：${names}`
-                : 'SLX 文件没有可导入的模块',
-            )
-          }
-
-          setOpened({
-            target,
-            userId,
-            detail: {
-              id: target.id,
-              modelName: `${entry.file.name.replace(/\.slx$/i, '')}（临时）`,
-              description: '',
-              creatorId: userId,
-              visibility: 'public',
-              lastUpdate: '',
-              graphModel,
-              config: { ...DEFAULT_INTERPRETER_CONFIG, ...entry.slx.solver },
-            },
-            recovery: null,
-            blockResources,
-            signal,
-          })
-          const result = `已临时导入 ${blockCount} 个模块和 ${edgeCount} 条连线`
-          if (skippedBlocks.length || skippedEdges) {
-            const names = skippedBlocks.slice(0, 5).join('、')
-            const skipped = `${skippedBlocks.length} 个模块${names ? `（${names}${skippedBlocks.length > 5 ? '等' : ''}）` : ''}、${skippedEdges} 条连线`
-            void messageApi.warning(`${result}，跳过 ${skipped}`)
-          } else void messageApi.success(result)
-          return
-        }
-
-        const { detail } = entry
         let recovery: ModelAutosaveInfo | null = null
         try {
           if (String(detail.creatorId) === String(userId)) {
@@ -240,17 +167,6 @@ function ExchangeWorkspace() {
     setDirectoryVersion((version) => version + 1)
   }
 
-  function importSlx(file: File) {
-    const preview = {
-      id: `slx-${crypto.randomUUID()}`,
-      openingKey: SLX_IMPORT_KEY,
-      file,
-    }
-    slxPreview.current = preview
-    window.history.pushState({ linkSlxPreviewId: preview.id }, '')
-    navigateTo(preview)
-  }
-
   return (
     <LinkThemeProvider>
       {messageHolder}
@@ -276,7 +192,6 @@ function ExchangeWorkspace() {
             directoryVersion={directoryVersion}
             onReload={refreshDirectory}
             onOpenModel={selectModel}
-            onImportSlx={importSlx}
           />
         </div>
         {model && (
@@ -291,7 +206,6 @@ function ExchangeWorkspace() {
               recovery={model.recovery}
               lastUpdate={model.detail.lastUpdate}
               canPersist={
-                !model.target.file &&
                 String(model.detail.creatorId) === String(model.userId)
               }
               blockResources={model.blockResources}

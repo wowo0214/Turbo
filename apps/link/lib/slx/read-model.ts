@@ -23,7 +23,6 @@ const FIXED_SOLVERS = new Set([
   'ode14x',
 ])
 
-type SlxPoint = { x: number; y: number }
 type SlxParameters = Record<string, string>
 type SlxDefaults = {
   block: SlxParameters
@@ -36,7 +35,6 @@ type SlxBlock = {
   name: string
   sourceBlock?: string
   portNumber?: number
-  position: (SlxPoint & { width?: number; height?: number }) | null
   parameters: SlxParameters
   rotation?: number
   flip?: boolean
@@ -44,7 +42,7 @@ type SlxBlock = {
 }
 
 type SlxEndpoint = { sid: string; port: number }
-type SlxEdge = { source: SlxEndpoint; target: SlxEndpoint; points?: SlxPoint[] }
+type SlxEdge = { source: SlxEndpoint; target: SlxEndpoint }
 type SlxModel = {
   blocks: SlxBlock[]
   edges: SlxEdge[]
@@ -211,50 +209,6 @@ function resolveSystem(
   return externalSystem
 }
 
-function readCoordinates(value: string, count: number) {
-  const coordinates = value.trim().split(/\s*,\s*|\s+/)
-  if (coordinates.length !== count) return
-  const values = coordinates.map((coordinate) =>
-    coordinate ? Number(coordinate) : NaN,
-  )
-  return values.every(Number.isFinite) ? values : undefined
-}
-
-function readPosition(value: string | undefined): SlxBlock['position'] {
-  const rectangle = value?.match(/^\[\s*(.*?)\s*\]$/s)?.[1]
-  if (!rectangle) return null
-  const coordinates = readCoordinates(rectangle, 4)
-  if (!coordinates) return null
-  const [x, y, right, bottom] = coordinates
-  const width = right - x
-  const height = bottom - y
-  return {
-    x,
-    y,
-    ...(Number.isFinite(width) && width > 0 && { width }),
-    ...(Number.isFinite(height) && height > 0 && { height }),
-  }
-}
-
-function readPoints(
-  value: string | undefined,
-  inherited: SlxPoint[],
-): SlxPoint[] {
-  const matrix = value?.match(/^\[\s*(.*?)\s*\]$/s)?.[1]
-  if (!matrix) return inherited
-  const points = [...inherited]
-  let { x, y } = inherited.at(-1) ?? { x: 0, y: 0 }
-  for (const row of matrix.split(';')) {
-    const offset = readCoordinates(row, 2)
-    if (!offset) return inherited
-    x += offset[0]
-    y += offset[1]
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return inherited
-    points.push({ x, y })
-  }
-  return points
-}
-
 function readEndpoint(
   value: string | undefined,
   direction: 'out' | 'in',
@@ -317,7 +271,6 @@ function readSystem(
       ...(portNumber !== undefined &&
         Number.isSafeInteger(portNumber) &&
         portNumber > 0 && { portNumber }),
-      position: readPosition(properties.Position),
       parameters,
       ...(Number.isFinite(rotation) && { rotation }),
       ...((mirror === 'on' || mirror === 'off') && { flip: mirror === 'on' }),
@@ -337,22 +290,20 @@ function readSystem(
   let skippedEdges = 0
   for (const line of lines) {
     const source = readEndpoint(property(line, 'Src'), 'out', blockIds)
-    const pending = [{ segment: line, inherited: [] as SlxPoint[] }]
+    const pending = [line]
     while (pending.length) {
-      const { segment, inherited } = pending.pop()!
-      const points = readPoints(property(segment, 'Points'), inherited)
+      const segment = pending.pop()!
       const branches = Array.from(segment.children).filter(
         (item) => item.localName === 'Branch',
       )
       const dst = property(segment, 'Dst')
       if (dst !== undefined || branches.length === 0) {
         const target = readEndpoint(dst, 'in', blockIds)
-        if (source && target)
-          edges.push({ source, target, ...(points.length && { points }) })
+        if (source && target) edges.push({ source, target })
         else skippedEdges += 1
       }
       for (const branch of branches.reverse()) {
-        pending.push({ segment: branch, inherited: points })
+        pending.push(branch)
       }
     }
   }

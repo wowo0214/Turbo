@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import librariesSeed from '../../lib/block-catalog/libraries-seed.json' with { type: 'json' }
 import seed from '../../lib/block-catalog/seed.json' with { type: 'json' }
+import { enumParameterError } from '../../lib/graph/block-parameter-rules.ts'
 import { catalogParametersSchema } from '../../lib/schemas/stencil.ts'
 import { getCatalogDb } from './db.ts'
 
@@ -10,7 +11,6 @@ const catalog = z
   .object({
     version: z.int().positive(),
     templates: z.record(z.string(), z.json()),
-    metadataDefaults: z.record(z.string(), z.json()).optional(),
     views: z.record(z.string(), viewSchema),
     blocks: z.array(
       z
@@ -24,24 +24,39 @@ const catalog = z
         .catchall(z.json()),
     ),
   })
+  .superRefine(({ blocks }, ctx) => {
+    for (const [index, block] of blocks.entries()) {
+      for (const [key, parameter] of Object.entries(block.parameters)) {
+        if (parameter.default === undefined || !parameter.options) continue
+        const message = enumParameterError(
+          `${block.type}.${key}`,
+          parameter.default,
+          parameter.options,
+        )
+        if (message)
+          ctx.addIssue({
+            code: 'custom',
+            path: ['blocks', index, 'parameters', key, 'default'],
+            message,
+          })
+      }
+    }
+  })
   .parse(seed)
 
 const { version } = catalog
-const blocks = catalog.blocks.map(
-  ({ type, template, view, metadata, ...block }) => {
-    if (typeof view === 'string' && !Object.hasOwn(catalog.views, view))
-      throw new Error(`找不到模块 ${type} 的视图配置：${view}`)
-    return {
-      type,
-      template,
-      definition: {
-        ...block,
-        metadata: { ...catalog.metadataDefaults, ...metadata },
-        view: typeof view === 'string' ? catalog.views[view] : view,
-      },
-    }
-  },
-)
+const blocks = catalog.blocks.map(({ type, template, view, ...block }) => {
+  if (typeof view === 'string' && !Object.hasOwn(catalog.views, view))
+    throw new Error(`找不到模块 ${type} 的视图配置：${view}`)
+  return {
+    type,
+    template,
+    definition: {
+      ...block,
+      view: typeof view === 'string' ? catalog.views[view] : view,
+    },
+  }
+})
 
 const blocksOnly = process.argv.includes('--blocks-only')
 const libraries = blocksOnly

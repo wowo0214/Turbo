@@ -12,7 +12,11 @@ import type { Graph } from '@antv/x6'
 
 const arranging = new WeakSet<Graph>()
 
-async function arrangeGraph(graph: Graph, method: ArrangeMethod) {
+async function arrangeGraph(
+  graph: Graph,
+  method: ArrangeMethod,
+  { animate = true } = {},
+) {
   if (graph.disposed || arranging.has(graph)) return false
   const nodes = graph.getNodes()
   if (!nodes.length) return false
@@ -59,7 +63,8 @@ async function arrangeGraph(graph: Graph, method: ArrangeMethod) {
     } finally {
       graph.stopBatch('auto-arrange')
     }
-    const animationCompleted = await animateAutoArrange(graph, offsets)
+    const animationCompleted =
+      !animate || (await animateAutoArrange(graph, offsets))
     return (
       animationCompleted &&
       !graph.disposed &&

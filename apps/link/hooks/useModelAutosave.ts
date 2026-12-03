@@ -14,12 +14,14 @@ export function useModelAutosave({
   active,
   modelId,
   revision,
+  databaseRevision,
   observedDraft,
   recovered,
 }: {
   active: boolean
   modelId?: number | string
   revision?: string
+  databaseRevision: string
   observedDraft?: ModelAutosaveInfo
   recovered: boolean
 }) {
@@ -43,6 +45,7 @@ export function useModelAutosave({
       userId,
       modelId,
       revision,
+      databaseRevision,
       observedDraft,
       recovered,
       readCanvas() {
@@ -105,5 +108,14 @@ export function useModelAutosave({
       window.removeEventListener('pagehide', flush)
       draft.release()
     }
-  }, [active, graph, modelId, userId, revision, observedDraft, recovered])
+  }, [
+    active,
+    graph,
+    modelId,
+    userId,
+    revision,
+    databaseRevision,
+    observedDraft,
+    recovered,
+  ])
 }

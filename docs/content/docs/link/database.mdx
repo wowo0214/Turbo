@@ -40,7 +40,7 @@ description: Link 数据库架构、表结构定义、数据同步命令与 bloc
   pnpm --filter @repo/link run db:sync
   ```
 
-Link 运行时从 PostgreSQL catalog 读取元件定义和视觉模板。端口规则直接维护在 `apps/link/lib/block-catalog/port-rules.json`，由前端按元件类型应用。
+Link 运行时从 PostgreSQL catalog 读取元件定义和视觉模板。端口分组、端口列表和外观直接维护在 `apps/link/lib/block-catalog/block-port.json`，由前端按元件类型应用。
 
 现有模板和元件随数据库迁移归入 v1。发布改动时提高 `seed.json` 的 `version` 并保留之前的版本。重复同步已发布版本会校验其内容，新内容需要使用新版本号。`GET /api/antvblocks` 返回最新版，传入 `?version=1` 可读取指定版本。
 

@@ -121,7 +121,11 @@ function PaperToolbar({
     saveInFlight.current = true
     setSaving(true)
     try {
-      const revision = await saveModel({ modelId, ...submitted })
+      const revision = await saveModel({
+        modelId,
+        ...submitted,
+        expectedRevision: draft.databaseRevision,
+      })
       onModelSaved()
       const stillEditing = getActiveModelDraft() === draft
       if (stillEditing) {

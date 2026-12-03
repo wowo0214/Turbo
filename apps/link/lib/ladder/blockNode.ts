@@ -87,7 +87,6 @@ export function createLadderNode(ladder = createLadderBlockData()): Block {
       title: 'LAD Controller',
       srcBlock: 'logic/LadderController',
       description: '梯形图控制器 · 双击编辑；输入输出为 0/1 标量',
-      level: 10,
       paramValues: {},
       ladder: structuredClone(ladder),
     },

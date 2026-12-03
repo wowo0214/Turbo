@@ -39,7 +39,6 @@ export const AnnotationNode: NodeMetadata = {
   data: {
     title: 'Annotation',
     blockType: 'Annotation',
-    level: 10,
   },
 }
 

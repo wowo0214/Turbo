@@ -1,19 +1,18 @@
-import { Edge, Polyline } from '@antv/x6'
-import { fallbackEdgeToManhattan, getPortRouteGeometry } from 'libavoid-js/x6'
-import { ROOT_GRAPH_ID } from '@/assets/constant'
+import { Graph, Edge } from '@antv/x6'
+import {
+  EDGE_TARGET_CP_OFFSET,
+  GRAPH_PAGE_HEIGHT,
+  GRAPH_PAGE_WIDTH,
+  ROOT_GRAPH_ID,
+} from '@/assets/constant'
 import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
 import { createCommonService } from '@/lib/common'
+import { arrangeGraph, type ArrangeMethod } from '@/lib/graph/auto-arrange'
+import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
 import { setModuleLabelVisibility } from '@/lib/graph/module-label-visibility'
 import { isIONode, withSyncedSubsystemPorts } from '@/lib/graph/subsystem'
 import { createInteractiveService } from '@/lib/interaction/interactive'
-import {
-  branchJoin,
-  branchProbe,
-  orderSignalRoutes,
-  orthogonalPath,
-  sharedWaypoints,
-} from './branch-routing'
-import { applySlxOrientation, layoutSlxNodes } from './layout'
+import { applySlxOrientation } from './layout'
 import type { SlxBlock, SlxModel } from './read-model'
 import type { BlockResource, BlockResources } from '@/lib/client/blocks'
 import type { EntryGraphModel, SubGraphMap } from '@/lib/schemas/graph-model'
@@ -39,10 +38,8 @@ type SubsystemIO = Record<
 >
 type ImportedNode = {
   node: Node
-  position?: NonNullable<SlxBlock['position']>
   io?: SubsystemIO
 }
-type Point = { x: number; y: number }
 
 function normalizeType(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -96,12 +93,14 @@ function createImportedNode(
   template: Block,
   name: string,
   parameters: SlxBlock['parameters'],
+  issues: string[],
 ) {
   const metadata = structuredClone(template)
   const { blockType, paramValues } = metadata.data
   for (const key of Object.keys(paramValues)) {
     const value = parameters[key]
     if (value === undefined) continue
+    paramValues[key] = value
     if (key === 'Inputs' && blockType === 'Product' && /^\d+$/.test(value)) {
       const count = Number(value)
       if (count >= 1 && count <= 400) paramValues[key] = '*'.repeat(count)
@@ -117,48 +116,23 @@ function createImportedNode(
         Number(signs) <= 400
       )
         paramValues[key] = '+'.repeat(Number(signs))
-    } else {
-      paramValues[key] = value
     }
+  }
+  if (
+    blockType === 'Gain' &&
+    paramValues.Multiplication === 'Element-wise(K.*u)'
+  ) {
+    paramValues.Multiplication = 'Element-wise(.*)'
+  }
+  const errors = blockParameterErrors(metadata.data)
+  if (errors.length) {
+    for (const error of errors) issues.push(`${name}：${error}`)
+    return
   }
   const node = createCatalogNode(metadata)
   prepareCatalogNodeForPlacement(node)
   node.attr('label/text', name)
   return node
-}
-
-function squareWaveParameters(block: SlxBlock) {
-  if (normalizeType(block.type) !== 'signalgenerator') return
-  const {
-    WaveForm,
-    Units = 'Hertz',
-    TimeSource,
-    Frequency,
-    Amplitude = '1',
-  } = block.parameters
-  if (
-    WaveForm?.toLowerCase() !== 'square' ||
-    (TimeSource && TimeSource.toLowerCase() !== 'use simulation time')
-  )
-    return
-  const frequency = Number(Frequency)
-  const period = (Units.toLowerCase() === 'hertz' ? 1 : 2 * Math.PI) / frequency
-  const amplitude = Number(Amplitude)
-  if (
-    !Number.isFinite(period) ||
-    period <= 0 ||
-    !Number.isFinite(2 * amplitude)
-  )
-    return
-  return {
-    pulse: {
-      Period: String(period),
-      PulseWidth: '50',
-      Amplitude: String(2 * amplitude),
-      PhaseDelay: String(period / 2),
-    },
-    bias: { Bias: String(-amplitude) },
-  }
 }
 
 function findPort(
@@ -177,38 +151,15 @@ function findPort(
     )[index]?.id
 }
 
-function sourceRouteOrigin(
-  { node, position }: ImportedNode,
-  point: Point,
-  scale: number,
-) {
-  if (!position?.width || !position.height) return point
-  const { x, y, width, height } = node.getBBox().bbox(node.getAngle())
-  return {
-    x: x + width / 2 + ((point.x - x) / width - 0.5) * position.width * scale,
-    y:
-      y + height / 2 + ((point.y - y) / height - 0.5) * position.height * scale,
-  }
-}
-
 function buildLayerEdges(
   edges: SlxModel['edges'],
   nodes: Map<string, ImportedNode>,
   cells: SubGraphMap[string]['graphJson']['cells'],
-  scale: number,
 ) {
   let skippedEdges = 0
-  const trunks = new Map<
-    string,
-    { edge: Edge; points: Point[]; path?: Point[] }[]
-  >()
+  const trunks = new Map<string, Edge>()
   const occupiedInputs = new Set<string>()
-  const signals = Map.groupBy(
-    edges,
-    ({ source }) => `${source.sid}:${source.port}`,
-  )
-  const routesInOrder = Array.from(signals.values()).flatMap(orderSignalRoutes)
-  for (const { source, target, points = [] } of routesInOrder) {
+  for (const { source, target } of edges) {
     const sourceNode = nodes.get(source.sid)
     const targetNode = nodes.get(target.sid)
     const sourcePort = findPort(sourceNode, 'out', source.port)
@@ -226,59 +177,13 @@ function buildLayerEdges(
     }
 
     const sourceKey = `${source.sid}:${source.port}`
-    const routes = trunks.get(sourceKey) ?? []
-    let trunk = routes[0]
-    let shared = 0
-    for (const route of routes) {
-      const prefix = sharedWaypoints(points, route.points)
-      if (prefix > shared) {
-        trunk = route
-        shared = prefix
-      }
-    }
-    const sourceGeometry = getPortRouteGeometry(sourceNode.node, sourcePort)
-    const targetGeometry = getPortRouteGeometry(targetNode.node, targetPort)
-    const sourcePoint = sourceGeometry?.point
-    const origin =
-      sourcePoint && sourceRouteOrigin(sourceNode, sourcePoint, scale)
-    const project = (point: Point) => ({
-      x: (origin?.x ?? 0) + point.x * scale,
-      y: (origin?.y ?? 0) + point.y * scale,
-    })
-    const bends = points.slice(shared).map(project)
-    const split =
-      shared && sourcePoint ? project(points[shared - 1]) : undefined
-    const join =
-      trunk?.path && targetGeometry
-        ? branchJoin(trunk.path, targetGeometry, split, bends.length === 0)
-        : undefined
-    const start = trunk ? join : sourcePoint
-    const hasFanout = (signals.get(sourceKey)?.length ?? 0) > 1
-    const path =
-      hasFanout && start && targetGeometry && sourceNode !== targetNode
-        ? orthogonalPath(
-            start,
-            bends,
-            targetGeometry,
-            trunk ? undefined : (sourceGeometry ?? undefined),
-          )
-        : undefined
-    const ratio =
-      join && trunk?.path
-        ? new Polyline(trunk.path).closestPointNormalizedLength(join)
-        : 0.5
-    const probe = join && path?.[1] ? branchProbe(join, path[1]) : undefined
+    const trunk = trunks.get(sourceKey)
     const attrs = getEdgeAppearanceAttrs(true, true)
     const edge = Edge.create({
       source: trunk
         ? {
-            cell: trunk.edge.id,
-            anchor: probe
-              ? {
-                  name: 'orth',
-                  args: { fallbackAt: `${ratio * 100}%`, slxJoin: join },
-                }
-              : { name: 'ratio', args: { ratio } },
+            cell: trunk.id,
+            anchor: { name: 'ratio', args: { ratio: 0.5 } },
           }
         : { cell: sourceNode.node.id, port: sourcePort },
       target: { cell: targetNode.node.id, port: targetPort },
@@ -286,38 +191,25 @@ function buildLayerEdges(
         ? { ...attrs, line: { ...attrs.line, sourceMarker: null } }
         : attrs,
     })
-    fallbackEdgeToManhattan(
-      edge,
-      trunk ? undefined : sourceGeometry?.direction,
-      targetGeometry?.direction,
-    )
-    if (path) {
-      const vertices = path.slice(1, -1)
-      edge.setRouter('normal')
-      edge.setVertices(probe ? [probe, ...vertices] : vertices)
-    } else if (sourcePoint && bends.length) {
-      edge.setVertices(bends)
-    }
-    routes.push({ edge, points, path })
-    trunks.set(sourceKey, routes)
+    if (!trunk) trunks.set(sourceKey, edge)
     occupiedInputs.add(targetKey)
     cells.push(edge.toJSON())
   }
   return skippedEdges
 }
 
-export function buildSlxModel(model: SlxModel, resources: BlockResources) {
+export async function buildSlxModel(
+  model: SlxModel,
+  resources: BlockResources,
+  method: ArrangeMethod,
+) {
   const catalog = [...resources.blocks].sort((a, b) =>
     a.type.localeCompare(b.type),
   )
   const subGraphs: SubGraphMap = {}
   const skippedBlocks: string[] = []
+  const issues: string[] = []
   let skippedEdges = 0
-  const pulseTemplate = catalog.find(
-    ({ type }) => type === 'PulseGeneratorBlock',
-  )?.block
-  const biasTemplate = catalog.find(({ type }) => type === 'BiasBlock')?.block
-
   function buildLayer(
     layer: SlxModel,
     id: string,
@@ -328,16 +220,6 @@ export function buildSlxModel(model: SlxModel, resources: BlockResources) {
     const childrenIds: string[] = []
     const cells: SubGraphMap[string]['graphJson']['cells'] = []
     const nodes = new Map<string, ImportedNode>()
-    const entries: {
-      node: Node
-      position: NonNullable<SlxBlock['position']>
-    }[] = []
-    const pulseNodes: {
-      sid: string
-      pulse: Node
-      bias: Node
-      target: string
-    }[] = []
     const io: SubsystemIO = { in: [], out: [] }
     subGraphs[id] = {
       id,
@@ -349,10 +231,8 @@ export function buildSlxModel(model: SlxModel, resources: BlockResources) {
     }
 
     for (const block of layer.blocks) {
-      const squareWave =
-        pulseTemplate && biasTemplate && squareWaveParameters(block)
-      const template = squareWave ? biasTemplate : findTemplate(block, catalog)
-      if (!template || !block.position) {
+      const template = findTemplate(block, catalog)
+      if (!template) {
         skippedBlocks.push(`${block.name} (${block.type})`)
         continue
       }
@@ -360,8 +240,10 @@ export function buildSlxModel(model: SlxModel, resources: BlockResources) {
       const node = createImportedNode(
         template,
         block.name,
-        squareWave ? squareWave.bias : block.parameters,
+        block.parameters,
+        issues,
       )
+      if (!node) continue
       const rawName = normalizeType(block.name).replace(/\d+$/, '')
       const automaticName = [
         block.type,
@@ -376,7 +258,7 @@ export function buildSlxModel(model: SlxModel, resources: BlockResources) {
       ) {
         setModuleLabelVisibility(node, 'show')
       }
-      const imported: ImportedNode = { node, position: block.position }
+      const imported: ImportedNode = { node }
       if (template.data.blockType === 'Subsystem') {
         const child = block.subsystem ?? {
           blocks: [],
@@ -401,50 +283,50 @@ export function buildSlxModel(model: SlxModel, resources: BlockResources) {
         })
       }
       applySlxOrientation(node, block)
-      if (squareWave && pulseTemplate) {
-        const pulse = createImportedNode(
-          pulseTemplate,
-          `${block.name} Pulse`,
-          squareWave.pulse,
-        )
-        applySlxOrientation(pulse, block)
-        pulseNodes.push({
-          sid: `pulse:${block.sid}`,
-          pulse,
-          bias: node,
-          target: block.sid,
-        })
-      }
       nodes.set(block.sid, imported)
-      entries.push({ node, position: block.position })
-    }
-    const { scale } = layoutSlxNodes(entries)
-    for (const { node } of entries) cells.push(node.toJSON())
-    const edges = [...layer.edges]
-    for (const { sid, pulse, bias, target } of pulseNodes) {
-      const biasPosition = bias.getPosition()
-      const direction = getPortRouteGeometry(
-        pulse,
-        findPort({ node: pulse }, 'out', 1) ?? '',
-      )?.normal
-      const displacement =
-        Math.max(pulse.getSize().width, pulse.getSize().height) + 64
-      pulse.setPosition(
-        biasPosition.x - (direction?.x ?? 1) * displacement,
-        biasPosition.y - (direction?.y ?? 0) * displacement,
-      )
-      nodes.set(sid, { node: pulse })
-      cells.push(pulse.toJSON())
-      edges.push({ source: { sid, port: 1 }, target: { sid: target, port: 1 } })
+      node.position(GRAPH_PAGE_WIDTH / 2, GRAPH_PAGE_HEIGHT / 2)
+      cells.push(node.toJSON())
     }
     skippedEdges +=
-      layer.skippedEdges + buildLayerEdges(edges, nodes, cells, scale)
+      layer.skippedEdges + buildLayerEdges(layer.edges, nodes, cells)
     io.in.sort((a, b) => a.port - b.port)
     io.out.sort((a, b) => a.port - b.port)
     return io
   }
 
   buildLayer(model, ROOT_GRAPH_ID, ROOT_GRAPH_ID, null, 0)
+  if (issues.length) throw new Error(issues.join('；'))
+  const container = document.createElement('div')
+  container.style.cssText =
+    'position:fixed;visibility:hidden;pointer-events:none'
+  document.body.appendChild(container)
+  const graph = new Graph({
+    container,
+    width: 1,
+    height: 1,
+    async: false,
+    interacting: false,
+    connecting: {
+      sourceConnectionPoint: 'anchor',
+      targetConnectionPoint: {
+        name: 'anchor',
+        args: { offset: EDGE_TARGET_CP_OFFSET },
+      },
+    },
+  })
+  try {
+    for (const layer of Object.values(subGraphs)) {
+      if (!layer.graphJson.cells.length) continue
+      graph.fromJSON(layer.graphJson)
+      if (!(await arrangeGraph(graph, method, { animate: false }))) {
+        throw new Error(`无法自动排列图层：${layer.name}`)
+      }
+      layer.graphJson.cells = graph.toJSON().cells
+    }
+  } finally {
+    graph.dispose()
+    container.remove()
+  }
   const graphModel: EntryGraphModel = {
     currentGraphId: ROOT_GRAPH_ID,
     rootId: ROOT_GRAPH_ID,

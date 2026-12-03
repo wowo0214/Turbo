@@ -1,4 +1,5 @@
 import {
+  ArrowUpOutlined,
   CloudTwoTone,
   DeleteOutlined,
   EditOutlined,
@@ -23,11 +24,14 @@ import {
 import { useEffect, useEffectEvent, useState } from 'react'
 import { z } from 'zod'
 import { ROOT_GRAPH_ID } from '@/assets/constant'
+import { loadBlockCatalog } from '@/lib/client/blocks'
 import {
   createDiagramModel,
   deleteDiagramModel,
   DiagramModelRequestError,
   listDiagramModels,
+  getDiagramModel,
+  saveModel,
   shareDiagramModel,
   unshareDiagramModel,
   updateDiagramModel,
@@ -39,6 +43,8 @@ import {
   readLinkFile,
 } from '@/lib/client/link-file'
 import { pageTool, registerPageTools } from '@/lib/mcp/register'
+import { getModelRecovery, pendingModelSave } from '@/lib/model-autosave'
+import { upgradeModelCatalog } from '@/lib/model-file/upgrade-model'
 import { useNcslabContextStore } from '@/lib/ncslab-context'
 import { useConfigStore } from '@/store/configStore'
 import { DEFAULT_INTERPRETER_CONFIG } from '@/store/interpreterStore'
@@ -56,7 +62,6 @@ type DialogState =
   | { type: 'update'; model: DiagramModelSummary }
   | null
 const ICON_STYLE = { fontSize: 20 }
-const SLX_IMPORT_KEY = 'slx-import'
 type LinkFileImport = {
   file: LinkFile
   modelName: string
@@ -84,8 +89,9 @@ function formatLastUpdate(value: string) {
   return `${year}-${month}-${day}`
 }
 
-function createEmptyGraphModel(): EntryGraphModel {
+function createEmptyGraphModel(catalogVersion: number): EntryGraphModel {
   return {
+    catalogVersion,
     currentGraphId: ROOT_GRAPH_ID,
     rootId: ROOT_GRAPH_ID,
     hideAutomaticModuleNames: true,
@@ -102,11 +108,12 @@ function createEmptyGraphModel(): EntryGraphModel {
   }
 }
 
-function createEmptyModel(modelName: string, description: string) {
+async function createEmptyModel(modelName: string, description: string) {
+  const catalog = await loadBlockCatalog()
   return createDiagramModel({
     modelName,
     description,
-    graphModel: createEmptyGraphModel(),
+    graphModel: createEmptyGraphModel(catalog.version),
     config: DEFAULT_INTERPRETER_CONFIG,
   })
 }
@@ -118,7 +125,6 @@ function ExchangeDiagram({
   directoryVersion,
   onReload,
   onOpenModel,
-  onImportSlx,
 }: {
   active: boolean
   openingKey: string | null
@@ -130,7 +136,6 @@ function ExchangeDiagram({
   directoryVersion: number
   onReload: () => void
   onOpenModel: (id: DiagramModelSummary['id'], openingKey: string) => void
-  onImportSlx: (file: File) => void
 }) {
   const [openTooltipKey, setOpenTooltipKey] = useState<string | null>(null)
   const runtimeContext = useNcslabContextStore((state) => state.context)
@@ -138,6 +143,7 @@ function ExchangeDiagram({
   const [messageApi, messageHolder] = message.useMessage()
   const [form] = Form.useForm<ModelFormValues>()
   const [publicModels, setPublicModels] = useState<DiagramModelSummary[]>([])
+  const [upgradeCatalogVersion, setUpgradeCatalogVersion] = useState<number>()
   const [privateModels, setPrivateModels] = useState<DiagramModelSummary[]>([])
   const [loadedListKey, setLoadedListKey] = useState<string | null>(null)
   const [loadError, setLoadError] = useState<{
@@ -218,6 +224,7 @@ function ExchangeDiagram({
       try {
         const result = await listDiagramModels()
         if (cancelled) return
+        setUpgradeCatalogVersion(result.upgradeCatalogVersion)
         setPublicModels(result.publicModels)
         setPrivateModels(result.privateModels)
         setLoadedListKey(listKey)
@@ -307,7 +314,13 @@ function ExchangeDiagram({
   async function openLinkFile(file: File) {
     setReadingFile(true)
     try {
-      const content = await readLinkFile(file)
+      let content: LinkFile
+      if (/\.slx$/i.test(file.name)) {
+        const { readSlxTemplate } = await import('@/lib/slx/read-template')
+        const { model, warning } = await readSlxTemplate(file)
+        content = { model }
+        if (warning) messageApi.warning(warning)
+      } else content = await readLinkFile(file)
       setLinkImport({
         file: content,
         modelName: getImportedModelName(file.name, 'theme' in content),
@@ -451,6 +464,80 @@ function ExchangeDiagram({
   const canManage = (model: DiagramModelSummary) =>
     currentUser != null && sameId(model.creatorId, currentUser.id)
 
+  const upgradeableModels = privateModels.filter(
+    (model) =>
+      model.catalogVersion !== undefined &&
+      upgradeCatalogVersion !== undefined &&
+      model.catalogVersion < upgradeCatalogVersion &&
+      canManage(model),
+  )
+
+  function reviewUpgrades() {
+    if (userId == null || !upgradeCatalogVersion || !upgradeableModels.length)
+      return
+    Modal.confirm({
+      title: `将 ${upgradeableModels.length} 个私有模型升级到模块库 v${upgradeCatalogVersion}？`,
+      content: upgradeableModels.map((model) => model.modelName).join('、'),
+      okText: '升级并保存',
+      cancelText: '取消',
+      async onOk() {
+        const failed: string[] = []
+        let upgraded = 0
+        try {
+          for (const model of upgradeableModels) {
+            try {
+              await pendingModelSave(userId, model.id)
+              if (useNcslabContextStore.getState().context?.user.id !== userId)
+                throw new Error('当前账号已切换')
+              const detail = await getDiagramModel(model.id)
+              if (detail.graphModel.catalogVersion === upgradeCatalogVersion)
+                continue
+              if (useNcslabContextStore.getState().context?.user.id !== userId)
+                throw new Error('当前账号已切换')
+              if (getModelRecovery(userId, detail))
+                throw new Error('请先处理本地草稿')
+              const graphModel = await upgradeModelCatalog(
+                detail.graphModel,
+                upgradeCatalogVersion,
+                loadBlockCatalog,
+              )
+              if (useNcslabContextStore.getState().context?.user.id !== userId)
+                throw new Error('当前账号已切换')
+              await saveModel({
+                modelId: model.id,
+                graphModel,
+                config: detail.config,
+                expectedRevision: detail.lastUpdate,
+              })
+              upgraded++
+            } catch (error) {
+              failed.push(`${model.modelName}：${errorText(error)}`)
+            }
+          }
+          onReload()
+          if (failed.length)
+            Modal.warning({
+              title: `已升级 ${upgraded} 个模型，${failed.length} 个未完成`,
+              content: (
+                <ul>
+                  {failed.map((reason) => (
+                    <li key={reason}>{reason}</li>
+                  ))}
+                </ul>
+              ),
+            })
+          else
+            void messageApi.success(
+              `模型均已使用模块库 v${upgradeCatalogVersion}`,
+            )
+        } catch (error) {
+          void messageApi.error(errorText(error))
+          throw error
+        }
+      },
+    })
+  }
+
   const openDirectoryModel = (id: DiagramModelSummary['id'], key: string) => {
     if (openingKey != null) return
     setOpenTooltipKey(null)
@@ -530,14 +617,38 @@ function ExchangeDiagram({
     {
       title: '模型名',
       dataIndex: 'modelName',
-      width: 'calc((100% - 180px) / 2)',
     },
     {
       title: '上次更新',
       dataIndex: 'lastUpdate',
-      width: 'calc((100% - 180px) / 2)',
       render: formatLastUpdate,
       sorter: (a, b) => a.lastUpdate.localeCompare(b.lastUpdate),
+    },
+    {
+      title: (
+        <div className="flex items-center justify-between">
+          <span>模块库版本</span>
+          <Tooltip title="一键升级">
+            <span>
+              <Button
+                type="text"
+                size="small"
+                aria-label="一键升级"
+                icon={<ArrowUpOutlined />}
+                disabled={
+                  !hasLoaded ||
+                  !upgradeCatalogVersion ||
+                  !upgradeableModels.length
+                }
+                onClick={reviewUpgrades}
+              />
+            </span>
+          </Tooltip>
+        </div>
+      ),
+      width: 175,
+      render: (_, model) =>
+        model.catalogVersion ? `v${model.catalogVersion}` : '—',
     },
     {
       title: '操作',
@@ -696,16 +807,12 @@ function ExchangeDiagram({
                 disabled={openingKey != null || readingFile}
                 showUploadList={false}
                 beforeUpload={(file) => {
-                  if (/\.slx$/i.test(file.name)) onImportSlx(file)
-                  else if (/\.json$/i.test(file.name)) void openLinkFile(file)
+                  if (/\.(slx|json)$/i.test(file.name)) void openLinkFile(file)
                   else messageApi.warning('请选择 .slx 或 .json 文件')
                   return Upload.LIST_IGNORE
                 }}
               >
-                <Button
-                  icon={<UploadOutlined />}
-                  loading={openingKey === SLX_IMPORT_KEY || readingFile}
-                >
+                <Button icon={<UploadOutlined />} loading={readingFile}>
                   上传文件
                 </Button>
               </Upload>
@@ -883,4 +990,3 @@ function ExchangeDiagram({
 }
 
 export default ExchangeDiagram
-export { SLX_IMPORT_KEY }

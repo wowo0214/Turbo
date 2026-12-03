@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import { saveDiagramModelContent } from '@/lib/diagram-models/server'
 import {
   MODEL_REVISION_HEADER,
@@ -17,7 +18,20 @@ export function PUT(
       await request.json().catch(() => null),
     )
     if (!input.success) return R.error('无效的模型数据', 400)
-    const result = await saveDiagramModelContent(id.data, userId, input.data)
+    const revision = request.headers.get(MODEL_REVISION_HEADER)
+    if (
+      revision !== null &&
+      !z.iso.datetime({ precision: 3 }).safeParse(revision).success
+    )
+      return R.error('无效的模型修订时间', 400)
+    const result = await saveDiagramModelContent(
+      id.data,
+      userId,
+      input.data,
+      revision,
+    )
+    if (result.status === 'conflict')
+      return R.error('模型已修改，请重新打开后重试', 409)
     if (result.status === 'public')
       return R.error('公共模型不能保存，请导出模型', 403)
     if (result.status !== 'saved') return R.error('模型不存在', 404)

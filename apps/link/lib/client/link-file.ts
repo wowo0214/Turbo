@@ -56,13 +56,17 @@ async function loadFileTemplates(version?: number) {
   return { version: catalog.version, templates }
 }
 
+async function packLinkModel(model: ModelContent) {
+  const catalog = await loadFileTemplates(model.graphModel.catalogVersion)
+  return compactModel(model, catalog.version, catalog.templates)
+}
+
 async function downloadLinkModel(
   name: string,
   model: ModelContent,
   includeTheme: boolean,
 ) {
-  const catalog = await loadFileTemplates(model.graphModel.catalogVersion)
-  const packed = compactModel(model, catalog.version, catalog.templates)
+  const packed = await packLinkModel(model)
   if (includeTheme) {
     downloadJson(`${name}${COMBINED_SUFFIX}`, {
       type: COMBINED_FILE_TYPE,
@@ -74,7 +78,7 @@ async function downloadLinkModel(
 }
 
 function getImportedModelName(fileName: string, includesTheme: boolean) {
-  const baseName = fileName.replace(/\.json$/i, '')
+  const baseName = fileName.replace(/\.(?:json|slx)$/i, '')
   const modelName =
     includesTheme && baseName.endsWith(COMBINED_SUFFIX)
       ? baseName.slice(0, -COMBINED_SUFFIX.length)
@@ -148,6 +152,7 @@ export {
   downloadLinkModel,
   downloadLinkTheme,
   getImportedModelName,
+  packLinkModel,
   parseImportedLinkModel,
   parseImportedLinkTheme,
   readLinkFile,

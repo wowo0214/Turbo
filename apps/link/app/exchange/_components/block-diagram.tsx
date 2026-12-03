@@ -172,6 +172,7 @@ function DiagramWorkspace({
   useModelAutosave({
     active: canPersist && workspaceStage === 'ready' && !recoveryPending,
     modelId,
+    databaseRevision: lastUpdate,
     revision: choice === 'autosave' ? recovery?.baseRevision : lastUpdate,
     observedDraft: choice === 'discard' ? undefined : (recovery ?? undefined),
     recovered: choice === 'autosave',

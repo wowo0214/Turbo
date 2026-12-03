@@ -5,6 +5,8 @@ import {
 } from 'libavoid-js/x6'
 import { isRoutingReplay } from 'libavoid-js/x6'
 import { isEqual } from 'lodash-es'
+import { getCatalogBlock } from '@/lib/client/blocks'
+import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
 import { resizeBlockByParamValues } from './resize'
 import type { BlockData } from '@/lib/schemas/stencil'
 import type { EventArgs, Graph, Node } from '@antv/x6'
@@ -80,6 +82,17 @@ export async function updateBlockParameters(
   node: Node,
   nextParamValues: BlockData['paramValues'],
 ) {
+  const data = node.getData<BlockData>()
+  const catalog =
+    typeof data.type === 'string' ? getCatalogBlock(data.type) : undefined
+  const errors = blockParameterErrors(
+    {
+      ...data,
+      paramOptions: { ...data.paramOptions, ...catalog?.data.paramOptions },
+    },
+    nextParamValues,
+  )
+  if (errors.length) throw new Error(errors.join('；'))
   const beforeRouteSignature = getNodeRouteSignature(node)
   graph.startBatch(UPDATE_BLOCK_PARAMS)
   captureNodeRoutes(graph, [node])

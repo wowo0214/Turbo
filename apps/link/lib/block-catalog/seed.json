@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "templates": {
     "rect": {
       "markup": [
@@ -283,9 +283,6 @@
         "ry": 13
       }
     }
-  },
-  "metadataDefaults": {
-    "level": 10
   },
   "views": {
     "rect-unit-image-90": {
