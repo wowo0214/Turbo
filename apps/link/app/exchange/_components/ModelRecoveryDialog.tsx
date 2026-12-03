@@ -29,7 +29,7 @@ export function ModelRecoveryDialog({
   open: boolean
   autosave: ModelAutosaveInfo
   lastUpdate?: string
-  onChoose: (source: 'database' | 'autosave' | 'discard') => void
+  onChoose: (source: 'database' | 'autosave') => void
 }) {
   const olderBase = lastUpdate !== autosave.baseRevision
   return (
@@ -55,8 +55,8 @@ export function ModelRecoveryDialog({
         title={olderBase ? '草稿基于较早的数据库版本' : '发现未保存的本地草稿'}
         description={
           olderBase
-            ? '数据库版本已有更新。恢复草稿后，请核对内容再保存。'
-            : '请选择恢复草稿，或继续使用数据库版本。'
+            ? '数据库版本已有更新。恢复草稿后请核对内容再保存；加载数据库版本会放弃当前草稿。'
+            : '加载数据库版本会放弃当前本地草稿。'
         }
       />
       <div className="model-recovery-options">
@@ -126,15 +126,6 @@ export function ModelRecoveryDialog({
           </Button>
         </section>
       </div>
-      <Button
-        block
-        type="text"
-        danger
-        className="model-recovery-discard"
-        onClick={() => onChoose('discard')}
-      >
-        放弃自动保存并加载数据库版本
-      </Button>
     </Modal>
   )
 }

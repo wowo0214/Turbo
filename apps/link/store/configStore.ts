@@ -14,6 +14,7 @@ interface ConfigValues extends LinkTheme {
   historyNoticeEnabled: boolean
   edgeVertexVisible: boolean
   autoLayoutAlgorithm: AutoLayoutAlgorithm
+  localDraftAutosaveEnabled: boolean
   // 开发者模式
   localSolverDebugEnabled: boolean
   localSolverPort: string
@@ -28,6 +29,7 @@ interface ConfigValues extends LinkTheme {
 }
 
 interface ConfigStore extends ConfigValues {
+  setLocalDraftAutosaveEnabled: (enabled: boolean) => void
   setTheme: (theme: LinkTheme) => void
   setCanvasFonts: (fonts: CanvasFontDefaults) => void
   setSidebarPosition: (position: SidebarPosition) => void
@@ -48,6 +50,7 @@ interface ConfigStore extends ConfigValues {
 
 // 默认值 ----------------------------------------------------
 const DEFAULT_VALUES: ConfigValues = {
+  localDraftAutosaveEnabled: true,
   canvasFonts: {},
   sidebarPosition: 'left',
   moduleLabelGap: MODULE_LABEL_GAP,
@@ -72,6 +75,8 @@ const useConfigStore = create<ConfigStore>()(
       (set) => ({
         ...DEFAULT_VALUES,
 
+        setLocalDraftAutosaveEnabled: (localDraftAutosaveEnabled) =>
+          set({ localDraftAutosaveEnabled }),
         setTheme: (theme) => set(theme),
         setCanvasFonts: (canvasFonts) => set({ canvasFonts }),
         setSidebarPosition: (sidebarPosition) => set({ sidebarPosition }),

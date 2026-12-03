@@ -22,6 +22,7 @@ import { useRef, useState } from 'react'
 import { useShallow } from 'zustand/shallow'
 import { FONT_SIZE_OPTIONS } from '@/assets/constant'
 import { getCanvasFontValues } from '@/lib/interaction/cell-format'
+import { LOCAL_DRAFT_DELAY_MS } from '@/lib/model-autosave'
 import { getLibraryNames } from '@/lib/stencil'
 import { useConfigStore } from '@/store/configStore'
 import { FontPropertiesDialog } from '../canvas/FontPropertiesDialog'
@@ -81,6 +82,11 @@ const SETTING_SCHEMA: Record<string, SettingItem[]> = {
       key: 'selectionMovingRouterFallbackEnabled',
       label: '开启框选 Orth 回退',
       desc: '牺牲框选移动过程中的 Edge UI 表现换取性能。(模块数100+建议开启)',
+    },
+    {
+      key: 'localDraftAutosaveEnabled',
+      label: '自动保存本地草稿',
+      desc: `停止修改 ${LOCAL_DRAFT_DELAY_MS / 1000} 秒后自动保存到此浏览器，下次打开模型时可恢复。`,
     },
   ],
 }
@@ -213,6 +219,10 @@ function LibraryContent() {
 }
 
 function PerformanceContent() {
+  const autosave = useConfigStore((state) => state.localDraftAutosaveEnabled)
+  const setAutosave = useConfigStore(
+    (state) => state.setLocalDraftAutosaveEnabled,
+  )
   const {
     selectionMovingRouterFallbackEnabled,
     setSelectionMovingRouterFallbackEnabled,
@@ -231,6 +241,11 @@ function PerformanceContent() {
         item={SETTING_SCHEMA['性能'][0]}
         value={selectionMovingRouterFallbackEnabled}
         onChange={setSelectionMovingRouterFallbackEnabled}
+      />
+      <ToggleRow
+        item={SETTING_SCHEMA['性能'][1]}
+        value={autosave}
+        onChange={setAutosave}
       />
     </>
   )
