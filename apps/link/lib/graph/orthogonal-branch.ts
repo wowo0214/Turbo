@@ -9,7 +9,6 @@ type ResolvedBranchSources = Map<
   {
     before: EdgeSource
     after: EdgeSource
-    vertices?: { before: PointLike[]; after: PointLike[] }
   }
 >
 
@@ -53,37 +52,6 @@ export function restoreBranchJoins(
   flushGraphRendering(graph)
 }
 
-function alignDeparture(
-  vertices: PointLike[],
-  join: PointLike,
-  actualJoin: PointLike,
-  target: PointLike | undefined,
-) {
-  const first = vertices[0]
-  if (!first) return
-
-  const axis =
-    Math.abs(first.x - join.x) < Math.abs(first.y - join.y) ? 'x' : 'y'
-  const original = first[axis]
-  const coordinate = actualJoin[axis]
-  if (original === coordinate) return
-
-  const turn = vertices.findIndex((vertex) => vertex[axis] !== original)
-  const straightCount = turn < 0 ? vertices.length : turn
-  const after = vertices.map((vertex, index) =>
-    index < straightCount ? { ...vertex, [axis]: coordinate } : vertex,
-  )
-  if (
-    turn < 0 &&
-    target &&
-    Math.abs(target[axis] - original) < 0.02 &&
-    target[axis] !== coordinate
-  ) {
-    after.push(vertices.at(-1)!)
-  }
-  return { before: vertices, after }
-}
-
 export function resolveOrthogonalBranches(graph: Graph): ResolvedBranchSources {
   const branches = graph
     .getEdges()
@@ -101,30 +69,16 @@ export function resolveOrthogonalBranches(graph: Graph): ResolvedBranchSources {
     resolve(parent)
     const branchView = graph.findViewByCell(edge) as EdgeView | null
     const parentView = graph.findViewByCell(parent) as EdgeView | null
-    const join = edge.getPropByPath<PointLike | undefined>(
-      'source/anchor/args/slxJoin',
-    )
-    const anchor = join ?? branchView?.sourceAnchor
+    const anchor = branchView?.sourceAnchor
     if (!anchor || !parentView) return
     const ratio = parentView.getClosestPointRatio(anchor)
     if (ratio == null || !Number.isFinite(ratio)) return
 
     const before = edge.getSource()
     const after = { ...before, anchor: { name: 'ratio', args: { ratio } } }
-    const actualJoin = join && parentView.getPointAtRatio(ratio)?.round(2)
-    const vertices =
-      join && actualJoin
-        ? alignDeparture(
-            edge.getVertices(),
-            join,
-            actualJoin,
-            branchView?.targetAnchor,
-          )
-        : undefined
     const options = { rewrite: true, undo: false, routingWrite: true }
     edge.setProp('source', after, options)
-    if (vertices) edge.setVertices(vertices.after, options)
-    resolved.set(edge.id, { before, after, vertices })
+    resolved.set(edge.id, { before, after })
     if (parents.has(edge.id)) flushGraphRendering(graph)
   }
   branches.forEach(resolve)
@@ -144,16 +98,10 @@ export function withResolvedBranchSources(
   const cells = layer.graphJson.cells.map((cell) => {
     const source = cell.shape === 'edge' && cell.id && resolved.get(cell.id)
     if (!source || !isEqual(cell.source, source.before)) return cell
-    if (
-      source.vertices &&
-      !isEqual(cell.vertices ?? [], source.vertices.before)
-    )
-      return cell
     changed = true
     return {
       ...cell,
       source: source.after,
-      ...(source.vertices && { vertices: source.vertices.after }),
     }
   })
   if (!changed) return subGraphs

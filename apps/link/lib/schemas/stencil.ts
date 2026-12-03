@@ -54,7 +54,6 @@ const blockDataSchema = z.looseObject({
   paramLables: blockParameterValuesSchema.optional(),
   paramOptions: blockParameterOptionsSchema.optional(),
   maskParam: blockParameterValuesSchema.optional(),
-  level: z.number(),
   imageMode: z.enum(['snapshot', 'custom']).optional(),
 })
 

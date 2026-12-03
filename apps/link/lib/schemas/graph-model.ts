@@ -336,6 +336,7 @@ export const updateModelSchema = z.object({
 
 const modelId = z.union([z.string(), z.number()])
 export const diagramModelSummarySchema = z.object({
+  catalogVersion: z.number().int().positive().optional(),
   id: modelId,
   modelName: z.string(),
   description: z.string(),
@@ -348,6 +349,7 @@ export const diagramModelDetailSchema = diagramModelSummarySchema.extend(
   modelContentSchema.shape,
 )
 export const diagramModelListSchema = z.object({
+  upgradeCatalogVersion: z.number().int().positive().optional(),
   publicModels: z.array(diagramModelSummarySchema),
   privateModels: z.array(diagramModelSummarySchema),
 })

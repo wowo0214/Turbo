@@ -1,19 +1,19 @@
 import { blockSchema } from '@/lib/schemas/stencil'
-import portRules from './port-rules.json'
+import blockPorts from './block-port.json'
 import type { BlockDefinition, BlockTemplate } from '@/lib/schemas/stencil'
 
 const portStyles: Record<
   string,
   Record<string, string | number>
-> = portRules.styles
+> = blockPorts.styles
 const portParts: Record<string, Record<string, unknown> | undefined> = {
-  markup: portRules.markup,
-  attrs: portRules.attrs,
-  position: portRules.position,
-  label: portRules.label,
+  markup: blockPorts.markup,
+  attrs: blockPorts.attrs,
+  position: blockPorts.position,
+  label: blockPorts.label,
 }
 const portGroups = Object.fromEntries(
-  Object.entries(portRules.groups).map(([group, ports]) => [
+  Object.entries(blockPorts.groups).map(([group, ports]) => [
     group,
     Object.fromEntries(
       Object.entries(ports).map(([port, style]) => [
@@ -33,9 +33,9 @@ const portGroups = Object.fromEntries(
     ),
   ]),
 )
-const itemLists: Record<string, unknown> = portRules.itemLists
-const rules = new Map(
-  portRules.blocks.flatMap(({ types, groups, items }) =>
+const itemLists: Record<string, unknown> = blockPorts.itemLists
+const portsByType = new Map(
+  blockPorts.blocks.flatMap(({ types, groups, items }) =>
     types.map(
       (type) =>
         [type, { groups, items: structuredClone(itemLists[items]) }] as const,
@@ -91,11 +91,11 @@ export function createBlockMetadata(
   template: BlockTemplate,
   libraryLabel?: string,
 ) {
-  const rule = rules.get(definition.type)
-  if (!rule) throw new Error(`模块端口规则不存在：${definition.type}`)
+  const ports = portsByType.get(definition.type)
+  if (!ports) throw new Error(`模块端口配置不存在：${definition.type}`)
   return blockSchema.parse({
     ...definition.view,
     ...createBlockTemplate(definition, template, libraryLabel),
-    ports: { groups: portGroups[rule.groups], items: rule.items },
+    ports: { groups: portGroups[ports.groups], items: ports.items },
   })
 }

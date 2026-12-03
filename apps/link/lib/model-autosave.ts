@@ -69,6 +69,7 @@ export function getModelRecovery(
 }
 
 interface ModelDraftSession {
+  readonly databaseRevision: string
   modelId: number | string
   flush: () => void
   beginSave: (submitted: ModelContent) => () => void
@@ -100,6 +101,7 @@ export function startModelDraftSession({
   userId,
   modelId,
   revision,
+  databaseRevision = revision,
   observedDraft,
   recovered,
   readCanvas,
@@ -108,6 +110,7 @@ export function startModelDraftSession({
   userId: number | string
   modelId: number | string
   revision: string
+  databaseRevision?: string
   observedDraft?: ModelAutosaveInfo
   recovered: boolean
   readCanvas: () => { content: ModelContent; dirty: boolean }
@@ -173,6 +176,9 @@ export function startModelDraftSession({
   }
 
   const session: ModelDraftSession = {
+    get databaseRevision() {
+      return databaseRevision
+    },
     modelId,
     flush() {
       if (activeDraft !== session) return
@@ -195,6 +201,7 @@ export function startModelDraftSession({
       }
     },
     saved(committedRevision, submitted) {
+      databaseRevision = committedRevision
       revision = committedRevision
       preservedDraft = undefined
       pendingSubmission = null

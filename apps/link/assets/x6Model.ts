@@ -436,7 +436,6 @@ export const Inport = {
     paramValues: {
       No: '1',
     },
-    level: 10,
   },
   ports: {
     items: [{ id: 'o1', group: 'out' }],
@@ -482,7 +481,6 @@ export const Outport = {
     paramValues: {
       No: '1',
     },
-    level: 10,
   },
   ports: {
     items: [{ id: 'i1', group: 'in' }],

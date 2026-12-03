@@ -113,14 +113,23 @@ async function deleteDiagramModel(id: number | string) {
 }
 
 interface SaveModelInput extends ModelContent {
+  expectedRevision?: string
   modelId: number | string
 }
 
-async function saveModel({ modelId, graphModel, config }: SaveModelInput) {
+async function saveModel({
+  modelId,
+  graphModel,
+  config,
+  expectedRevision,
+}: SaveModelInput) {
   const response = await requestDiagramModel(
     `/diagram-models/${encodeURIComponent(modelId)}/content`,
     {
       method: 'PUT',
+      headers: expectedRevision
+        ? { [MODEL_REVISION_HEADER]: expectedRevision }
+        : undefined,
       body: JSON.stringify({ graphModel, config }),
     },
   )

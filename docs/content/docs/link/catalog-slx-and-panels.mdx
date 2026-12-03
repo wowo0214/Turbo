@@ -3,13 +3,13 @@ title: 模块库、SLX 导入与面板
 description: Prisma 8 模块目录管线、Stencil 左侧面板与快速搜索、Simulink .slx 导入管线及底部工作面板
 ---
 
-本页说明 Link 模块目录的数据管线、左侧 Stencil 面板与双击快速加块工具、Simulink `.slx` 模型文件的完整解析与布局还原流程，以及底部多标签辅助面板的工作机制。
+本页说明 Link 模块目录的数据管线、左侧 Stencil 面板与双击快速加块工具、Simulink `.slx` 模型文件的解析与自动排列流程，以及底部多标签辅助面板的工作机制。
 
 ## 模块目录数据管线
 
-编辑器中的标准模块定义、端口规则与 SVG 模板均持久化在数据库中并通过全栈管线供前后端消费：
+编辑器从数据库读取版本化模块定义和 SVG 模板。客户端组装节点时使用端口规则。
 
-- **服务端持久化查询**：`readLocalBlockLibraries` 与 `readLocalBlockCatalog` 通过 `getCatalogDb().orm.public`（Prisma 8）分别读取模块库分组 `CatalogLibrary`（按 `position`、`id` 升序）以及 `CatalogBlock` 联合其 `visualTemplate`（按 `type` 升序，由 `catalogParametersSchema` 校验参数定义），并关联分组成员表提供分组归属信息。离线初始化时，可由抽取工具扫描 SQL 导出生成静态 JSON 种子、端口规则表与去重 PNG 图标集。
+- **服务端持久化查询**：`readLocalBlockLibraries` 与 `readLocalBlockCatalog` 通过 `getCatalogDb().orm.public`（Prisma 8）分别读取模块库分组 `CatalogLibrary`（按 `position`、`id` 升序）以及 `CatalogBlock` 联合其 `visualTemplate`（按 `type` 升序，由 `catalogParametersSchema` 校验参数定义），并关联分组成员表提供分组归属信息。模块目录的基础数据来自仓库中的 `lib/block-catalog/seed.json`，通过 `catalog:seed` 发布版本。
 - **客户端缓存与元数据组装**：前端通过 `fetchBlockResources` 并行请求 `/api/antvblocks` 与 `/api/library`，调用 `createBlockMetadata` 将 `definition`、`template`、对应模块 `type` 的端口规则表（`groups` 与 `items`）、`xlinkHref` 图标路径及默认参数名/标题/可选项融合校验为 `BlockResource`（`blockSchema`）。加载完成后常驻模块级缓存 `cachedResources`、`catalogBlocks` 与 `blockDefaultWidths`，供 `getCatalogBlock`、`getBlockTemplateBody` 与 `getBlockDefaultWidth`（例如获取 `MuxBlock` 默认最小宽度用于节点缩放下限）零开销查询。
 
 ## 左侧模块面板与快速添加
@@ -30,7 +30,9 @@ description: Prisma 8 模块目录管线、Stencil 左侧面板与快速搜索�
 
 ## Simulink 模型导入管线
 
-通过目录「上传文件」导入 `.slx` 文件时，数据经过两段式纯前端管线：`readSlxModel`（压缩包解包与 XML 结构化）与 `buildSlxModel`（模板匹配、空间布局、分支路由重建）。
+从 Simulink 导出的模型怎么放进 Link？在模型目录点击「上传文件」，选择 Simulink 的 `.slx` 文件。转换结果使用当前目录版本的 JSON 模板格式，确认名称后新建为私有模型。
+
+通过目录「上传文件」导入 `.slx` 文件时，数据经过两段式纯前端管线：`readSlxModel`（压缩包解包与 XML 结构化）与 `buildSlxModel`（模板匹配、端口连接与自动排列）。
 
 ### 归档安全解包与 XML 解析
 
@@ -39,18 +41,17 @@ description: Prisma 8 模块目录管线、Stencil 左侧面板与快速搜索�
 - **体积与条数校验**：文件总大小上限 **16 MB**；必须以 ZIP 魔数 `PK\x03\x04` 开头；最多解压 `MAX_ZIP_ENTRIES = 4096` 个条目；单个 XML 不得超过 **8 MB**，所有解压 XML 总和不得超过 **24 MB**；禁止重复路径，并明确拒绝包含 `<!DOCTYPE` 声明的 XML。
 - **白名单提取**：仅提取 `simulink/blockdiagram.xml`、`simulink/bddefaults.xml`、`simulink/systems/<id>.xml`、`simulink/configSetInfo.xml` 及 `simulink/configSet<N>.xml`。
 - **默认配置与求解器映射**：`readDefaults` 从 `bddefaults.xml` 采集按 `BlockType` 分类的 `BlockDefaults` 与 `BlockParameterDefaults`；`readSolver` 查找标记为 `Active="true"` 的活动配置集（兜底 `configSet0.xml`），读取 `Simulink.SolverCC` 与 `Simulink.DataIOCC`，依据 `FIXED_SOLVERS` 集合（含 `fixedstepauto`、`fixedstepdiscrete`、`ode1`–`ode5`、`ode8`、`ode14x`）映射 Link 的 `Step`（`'FixedStep' | 'VariableStep'`）、`SimSolver`（将 `fixedstepauto`/`variablestepauto` 归一化为 `'auto'`）及步长容差字段。
-- **递归层级读取**：`readSystem` 最大递归深度限制为 **`MAX_SUBSYSTEM_DEPTH = 32`**，并追踪 `usedRefs` 防止 `<System Ref="...">` 循环或重复引用；节点必需具备 `SID` 与 `BlockType`（缺失或冲突抛出异常）；节点参数按优先级 **`defaults < InstanceData < <Block>` `<P>` 属性** 逐层合并，同时解析 `SourceBlock`/`ReferenceBlock`、`Port` 序号、Simulink `[left, top, right, bottom]` 矩形位置、`BlockRotation`、`BlockMirror`（`'on'` 表示水平镜像翻转）与内部子系统；对 `<Line>` 与嵌套 `<Branch>` 执行深度优先遍历累加相对 `Points` 偏移生成 `SlxEdge`（缺失有效端点的游离线段计入 `skippedEdges`）。
+- **递归层级读取**：`readSystem` 最大递归深度限制为 **`MAX_SUBSYSTEM_DEPTH = 32`**，并追踪 `usedRefs` 防止 `<System Ref="...">` 循环或重复引用；节点必需具备 `SID` 与 `BlockType`（缺失或冲突抛出异常）；节点参数按优先级 **`defaults < InstanceData < <Block>` `<P>` 属性** 逐层合并，同时解析 `SourceBlock`/`ReferenceBlock`、`Port` 序号、`BlockRotation`、`BlockMirror`（`'on'` 表示水平镜像翻转）与内部子系统；对 `<Line>` 与嵌套 `<Branch>` 执行深度优先遍历，根据源端口和目标端口生成 `SlxEdge`（缺失有效端点的游离线段计入 `skippedEdges`）。
 
 ### 模块转换、布局与信号流重建
 
 `buildSlxModel` 遍历 `SlxModel` 与当前模块目录逐层生成目标 `EntryGraphModel`：
 
 1. **模板匹配评分与特殊变换**：`findTemplate` 对每个 `SlxBlock` 计算目录候选得分——精确匹配 `srcBlock` 路径直接 `+100` 分，同时应用内建别名表 `blockAliases`（如 `inport -> in`、`outport -> out`、`discreteintegrator -> discretetimeintegrator`、`logic -> logicaloperator`、`trigonometry -> trigonometricfunction`、`roundingfunction -> rounding`），且当 `Sum` 模块的 `IconShape === 'rectangular'` 时自动切换匹配至 `AddBlock`。
-   - **方波拆分**：若遇配置为方波输出（`WaveForm === 'square'`）且依赖仿真时间的 `SignalGenerator`，`squareWaveParameters` 会将其拆解为 `PulseGeneratorBlock` 串联 `BiasBlock`（`Amplitude = 2*A`、`PulseWidth = 50`、`PhaseDelay = period/2`、`Bias = -A`）以等价还原双极性方波。
    - **参数规范化**：对 `Product` 纯数字输入数（如 `'3'` 转为 `'***'`）及 `Add`/`Sum` 去除竖线与空白（如 `'3'` 转为 `'+++'`）进行规整；按 `ShowName` 与 `HideAutomaticName` 写入 `moduleLabelVisibility` 并默认开启模型级 `hideAutomaticModuleNames: true`。
-   - **缺漏记录**：无法在目录找到模板或缺失坐标的模块不会阻断整个文件导入，而是记入 `skippedBlocks`（格式 `"模块名 (类型)"`）在完成后向用户汇总提醒。
-2. **朝向校正与重叠消解布局**：`applySlxOrientation` 针对 `BlockMirror === 'on'` 的块，因为 Link 采用 180° 旋转实现翻转会导致上下端口颠倒，导入时会自动逆转该侧垂直多端口组内顺序再执行 `((rotation + (flip ? 180 : 0)) % 360 + 360) % 360` 旋转。随后 `layoutSlxNodes` 按最小间隙 `NODE_GAP = 32` 计算自适应放大比例（上限 `MAX_LAYOUT_SCALE = 3`），以页面中心投影坐标，并对依然发生包围盒重叠的模块按右移策略消解重合。
-3. **分支走廊提取与干线归并**：`buildLayerEdges` 按 `${source.sid}:${source.port}` 聚合同源扇出边，`orderSignalRoutes` 选出共用走廊最长的一条作为主干道（Trunk），将其余分叉线通过计算出的 `sharedWaypoints`、`branchJoin`、`orthogonalPath` 与 `branchProbe` 以 `orth`（带 `fallbackAt` 与 `slxJoin`）或 `ratio` 锚点挂接到主干边上，源端去箭头并用 `'normal'` 路由器确保还原 Simulink 多分支走势；独立单线先应用缩放后拐点再经 `fallbackEdgeToManhattan` 生成正交路径；缺失端点或目标输入端口已被占用的边（通过 `occupiedInputs` 去重）则记入 `skippedEdges`。
+   - **缺漏记录**：无法在目录找到模板的模块不会阻断整个文件导入，而是记入 `skippedBlocks`（格式 `"模块名 (类型)"`）在完成后向用户汇总提醒。
+2. **连接模块**。导入保留模块朝向和端口编号。同一输出连接多个目标时，第一条有效连线作为主干，其余目标通过分支接入。缺失端点或目标端口已被占用的连线计入 `skippedEdges`。
+3. **自动排列**。生成模板前，根图与每个非空子系统分别调用编辑器的 `arrangeGraph`，按当前选择的算法排列节点并重新布线。节点位置、连线折点和分支接入位置随私有模型一起保存。
 
 ## 底部工作面板与精准定位
 

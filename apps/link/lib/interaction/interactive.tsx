@@ -1,4 +1,5 @@
 import { Node, Point } from '@antv/x6'
+import { message } from 'antd'
 import { createRoot } from 'react-dom/client'
 import {
   BlockParamWindow,
@@ -15,6 +16,7 @@ import {
   OUTLINE_COLOR,
 } from '@/assets/x6Model'
 import { syncBlockParameterView } from '@/lib/graph/block-param'
+import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
 import { assignUniqueIOLabel, hasSubsystemMask } from '@/lib/graph/subsystem'
 import { LinkThemeProvider } from '@/lib/interaction/antd-theme'
 import { assertLadderBlock, LADDER_BLOCK_TYPE } from '@/lib/ladder/block'
@@ -295,6 +297,8 @@ function createInteractiveService() {
   }
 
   function createPlacedNode(graph: Graph, block: Block, x: number, y: number) {
+    const errors = blockParameterErrors(block.data)
+    if (errors.length) throw new Error(errors.join('；'))
     const node = createCatalogNode(block)
     prepareCatalogNodeForPlacement(node)
     assignUniqueIOLabel(graph, node)
@@ -359,7 +363,15 @@ function createInteractiveService() {
           screenY={screenY}
           autoFocus={autoFocus}
           onDestroy={destroy}
-          onSelect={(block) => addNodeFromBlock(block, graphX, graphY)}
+          onSelect={(block) => {
+            try {
+              addNodeFromBlock(block, graphX, graphY)
+            } catch (error) {
+              void message.error(
+                error instanceof Error ? error.message : String(error),
+              )
+            }
+          }}
         />
       </LinkThemeProvider>,
     )
