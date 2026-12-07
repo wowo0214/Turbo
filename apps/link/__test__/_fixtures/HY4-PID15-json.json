@@ -1,0 +1,3527 @@
+{
+  "graphModel": {
+    "currentGraphId": "root",
+    "rootId": "root",
+    "hideAutomaticModuleNames": true,
+    "subGraphs": {
+      "root": {
+        "id": "root",
+        "name": "root",
+        "deep": 0,
+        "childrenIds": [],
+        "graphJson": {
+          "cells": [
+            {
+              "position": {
+                "x": 1480,
+                "y": 980
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "给定阶跃 r (0.2s: 0→1.2)"
+                },
+                "image": {
+                  "refDx": "-95%",
+                  "refDy": "-95%",
+                  "refWidth": "90%",
+                  "refHeight": "90%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/step-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "b482ac1d-310f-4adc-bdb6-2e0b91bceea6",
+              "data": {
+                "paramValues": {
+                  "Time": "0.2",
+                  "After": "1.2",
+                  "Before": "0",
+                  "SampleTime": "0"
+                },
+                "paramOptions": {},
+                "blockType": "Step",
+                "title": "Step",
+                "srcBlock": "simulink/Sources/Step",
+                "description": "Output a step.",
+                "paramLables": {
+                  "Time": "Step time",
+                  "After": "Final value",
+                  "Before": "Initial value",
+                  "SampleTime": "Sample time"
+                },
+                "level": 10,
+                "type": "StepBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 1,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 1650,
+                "y": 1041
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "white",
+                  "refCx": "50%",
+                  "refCy": "50%",
+                  "refRx": "50%",
+                  "refRy": "50%",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "误差求和 e=r−y (i2 接负反馈)"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "5874d2c5-1766-4d42-866d-9a4dc411bf38",
+              "data": {
+                "paramValues": {
+                  "Inputs": "+-"
+                },
+                "paramOptions": {},
+                "blockType": "Sum",
+                "title": "Sum",
+                "srcBlock": "simulink/Math Operations/Sum",
+                "description": "Add or substract inputs.",
+                "paramLables": {
+                  "Inputs": "List of signs"
+                },
+                "level": 10,
+                "type": "SumBlock",
+                "portTexts": [
+                  "+",
+                  "-"
+                ],
+                "moduleLabelVisibility": "auto"
+              },
+              "markup": [
+                {
+                  "tagName": "ellipse",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 2,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "text": {},
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0,
+                        "transform": "rotate(90)"
+                      },
+                      "portLabel": {
+                        "fill": "#000000",
+                        "fontSize": 18,
+                        "fontWeight": "bold"
+                      }
+                    },
+                    "position": {
+                      "name": "ellipse",
+                      "args": {
+                        "start": 225,
+                        "step": -90,
+                        "compensateRotate": true
+                      }
+                    },
+                    "label": {
+                      "markup": [
+                        {
+                          "tagName": "text",
+                          "selector": "portLabel"
+                        }
+                      ],
+                      "position": {
+                        "name": "radial"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in",
+                    "attrs": {
+                      "portLabel": {
+                        "text": "+"
+                      }
+                    },
+                    "label": {
+                      "position": {
+                        "args": {
+                          "offset": -15
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "i2",
+                    "group": "in",
+                    "attrs": {
+                      "portLabel": {
+                        "text": "-"
+                      }
+                    },
+                    "label": {
+                      "position": {
+                        "args": {
+                          "offset": -15
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 1820,
+                "y": 1041
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "refPoints": "0,0 100,50 0,100",
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "比例项 Kp=1.8"
+                },
+                "label_middle": {
+                  "fill": "#000000",
+                  "refX": "35%",
+                  "refY": "50%",
+                  "fontSize": 14,
+                  "fontWeight": "bold",
+                  "textAnchor": "middle",
+                  "textRotation": 0,
+                  "textVerticalAnchor": "middle",
+                  "text": "1.8"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "c062b293-3776-43b0-b2d6-8825bd227ba2",
+              "data": {
+                "paramValues": {
+                  "Gain": "1.8",
+                  "Multiplication": "Element-wise(.*)"
+                },
+                "paramOptions": {
+                  "Multiplication": [
+                    "Element-wise(.*)",
+                    "Matrix(*)"
+                  ]
+                },
+                "blockType": "Gain",
+                "title": "Gain",
+                "srcBlock": "simulink/Math Operations/Gain",
+                "description": "Element wise gain y=K.*u or matrix gain y=k*u or y=u*K.",
+                "paramLables": {
+                  "Gain": "Gain",
+                  "Multiplication": "Multiplication"
+                },
+                "level": 10,
+                "type": "GainBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "polygon",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 3,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 1820,
+                "y": 1171
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "积分项 Ki/s (Ki=0.6)"
+                },
+                "image": {
+                  "refDx": "-98%",
+                  "refDy": "-98%",
+                  "refWidth": "96%",
+                  "refHeight": "96%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/transfer-fcn-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "8424b0cf-adc1-4799-b01c-43d089e0cc82",
+              "data": {
+                "paramValues": {
+                  "Numerator": "[0.6]",
+                  "Denominator": "[1 0]"
+                },
+                "paramOptions": {},
+                "blockType": "Transfer Fcn",
+                "title": "Transfer Fcn",
+                "srcBlock": "simulink/Continuous/Transfer Fcn",
+                "description": "This is a transfer function block. The Numerator and Denominator coefficient \nvectors of the transfer function are entered in Numerator and Denominator \nwith input parameters separated by commas or spaces.You should specify the \ncoefficients in descending order of powers of s.",
+                "paramLables": {
+                  "Numerator": "Numerator",
+                  "Denominator": "Denominator"
+                },
+                "level": 10,
+                "type": "TransferFcnBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 4,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 1820,
+                "y": 1301
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "微分环节 s"
+                },
+                "image": {
+                  "refDx": "-83%",
+                  "refDy": "-83%",
+                  "refWidth": "66%",
+                  "refHeight": "66%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/derivative-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "ddba3eba-e4f2-4a62-adb6-47e345efe884",
+              "data": {
+                "paramValues": {},
+                "paramOptions": {},
+                "blockType": "Derivative",
+                "title": "Derivative",
+                "srcBlock": "simulink/Continuous/Derivative",
+                "description": "Numerical derivative for the input signal.",
+                "paramLables": {},
+                "level": 10,
+                "type": "DerivativeBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 5,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 1990,
+                "y": 1301
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "微分滤波 1/(0.08s+1)"
+                },
+                "image": {
+                  "refDx": "-98%",
+                  "refDy": "-98%",
+                  "refWidth": "96%",
+                  "refHeight": "96%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/transfer-fcn-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "a91b8369-948c-4f56-96e2-7ed5f8b07c63",
+              "data": {
+                "paramValues": {
+                  "Numerator": "[1]",
+                  "Denominator": "[0.08 1]"
+                },
+                "paramOptions": {},
+                "blockType": "Transfer Fcn",
+                "title": "Transfer Fcn",
+                "srcBlock": "simulink/Continuous/Transfer Fcn",
+                "description": "This is a transfer function block. The Numerator and Denominator coefficient \nvectors of the transfer function are entered in Numerator and Denominator \nwith input parameters separated by commas or spaces.You should specify the \ncoefficients in descending order of powers of s.",
+                "paramLables": {
+                  "Numerator": "Numerator",
+                  "Denominator": "Denominator"
+                },
+                "level": 10,
+                "type": "TransferFcnBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 6,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2160,
+                "y": 1301
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "refPoints": "0,0 100,50 0,100",
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "微分增益 Kd=0.35"
+                },
+                "label_middle": {
+                  "fill": "#000000",
+                  "refX": "35%",
+                  "refY": "50%",
+                  "fontSize": 14,
+                  "fontWeight": "bold",
+                  "textAnchor": "middle",
+                  "textRotation": 0,
+                  "textVerticalAnchor": "middle",
+                  "text": "0.35"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "c19dd036-83ed-496c-a959-95a2bb6d75eb",
+              "data": {
+                "paramValues": {
+                  "Gain": "0.35",
+                  "Multiplication": "Element-wise(.*)"
+                },
+                "paramOptions": {
+                  "Multiplication": [
+                    "Element-wise(.*)",
+                    "Matrix(*)"
+                  ]
+                },
+                "blockType": "Gain",
+                "title": "Gain",
+                "srcBlock": "simulink/Math Operations/Gain",
+                "description": "Element wise gain y=K.*u or matrix gain y=k*u or y=u*K.",
+                "paramLables": {
+                  "Gain": "Gain",
+                  "Multiplication": "Multiplication"
+                },
+                "level": 10,
+                "type": "GainBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "polygon",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 7,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 1990,
+                "y": 1041
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "white",
+                  "refCx": "50%",
+                  "refCy": "50%",
+                  "refRx": "50%",
+                  "refRy": "50%",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "P+I 求和"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "ec17d7f4-22d6-4bdb-a2de-0815d77bafd8",
+              "data": {
+                "paramValues": {
+                  "Inputs": "++"
+                },
+                "paramOptions": {},
+                "blockType": "Sum",
+                "title": "Sum",
+                "srcBlock": "simulink/Math Operations/Sum",
+                "description": "Add or substract inputs.",
+                "paramLables": {
+                  "Inputs": "List of signs"
+                },
+                "level": 10,
+                "type": "SumBlock",
+                "portTexts": [
+                  "+",
+                  "+"
+                ],
+                "moduleLabelVisibility": "auto"
+              },
+              "markup": [
+                {
+                  "tagName": "ellipse",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 8,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "text": {},
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0,
+                        "transform": "rotate(90)"
+                      },
+                      "portLabel": {
+                        "fill": "#000000",
+                        "fontSize": 18,
+                        "fontWeight": "bold"
+                      }
+                    },
+                    "position": {
+                      "name": "ellipse",
+                      "args": {
+                        "start": 225,
+                        "step": -90,
+                        "compensateRotate": true
+                      }
+                    },
+                    "label": {
+                      "markup": [
+                        {
+                          "tagName": "text",
+                          "selector": "portLabel"
+                        }
+                      ],
+                      "position": {
+                        "name": "radial"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in",
+                    "attrs": {
+                      "portLabel": {
+                        "text": "+"
+                      }
+                    },
+                    "label": {
+                      "position": {
+                        "args": {
+                          "offset": -15
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "i2",
+                    "group": "in",
+                    "attrs": {
+                      "portLabel": {
+                        "text": "+"
+                      }
+                    },
+                    "label": {
+                      "position": {
+                        "args": {
+                          "offset": -15
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2330,
+                "y": 1041
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "white",
+                  "refCx": "50%",
+                  "refCy": "50%",
+                  "refRx": "50%",
+                  "refRy": "50%",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "PID 三项合成 Σ"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "7081e97d-2b82-4c7c-852d-7aa415581d45",
+              "data": {
+                "paramValues": {
+                  "Inputs": "++"
+                },
+                "paramOptions": {},
+                "blockType": "Sum",
+                "title": "Sum",
+                "srcBlock": "simulink/Math Operations/Sum",
+                "description": "Add or substract inputs.",
+                "paramLables": {
+                  "Inputs": "List of signs"
+                },
+                "level": 10,
+                "type": "SumBlock",
+                "portTexts": [
+                  "+",
+                  "+"
+                ],
+                "moduleLabelVisibility": "auto"
+              },
+              "markup": [
+                {
+                  "tagName": "ellipse",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 9,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "text": {},
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0,
+                        "transform": "rotate(90)"
+                      },
+                      "portLabel": {
+                        "fill": "#000000",
+                        "fontSize": 18,
+                        "fontWeight": "bold"
+                      }
+                    },
+                    "position": {
+                      "name": "ellipse",
+                      "args": {
+                        "start": 225,
+                        "step": -90,
+                        "compensateRotate": true
+                      }
+                    },
+                    "label": {
+                      "markup": [
+                        {
+                          "tagName": "text",
+                          "selector": "portLabel"
+                        }
+                      ],
+                      "position": {
+                        "name": "radial"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in",
+                    "attrs": {
+                      "portLabel": {
+                        "text": "+"
+                      }
+                    },
+                    "label": {
+                      "position": {
+                        "args": {
+                          "offset": -15
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "i2",
+                    "group": "in",
+                    "attrs": {
+                      "portLabel": {
+                        "text": "+"
+                      }
+                    },
+                    "label": {
+                      "position": {
+                        "args": {
+                          "offset": -15
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2500,
+                "y": 1041
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "执行器限幅 ±2.5"
+                },
+                "image": {
+                  "refDx": "-95%",
+                  "refDy": "-95%",
+                  "refWidth": "90%",
+                  "refHeight": "90%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/saturation-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "219da77a-2555-4b9b-9f8c-a73c0872d289",
+              "data": {
+                "paramValues": {
+                  "LowerLimit": "-2.5",
+                  "UpperLimit": "2.5"
+                },
+                "paramOptions": {},
+                "blockType": "Saturate",
+                "title": "Saturation",
+                "srcBlock": "simulink/Discontinuities/Saturation",
+                "description": "Limit the input signal to the lower or upper saturation values.",
+                "paramLables": {
+                  "LowerLimit": "Lower Limit",
+                  "UpperLimit": "Upper Limit"
+                },
+                "level": 10,
+                "type": "SaturationBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 10,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2670,
+                "y": 1171
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "对象 1/(s²+1.5s+0.5)"
+                },
+                "image": {
+                  "refDx": "-98%",
+                  "refDy": "-98%",
+                  "refWidth": "96%",
+                  "refHeight": "96%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/transfer-fcn-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "219fca9e-f4ec-4647-8cc9-e0167c3d5078",
+              "data": {
+                "paramValues": {
+                  "Numerator": "[1]",
+                  "Denominator": "[1 1.5 0.5]"
+                },
+                "paramOptions": {},
+                "blockType": "Transfer Fcn",
+                "title": "Transfer Fcn",
+                "srcBlock": "simulink/Continuous/Transfer Fcn",
+                "description": "This is a transfer function block. The Numerator and Denominator coefficient \nvectors of the transfer function are entered in Numerator and Denominator \nwith input parameters separated by commas or spaces.You should specify the \ncoefficients in descending order of powers of s.",
+                "paramLables": {
+                  "Numerator": "Numerator",
+                  "Denominator": "Denominator"
+                },
+                "level": 10,
+                "type": "TransferFcnBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 11,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2840,
+                "y": 1171
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "refPoints": "0,0 100,50 0,100",
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "单位负反馈 H=1"
+                },
+                "label_middle": {
+                  "fill": "#000000",
+                  "refX": "35%",
+                  "refY": "50%",
+                  "fontSize": 14,
+                  "fontWeight": "bold",
+                  "textAnchor": "middle",
+                  "textRotation": 0,
+                  "textVerticalAnchor": "middle",
+                  "text": "1"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "2e3c64e8-a435-4b04-8e64-e7385df6e94b",
+              "data": {
+                "paramValues": {
+                  "Gain": "1",
+                  "Multiplication": "Element-wise(.*)"
+                },
+                "paramOptions": {
+                  "Multiplication": [
+                    "Element-wise(.*)",
+                    "Matrix(*)"
+                  ]
+                },
+                "blockType": "Gain",
+                "title": "Gain",
+                "srcBlock": "simulink/Math Operations/Gain",
+                "description": "Element wise gain y=K.*u or matrix gain y=k*u or y=u*K.",
+                "paramLables": {
+                  "Gain": "Gain",
+                  "Multiplication": "Multiplication"
+                },
+                "level": 10,
+                "type": "GainBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "polygon",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 12,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2857.333333333333,
+                "y": 995
+              },
+              "size": {
+                "width": 8,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#000000",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "r/y 合成 Mux"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "52b46c7a-9ccd-45be-9a77-d8517c6f8ae5",
+              "data": {
+                "paramValues": {
+                  "Inputs": "2"
+                },
+                "paramOptions": {},
+                "blockType": "Mux",
+                "title": "Mux",
+                "srcBlock": "simulink/Signal Routing/Mux",
+                "description": "Multiplex scalar or vector signals.",
+                "paramLables": {
+                  "Inputs": "Number of inputs:"
+                },
+                "level": 10,
+                "type": "MuxBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body",
+                  "attributes": {
+                    "d": "M -2 90 -2 10 4 10 4 90 z"
+                  }
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 13,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  },
+                  {
+                    "id": "i2",
+                    "group": "in"
+                  },
+                  {
+                    "id": "o1",
+                    "group": "out"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 3010,
+                "y": 995
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "跟踪示波器 r vs y"
+                },
+                "image": {
+                  "refDx": "-95%",
+                  "refDy": "-95%",
+                  "refWidth": "90%",
+                  "refHeight": "90%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/scope-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "95a1e3f7-db92-4563-8254-fd002122b734",
+              "data": {
+                "paramValues": {},
+                "paramOptions": {},
+                "blockType": "Scope",
+                "title": "Scope",
+                "srcBlock": "simulink/Sinks/Out1",
+                "description": "This block can be used to add test point to port,\nyou can watch the signal connected to it. ",
+                "paramLables": {},
+                "level": 10,
+                "isScope": true,
+                "type": "ScopeBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 14,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  }
+                ]
+              }
+            },
+            {
+              "position": {
+                "x": 2670,
+                "y": 1041
+              },
+              "size": {
+                "width": 60,
+                "height": 60
+              },
+              "attrs": {
+                "body": {
+                  "fill": "#FFFFFF",
+                  "stroke": "#000000",
+                  "strokeWidth": 2,
+                  "filter": {
+                    "name": "dropShadow",
+                    "args": {
+                      "dx": 2.5,
+                      "dy": 2.5,
+                      "blur": 1.25,
+                      "color": "black",
+                      "opacity": 0.55
+                    }
+                  }
+                },
+                "label": {
+                  "text": "控制量示波器 u"
+                },
+                "image": {
+                  "refDx": "-95%",
+                  "refDy": "-95%",
+                  "refWidth": "90%",
+                  "refHeight": "90%",
+                  "pointerEvents": "none",
+                  "xlinkHref": "/stencil/icons/scope-block.png"
+                }
+              },
+              "visible": true,
+              "shape": "rect",
+              "id": "d4e6939d-5528-4ef8-8424-1848b8adf04c",
+              "data": {
+                "paramValues": {},
+                "paramOptions": {},
+                "blockType": "Scope",
+                "title": "Scope",
+                "srcBlock": "simulink/Sinks/Out1",
+                "description": "This block can be used to add test point to port,\nyou can watch the signal connected to it. ",
+                "paramLables": {},
+                "level": 10,
+                "isScope": true,
+                "type": "ScopeBlock",
+                "moduleLabelVisibility": "show"
+              },
+              "markup": [
+                {
+                  "tagName": "rect",
+                  "selector": "body"
+                },
+                {
+                  "tagName": "image",
+                  "selector": "image"
+                },
+                {
+                  "tagName": "text",
+                  "selector": "label_middle"
+                },
+                {
+                  "tagName": "foreignObject",
+                  "selector": "foreignObject",
+                  "children": [
+                    {
+                      "tagName": "div",
+                      "ns": "http://www.w3.org/1999/xhtml",
+                      "selector": "label"
+                    }
+                  ]
+                }
+              ],
+              "zIndex": 15,
+              "ports": {
+                "groups": {
+                  "in": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 0 0 -9 -5 -9 -3 -3 0 -9 3 -9 5 z"
+                        }
+                      }
+                    ],
+                    "z": 1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "left"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "left"
+                      }
+                    }
+                  },
+                  "out": {
+                    "markup": [
+                      {
+                        "tagName": "path",
+                        "selector": "portBody",
+                        "attrs": {
+                          "d": "M 9 0 0 -5 0 -3 6 0 0 3 0 5 z"
+                        }
+                      }
+                    ],
+                    "z": -1,
+                    "attrs": {
+                      "portBody": {
+                        "magnet": true,
+                        "fill": "#000000",
+                        "stroke": "#000000",
+                        "strokeWidth": 10,
+                        "strokeOpacity": 0
+                      }
+                    },
+                    "position": {
+                      "name": "right"
+                    },
+                    "label": {
+                      "position": {
+                        "name": "right"
+                      }
+                    }
+                  }
+                },
+                "items": [
+                  {
+                    "id": "i1",
+                    "group": "in"
+                  }
+                ]
+              }
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "ad3349e6-166d-49a8-b821-dcc5a3193470",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 16,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "b482ac1d-310f-4adc-bdb6-2e0b91bceea6",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "5874d2c5-1766-4d42-866d-9a4dc411bf38",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 1560,
+                  "y": 1010
+                },
+                {
+                  "x": 1595,
+                  "y": 1010
+                },
+                {
+                  "x": 1595,
+                  "y": 1071
+                },
+                {
+                  "x": 1630,
+                  "y": 1071
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "4f23f337-efce-488f-8f6e-0af1ad2d97c7",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 17,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "ad3349e6-166d-49a8-b821-dcc5a3193470",
+                "anchor": {
+                  "name": "ratio",
+                  "args": {
+                    "ratio": 0.3
+                  }
+                }
+              },
+              "target": {
+                "cell": "52b46c7a-9ccd-45be-9a77-d8517c6f8ae5",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2837.333333333333,
+                  "y": 1010
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "df8bb265-a5a3-4ec2-b970-95efa9436faf",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 18,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "5874d2c5-1766-4d42-866d-9a4dc411bf38",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "c062b293-3776-43b0-b2d6-8825bd227ba2",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 1730,
+                  "y": 1071
+                },
+                {
+                  "x": 1800,
+                  "y": 1071
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "224c832f-ffe7-4e97-9cf9-5a737b07d31b",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 19,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "df8bb265-a5a3-4ec2-b970-95efa9436faf",
+                "anchor": {
+                  "name": "ratio",
+                  "args": {
+                    "ratio": 0.5240384615384616
+                  }
+                }
+              },
+              "target": {
+                "cell": "8424b0cf-adc1-4799-b01c-43d089e0cc82",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 1770,
+                  "y": 1201
+                },
+                {
+                  "x": 1800,
+                  "y": 1201
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "c435265e-2031-4ee6-ab63-4b4f4f7b23d9",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 20,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "df8bb265-a5a3-4ec2-b970-95efa9436faf",
+                "anchor": {
+                  "name": "ratio",
+                  "args": {
+                    "ratio": 0.42788461538461536
+                  }
+                }
+              },
+              "target": {
+                "cell": "ddba3eba-e4f2-4a62-adb6-47e345efe884",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 1760,
+                  "y": 1331
+                },
+                {
+                  "x": 1800,
+                  "y": 1331
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "b69b619d-578f-4557-80cd-d9f5dca3a979",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 21,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "c062b293-3776-43b0-b2d6-8825bd227ba2",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "ec17d7f4-22d6-4bdb-a2de-0815d77bafd8",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 1900,
+                  "y": 1071
+                },
+                {
+                  "x": 1970,
+                  "y": 1071
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "14425b62-cf50-4b2f-9ceb-2550dc702d38",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 22,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "8424b0cf-adc1-4799-b01c-43d089e0cc82",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "ec17d7f4-22d6-4bdb-a2de-0815d77bafd8",
+                "port": "i2"
+              },
+              "vertices": [
+                {
+                  "x": 1900,
+                  "y": 1201
+                },
+                {
+                  "x": 2020,
+                  "y": 1201
+                },
+                {
+                  "x": 2020,
+                  "y": 1121
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "adde6a3b-bdfb-49e4-b396-818257b7e726",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 23,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "ec17d7f4-22d6-4bdb-a2de-0815d77bafd8",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "7081e97d-2b82-4c7c-852d-7aa415581d45",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2070,
+                  "y": 1071
+                },
+                {
+                  "x": 2310,
+                  "y": 1071
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "af3beaf1-44fe-4746-8d75-fc7a1aaa7159",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 24,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "ddba3eba-e4f2-4a62-adb6-47e345efe884",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "a91b8369-948c-4f56-96e2-7ed5f8b07c63",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 1900,
+                  "y": 1331
+                },
+                {
+                  "x": 1970,
+                  "y": 1331
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "e797926f-38f5-40f0-8e14-56b0f051f288",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 25,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "a91b8369-948c-4f56-96e2-7ed5f8b07c63",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "c19dd036-83ed-496c-a959-95a2bb6d75eb",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2070,
+                  "y": 1331
+                },
+                {
+                  "x": 2140,
+                  "y": 1331
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "b51100db-799a-4812-b210-8e65e103a4b1",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 26,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "c19dd036-83ed-496c-a959-95a2bb6d75eb",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "7081e97d-2b82-4c7c-852d-7aa415581d45",
+                "port": "i2"
+              },
+              "vertices": [
+                {
+                  "x": 2240,
+                  "y": 1331
+                },
+                {
+                  "x": 2360,
+                  "y": 1331
+                },
+                {
+                  "x": 2360,
+                  "y": 1121
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "f83f5118-1f15-461d-8ff0-1d5f1d74efb5",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 27,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "7081e97d-2b82-4c7c-852d-7aa415581d45",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "219da77a-2555-4b9b-9f8c-a73c0872d289",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2410,
+                  "y": 1071
+                },
+                {
+                  "x": 2480,
+                  "y": 1071
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "ad23237e-bd7a-4c0c-b51a-a488b345e942",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 28,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "219da77a-2555-4b9b-9f8c-a73c0872d289",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "219fca9e-f4ec-4647-8cc9-e0167c3d5078",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2580,
+                  "y": 1071
+                },
+                {
+                  "x": 2615,
+                  "y": 1071
+                },
+                {
+                  "x": 2615,
+                  "y": 1201
+                },
+                {
+                  "x": 2650,
+                  "y": 1201
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "8b6b7751-2a02-4406-ad46-0cdc08df9eb9",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 29,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "ad23237e-bd7a-4c0c-b51a-a488b345e942",
+                "anchor": {
+                  "name": "ratio",
+                  "args": {
+                    "ratio": 0.21153846153846154
+                  }
+                }
+              },
+              "target": {
+                "cell": "d4e6939d-5528-4ef8-8424-1848b8adf04c",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2650,
+                  "y": 1071
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "174b2d0d-26d4-4314-8086-a64a0be9fff6",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 30,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "219fca9e-f4ec-4647-8cc9-e0167c3d5078",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "2e3c64e8-a435-4b04-8e64-e7385df6e94b",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2750,
+                  "y": 1201
+                },
+                {
+                  "x": 2820,
+                  "y": 1201
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "908c1c04-fe78-47c4-9605-5fde45001d2a",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 31,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "174b2d0d-26d4-4314-8086-a64a0be9fff6",
+                "anchor": {
+                  "name": "ratio",
+                  "args": {
+                    "ratio": 0.6907051282051253
+                  }
+                }
+              },
+              "target": {
+                "cell": "52b46c7a-9ccd-45be-9a77-d8517c6f8ae5",
+                "port": "i2"
+              },
+              "vertices": [
+                {
+                  "x": 2807.333333333333,
+                  "y": 1040
+                },
+                {
+                  "x": 2837.333333333333,
+                  "y": 1040
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "f5d959d7-759b-445a-9251-96010d94c750",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 32,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "2e3c64e8-a435-4b04-8e64-e7385df6e94b",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "5874d2c5-1766-4d42-866d-9a4dc411bf38",
+                "port": "i2"
+              },
+              "vertices": [
+                {
+                  "x": 2920,
+                  "y": 1201
+                },
+                {
+                  "x": 2950.5,
+                  "y": 1201
+                },
+                {
+                  "x": 2950.5,
+                  "y": 1391
+                },
+                {
+                  "x": 1680,
+                  "y": 1391
+                },
+                {
+                  "x": 1680,
+                  "y": 1121
+                }
+              ]
+            },
+            {
+              "shape": "edge",
+              "attrs": {
+                "wrap": {
+                  "strokeWidth": 20
+                },
+                "line": {
+                  "stroke": "#000000",
+                  "strokeWidth": 1,
+                  "targetMarker": {
+                    "name": "block",
+                    "fill": "#000000",
+                    "args": {
+                      "size": 15
+                    },
+                    "transform": "rotate(180)"
+                  },
+                  "sourceMarker": {
+                    "fill": "none"
+                  },
+                  "visibility": "visible"
+                }
+              },
+              "id": "bc8e20c5-4f5f-4083-a80f-d10f23b0d767",
+              "data": {
+                "routingMode": "auto"
+              },
+              "zIndex": 33,
+              "connector": {
+                "name": "jumpover",
+                "args": {
+                  "type": "gap",
+                  "size": 2,
+                  "radius": 0
+                }
+              },
+              "source": {
+                "cell": "52b46c7a-9ccd-45be-9a77-d8517c6f8ae5",
+                "port": "o1"
+              },
+              "target": {
+                "cell": "95a1e3f7-db92-4563-8254-fd002122b734",
+                "port": "i1"
+              },
+              "vertices": [
+                {
+                  "x": 2885.333333333333,
+                  "y": 1025
+                },
+                {
+                  "x": 2990,
+                  "y": 1025
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "config": {
+    "Step": "VariableStep",
+    "SimFixedStep": "auto",
+    "SimSolver": "auto",
+    "StartTime": "0.0",
+    "StopTime": "10.0",
+    "MaxDataPoints": "10000",
+    "SimMaxStep": "auto",
+    "SimMinStep": "auto",
+    "SimInitialStep": "auto",
+    "SimRelTol": "1e-3",
+    "SimAbsTol": "auto",
+    "ComFixedStep": "0.01",
+    "ComSolver": "ode5",
+    "SystemTargetFile": "PowerSim",
+    "PacketSize": "10"
+  }
+}

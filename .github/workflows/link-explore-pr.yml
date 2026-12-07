@@ -56,7 +56,7 @@ jobs:
           LINK_CATALOG_DATABASE_URL: postgresql://root:toor-dev@127.0.0.1:5432/link
         run: |
           pnpm --filter @repo/link exec prisma db migrate
-          pnpm --filter @repo/link run db:sync
+          pnpm --filter @repo/link run db:sync -- --seed-models
       - run: pnpm exec e2e-web install chromium
       - name: Explore PR changes
         env:
