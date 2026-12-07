@@ -12,55 +12,9 @@ import {
   type InferToolOutput,
 } from 'ai';
 import { z } from 'zod';
-import { source } from '@/lib/source';
-import { Document, type DocumentData } from 'flexsearch';
+import { searchSections } from '@/lib/search-sections';
+
 import type { ChatUIMessage, SearchTool } from '../../../components/ai/search';
-
-interface CustomDocument extends DocumentData {
-  url: string;
-  title: string;
-  description: string;
-  content: string;
-}
-const searchServer = createSearchServer();
-
-async function createSearchServer() {
-  const search = new Document<CustomDocument>({
-    document: {
-      id: 'url',
-      index: ['title', 'description', 'content'],
-      store: true,
-    },
-  });
-
-  const docs = await chunkedAll(
-    source.getPages().map((page) => async () => {
-      if (!('getText' in page.data)) return null;
-
-      return {
-        title: page.data.title,
-        description: page.data.description,
-        url: page.url,
-        content: await page.data.getText('processed'),
-      } as CustomDocument;
-    }),
-  );
-
-  for (const doc of docs) {
-    if (doc) search.add(doc);
-  }
-
-  return search;
-}
-
-async function chunkedAll<O>(tasks: (() => Promise<O>)[]): Promise<O[]> {
-  const SIZE = 50;
-  const out: O[] = [];
-  for (let i = 0; i < tasks.length; i += SIZE) {
-    out.push(...(await Promise.all(tasks.slice(i, i + SIZE).map((task) => task()))));
-  }
-  return out;
-}
 
 /** System prompt, you can update it to provide more specific information */
 const systemPrompt = [
@@ -139,11 +93,6 @@ const searchTool = tool({
     limit: z.number().int().min(1).max(100).default(10),
   }),
   async execute({ query, limit }): Promise<InferToolOutput<SearchTool>> {
-    const search = await searchServer;
-    return await search.searchAsync(query, {
-      limit,
-      merge: true,
-      enrich: true,
-    });
+    return (await searchSections(query, limit, false)).map(doc => ({ doc }));
   },
 }) satisfies SearchTool;
