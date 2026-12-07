@@ -1,0 +1,22 @@
+{
+  "config": {
+    "Step": "VariableStep", "SimFixedStep": "auto", "SimSolver": "auto",
+    "StartTime": "0.0", "StopTime": "10.0", "MaxDataPoints": "10000",
+    "SimMaxStep": "auto", "SimMinStep": "auto", "SimInitialStep": "auto",
+    "SimRelTol": "1e-3", "SimAbsTol": "auto", "ComFixedStep": "0.01",
+    "ComSolver": "ode5", "SystemTargetFile": "PowerSim", "PacketSize": "10"
+  },
+  "graphModel": {
+    "rootId": "root", "currentGraphId": "root",
+    "subGraphs": {
+      "root": {
+        "id": "root", "name": "root", "deep": 0, "parentId": null, "childrenIds": [],
+        "graphJson": {
+          "cells": [
+            { "id": "uploaded-rectangle", "shape": "rect", "x": 120, "y": 100, "width": 80, "height": 40 }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -7,12 +7,18 @@
     "dev": "next dev --port 3005",
     "build": "next build",
     "start": "next start --port 3005",
+    "test": "pnpm run test:unit && pnpm run test:e2e",
+    "test:unit": "vp test __test__/unit",
+    "test:e2e": "pnpm -w exec e2e run apps/link/__test__/e2e --target link --exclude-tag model --exclude-tag eval-baseline --output apps/link/.e2e",
+    "test:e2e:visual": "pnpm -w exec e2e run apps/link/__test__/e2e/canvas-visual.e2e.ts --target link --output apps/link/.e2e/visual",
+    "test:e2e:explore": "pnpm -w exec e2e explore --target link --max-steps 3 --trace on --video on --output apps/link/.e2e/explore --headed",
+    "test:e2e:explore:pr": "pnpm -w exec e2e explore --target link --changed-since origin/main --max-steps 2 --trace on --video on --output apps/link/.e2e/explore-pr",
+    "test:e2e:agent": "pnpm -w exec e2e run apps/link/__test__/e2e --target link --tag model --no-cache --output apps/link/.e2e/agents",
+    "eval:baseline": "pnpm -w exec e2e run apps/link/__test__/e2e/agent-eval.e2e.ts --target link --tag eval-baseline --output apps/link/.e2e/eval-baseline --headed",
     "lint": "vp lint",
     "fmt": "vp fmt",
     "catalog:seed": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts --blocks-only",
-    "db:sync": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts",
-    "test:e2e:explore": "pnpm -w exec e2e explore --target link --max-steps 3 --trace on --video on --output apps/link/.e2e/explore --headed",
-    "test:e2e:explore:pr": "pnpm -w exec e2e explore --target link --changed-since origin/main --max-steps 2 --trace on --video on --output apps/link/.e2e/explore-pr"
+    "db:sync": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
