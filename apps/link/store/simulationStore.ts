@@ -7,7 +7,11 @@ import type {
 import type { LadSnapshot } from '@/lib/ladder/model'
 import type { InterpreterConfig } from '@/lib/schemas/graph-model'
 
+type SolverConnectionStatus = 'checking' | 'connected' | 'disconnected'
+
 interface SimulationState {
+  solverStatus: SolverConnectionStatus
+  setSolverStatus: (solverStatus: SolverConnectionStatus) => void
   ladderRunId: string | null
   ladderSnapshots: Record<string, LadSnapshot>
   setLadderUpdate: (update: LadderUpdate) => void
@@ -30,6 +34,8 @@ interface SimulationState {
 }
 
 const useSimulationStore = create<SimulationState>((set) => ({
+  solverStatus: 'checking',
+  setSolverStatus: (solverStatus) => set({ solverStatus }),
   ladderRunId: null,
   ladderSnapshots: {},
   clearLadderSnapshots: () => set({ ladderRunId: null, ladderSnapshots: {} }),
@@ -80,3 +86,4 @@ const useSimulationStore = create<SimulationState>((set) => ({
 }))
 
 export { useSimulationStore }
+export type { SolverConnectionStatus }
