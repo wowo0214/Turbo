@@ -51,8 +51,8 @@
       "outright": "ports-10.outright"
     },
     "ports-11": {
-      "inSYS": "ports-11.inSYS",
-      "outSYS": "ports-11.outSYS"
+      "in": "ports-11.in",
+      "out": "ports-11.out"
     },
     "ports-12": {
       "out": "ports-12.out"
@@ -207,19 +207,19 @@
       "markup": "ports-5.ine",
       "position": "ports-10.outright"
     },
-    "ports-11.inSYS": {
+    "ports-11.in": {
       "markup": "ports.in",
       "z": 1,
-      "attrs": "ports-11.inSYS",
+      "attrs": "ports-11.in",
       "position": "ports.in",
-      "label": "ports-11.inSYS"
+      "label": "ports-11.in"
     },
-    "ports-11.outSYS": {
+    "ports-11.out": {
       "markup": "ports.out",
       "z": 1,
-      "attrs": "ports-11.inSYS",
+      "attrs": "ports-11.in",
       "position": "ports.out",
-      "label": "ports-11.outSYS"
+      "label": "ports-11.out"
     },
     "ports-12.out": {
       "markup": "ports.out",
@@ -369,7 +369,7 @@
         "strokeOpacity": 0
       }
     },
-    "ports-11.inSYS": {
+    "ports-11.in": {
       "portBody": {
         "magnet": true,
         "stroke": "#000000",
@@ -493,7 +493,7 @@
         "name": "bottom"
       }
     },
-    "ports-11.inSYS": {
+    "ports-11.in": {
       "markup": {
         "tagName": "text",
         "selector": "text",
@@ -506,7 +506,7 @@
         }
       }
     },
-    "ports-11.outSYS": {
+    "ports-11.out": {
       "markup": {
         "tagName": "text",
         "selector": "text",
@@ -747,16 +747,6 @@
       {
         "id": "eRConn2",
         "group": "outright"
-      }
-    ],
-    "SubsystemBlock": [
-      {
-        "id": "i1",
-        "group": "inSYS"
-      },
-      {
-        "id": "o1",
-        "group": "outSYS"
       }
     ],
     "NetWaterLevel": [
@@ -1117,7 +1107,7 @@
         "SubsystemBlock"
       ],
       "groups": "ports-11",
-      "items": "SubsystemBlock"
+      "items": "IntegratorBlock"
     },
     {
       "types": [

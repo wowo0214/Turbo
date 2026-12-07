@@ -18,7 +18,7 @@ description: 模型目录与权限体系、本地草稿自动保存与恢复、�
 模型目录区分为 **公共算法模型**（`public`）与 **私有算法模型**（`private`）两组，由 `useNcslabContextStore` 从宿主窗口传入当前 `userId` 与管理员标志 `isAdmin`（开发环境下默认管理员 ID 为 `'8848'`）。
 
 - **HTTP 客户端约定**：`requestDiagramModel` 与所有接口调用（`listDiagramModels`、`getDiagramModel`、`createDiagramModel`、`updateDiagramModel`、`shareDiagramModel`、`unshareDiagramModel`、`deleteDiagramModel`、`saveModel`）统一携带 `?userId=...` 查询参数、设置 `credentials: 'omit'`、通过 Zod 校验响应体，并将 HTTP 错误封装为 `DiagramModelRequestError`；保存内容时从响应头 `MODEL_REVISION_HEADER` 提取最新版本号。接口响应统一设置 `Cache-Control: private, no-cache`。
-- **列表双显与所有权保留**：管理员通过 `POST .../share` 将私有模型分享后，该模型在 **公共算法模型** 与 **私有算法模型** 中同时可见；原所有者仍可在自身列表中对其执行重命名、保存内容、删除，以及通过 `DELETE .../share` 取消共享。非所有者对公共模型仅能打开查看（或另存）。
+- **列表双显与所有权保留**：管理员通过 `POST .../share` 将私有模型分享后，该模型在 **公共算法模型** 与 **私有算法模型** 中同时可见；页面仅向管理员显示共享和取消共享按钮，管理员可以在公共列表中取消任意模型的共享。重命名、保存内容和删除仍按模型所有者判断。
 - **目录交互细节**：顶部导出/导入入口统一收拢为「上传文件」（支持 `.json` 与 `.slx`）；模型卡片与列表中的「上次更新」时间格式化为本地 `YYYY-MM-DD`。
 
 ## 本地草稿与防丢机制

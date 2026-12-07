@@ -208,8 +208,8 @@ export async function unshareDiagramModel(
   | { status: 'unshared'; model: DiagramModelSummary }
   | { status: 'private' | 'not-found' }
 > {
-  const [row] = await modelsOwnedBy(id, creatorId)
-    .where({ isPublic: true })
+  const [row] = await getCatalogDb()
+    .orm.public.DiagramModel.where({ id, isPublic: true })
     .select(...summaryFields)
     .updateAll({ isPublic: false, lastUpdate: now() })
   if (row) return { status: 'unshared', model: toSummary(row) }
