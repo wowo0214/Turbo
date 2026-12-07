@@ -1,0 +1,79 @@
+name: Link PR explore
+
+on:
+  pull_request:
+    paths:
+      - 'apps/link/**'
+      - 'packages/**'
+      - 'e2e.config.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/link-explore-pr.yml'
+  workflow_dispatch:
+    inputs:
+      goal:
+        description: Optional exploration goal override
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: root
+          POSTGRES_PASSWORD: toor-dev
+          POSTGRES_DB: link
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U root -d link"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@9fd676a19091d4595eefd76e4bd31c97133911f1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @repo/contract-http build
+      - name: Migrate and seed Link catalog database
+        env:
+          LINK_CATALOG_DATABASE_URL: postgresql://root:toor-dev@127.0.0.1:5432/link
+        run: |
+          pnpm --filter @repo/link exec prisma db migrate
+          pnpm --filter @repo/link run db:sync -- --seed-models
+      - run: pnpm exec e2e-web install chromium
+      - name: Explore PR changes
+        env:
+          LINK_E2E_START_CI: '1'
+          LINK_CATALOG_DATABASE_URL: postgresql://root:toor-dev@127.0.0.1:5432/link
+          LINK_E2E_PR_REPORT: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]' && '1' || '0' }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          EXPLORE_GOAL: ${{ inputs.goal }}
+        run: |
+          pnpm exec e2e explore --target link --changed-since "origin/${{ github.base_ref || 'main' }}" --max-steps 2 --trace on --video on --output apps/link/.e2e/explore-pr ${EXPLORE_GOAL:+"$EXPLORE_GOAL"}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: ${{ !cancelled() }}
+        with:
+          name: link-explore-pr
+          include-hidden-files: true
+          path: |
+            apps/link/.e2e/explore-pr/report.json
+            apps/link/.e2e/explore-pr/results/
+          retention-days: 7

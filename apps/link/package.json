@@ -10,7 +10,9 @@
     "lint": "vp lint",
     "fmt": "vp fmt",
     "catalog:seed": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts --blocks-only",
-    "db:sync": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts"
+    "db:sync": "node --env-file-if-exists=.env.local app/prisma/sync-link-data.ts",
+    "test:e2e:explore": "pnpm -w exec e2e explore --target link --max-steps 3 --trace on --video on --output apps/link/.e2e/explore --headed",
+    "test:e2e:explore:pr": "pnpm -w exec e2e explore --target link --changed-since origin/main --max-steps 2 --trace on --video on --output apps/link/.e2e/explore-pr"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",

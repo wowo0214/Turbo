@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
 import librariesSeed from '../../lib/block-catalog/libraries-seed.json' with { type: 'json' }
@@ -59,6 +60,7 @@ const blocks = catalog.blocks.map(({ type, template, view, ...block }) => {
 })
 
 const blocksOnly = process.argv.includes('--blocks-only')
+const seedModels = process.argv.includes('--seed-models')
 const libraries = blocksOnly
   ? []
   : z
@@ -78,6 +80,7 @@ const db = getCatalogDb()
 const templates = Object.entries(catalog.templates)
 const compareByType = (a: { type: string }, b: { type: string }) =>
   a.type.localeCompare(b.type)
+let seededModel = false
 
 try {
   await db.transaction(async ({ orm }) => {
@@ -123,12 +126,46 @@ try {
         },
       })
     }
+
+    if (seedModels) {
+      const existing = await orm.public.DiagramModel.where({
+        creatorId: '8848',
+        modelName: 'HY4-PID15',
+      })
+        .select('id')
+        .first()
+      if (!existing) {
+        const raw = readFileSync(
+          new URL(
+            '../../__test__/_fixtures/HY4-PID15-json.json',
+            import.meta.url,
+          ),
+          'utf8',
+        )
+        const fixture = z
+          .object({
+            graphModel: z.record(z.string(), z.json()),
+            config: z.json(),
+          })
+          .parse(JSON.parse(raw))
+        await orm.public.DiagramModel.create({
+          creatorId: '8848',
+          modelName: 'HY4-PID15',
+          description: 'PID 闭环控制示例模型（模块库 v2，可用于测试一键升级）',
+          isPublic: false,
+          graphModel: { ...fixture.graphModel, catalogVersion: 2 },
+          config: fixture.config,
+        })
+        seededModel = true
+      }
+    }
   })
 
+  const modelSummary = seededModel ? '；已写入示例模型 HY4-PID15' : ''
   console.log(
     blocksOnly
-      ? `模块库 v${version} 已就绪：${templates.length} 个模板、${blocks.length} 个模块`
-      : `模块库 v${version} 已就绪：${templates.length} 个模板、${blocks.length} 个模块；已同步 ${libraries.length} 个分类库`,
+      ? `模块库 v${version} 已就绪：${templates.length} 个模板、${blocks.length} 个模块${modelSummary}`
+      : `模块库 v${version} 已就绪：${templates.length} 个模板、${blocks.length} 个模块；已同步 ${libraries.length} 个分类库${modelSummary}`,
   )
 } finally {
   await db.close()
