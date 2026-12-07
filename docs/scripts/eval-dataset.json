@@ -1,0 +1,188 @@
+[
+  {
+    "id": "webmcp-apply-edits",
+    "category": "exact",
+    "query": "link_apply_edits requestId PARAMETER_CHOICE_REQUIRED",
+    "expectedUrls": [
+      "/docs/link/webmcp#按模块和端口建图",
+      "/docs/link/webmcp#工具与参数"
+    ]
+  },
+  {
+    "id": "webmcp-draft-conflict",
+    "category": "semantic",
+    "query": "AI 操作编辑器遇到未保存草稿弹窗怎么处理",
+    "expectedUrls": [
+      "/docs/link/webmcp#遇到恢复本地草稿"
+    ]
+  },
+  {
+    "id": "webmcp-code-mode",
+    "category": "semantic",
+    "query": "在浏览器控制台用脚本批量发现和执行页面工具",
+    "expectedUrls": [
+      "/docs/link/webmcp#在-code-mode-中发现和调用工具"
+    ]
+  },
+  {
+    "id": "webmcp-verify-save",
+    "category": "semantic",
+    "query": "怎么核对闭环反馈连线方向并保存重开验证",
+    "expectedUrls": [
+      "/docs/link/webmcp#布局验收与可选保存",
+      "/docs/link/webmcp#按模块和端口建图"
+    ]
+  },
+  {
+    "id": "slx-zip-security",
+    "category": "semantic",
+    "query": "浏览器上传 Simulink 压缩包如何防范恶意注入和嵌套死循环",
+    "expectedUrls": [
+      "/docs/link/catalog-slx-and-panels#归档安全解包与-xml-解析",
+      "/docs/link/catalog-slx-and-panels#simulink-模型导入管线"
+    ]
+  },
+  {
+    "id": "slx-flip-layout",
+    "category": "semantic",
+    "query": "导入的外部模型翻转镜像和信号线分支如何自动排版",
+    "expectedUrls": [
+      "/docs/link/catalog-slx-and-panels#模块转换布局与信号流重建"
+    ]
+  },
+  {
+    "id": "db-templates",
+    "category": "exact",
+    "query": "block_template 9 种视觉模板",
+    "expectedUrls": [
+      "/docs/link/database#block_template-的-9-种视觉模板"
+    ]
+  },
+  {
+    "id": "db-migration-seed",
+    "category": "semantic",
+    "query": "模块库多版本数据结构变更和不可变发布怎么校验",
+    "expectedUrls": [
+      "/docs/link/database#迁移与数据同步",
+      "/docs/link/database#表结构"
+    ]
+  },
+  {
+    "id": "graph-ignore-history",
+    "category": "semantic",
+    "query": "怎么区分用户手动操作和程序自动同步，避免污染撤销栈",
+    "expectedUrls": [
+      "/docs/link/graph-engine#状态标记与历史隔离约定",
+      "/docs/link/graph-engine#事件分发与执行顺序"
+    ]
+  },
+  {
+    "id": "graph-node-added-order",
+    "category": "semantic",
+    "query": "新增节点事件里参数初始化、插线和子系统同步的执行顺序是什么",
+    "expectedUrls": [
+      "/docs/link/graph-engine#关键事件精确执行顺序"
+    ]
+  },
+  {
+    "id": "graph-custom-plugins",
+    "category": "exact",
+    "query": "edgePixelSnap m2pVerticesTool X6patch",
+    "expectedUrls": [
+      "/docs/link/graph-engine#自定义插件与补丁详解",
+      "/docs/link#分层架构"
+    ]
+  },
+  {
+    "id": "subsystem-merge",
+    "category": "semantic",
+    "query": "把框选的多个模块打包成子系统时，跨边界信号怎么保留",
+    "expectedUrls": [
+      "/docs/link/subsystems-and-masks#合并选中内容为子系统"
+    ]
+  },
+  {
+    "id": "subsystem-unmerge",
+    "category": "semantic",
+    "query": "将封装好的子系统拆解还原回当前画布图层",
+    "expectedUrls": [
+      "/docs/link/subsystems-and-masks#原地展开子系统"
+    ]
+  },
+  {
+    "id": "subsystem-port-sync",
+    "category": "semantic",
+    "query": "子系统内部增删输入输出口时，外层父节点端口怎么保持一致",
+    "expectedUrls": [
+      "/docs/link/subsystems-and-masks#端口双向同步与自动模块名称"
+    ]
+  },
+  {
+    "id": "mask-scope-lookup",
+    "category": "semantic",
+    "query": "多层嵌套封装里面引用外层参数变量名时如何逐级查找",
+    "expectedUrls": [
+      "/docs/link/subsystems-and-masks#父作用域查找规则",
+      "/docs/link/subsystems-and-masks#封装参数定义与作用域传播"
+    ]
+  },
+  {
+    "id": "interaction-right-drag-branch",
+    "category": "semantic",
+    "query": "怎么从一条已有连线中间拖出信号分支，而且右键不误弹菜单",
+    "expectedUrls": [
+      "/docs/link/interactions#边上拉出分支线",
+      "/docs/link/interactions#延迟右键菜单防误触"
+    ]
+  },
+  {
+    "id": "interaction-insert-on-edge",
+    "category": "semantic",
+    "query": "把模块直接拖到连线上自动断开插入的原理",
+    "expectedUrls": [
+      "/docs/link/interactions#拖拽插线机制"
+    ]
+  },
+  {
+    "id": "interaction-auto-arrange",
+    "category": "semantic",
+    "query": "画布自动整齐排布和闭环反馈通道布局怎么实现的",
+    "expectedUrls": [
+      "/docs/link/interactions#自动排列与过渡动画"
+    ]
+  },
+  {
+    "id": "touch-ipad-long-press",
+    "category": "semantic",
+    "query": "平板触屏上长按怎么区分弹出菜单还是框选多个模块",
+    "expectedUrls": [
+      "/docs/link/touch-and-mobile#触控手势仲裁与长按机制",
+      "/docs/link/touch-and-mobile#四种触控手势分支"
+    ]
+  },
+  {
+    "id": "solver-flat-graph",
+    "category": "exact",
+    "query": "buildGraphModelDTO flatGraph resolveSubGraphMaskParams",
+    "expectedUrls": [
+      "/docs/link/simulation-and-agent#从画布到求解器-dto",
+      "/docs/link#分层架构"
+    ]
+  },
+  {
+    "id": "solver-csv-export",
+    "category": "semantic",
+    "query": "多个示波器采样步长不同时怎么对齐时间轴导出表格",
+    "expectedUrls": [
+      "/docs/link/simulation-and-agent#示波器与信号数据导出"
+    ]
+  },
+  {
+    "id": "workspace-autosave-race",
+    "category": "semantic",
+    "query": "多个浏览器标签页同时改同一个模型本地草稿怎么防止互相覆盖",
+    "expectedUrls": [
+      "/docs/link/workspace#本地草稿与防丢机制"
+    ]
+  }
+]

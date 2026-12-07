@@ -1,6 +1,14 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "stream",
+  "globalPassThroughEnv": [
+    "NVIDIA_API_KEY",
+    "AI_GATEWAY_API_KEY",
+    "QDRANT_URL",
+    "QDRANT_COLLECTION",
+    "DOCS_EMBEDDING_MODEL",
+    "DOCS_RERANK_MODEL"
+  ],
   "tasks": {
     "build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
@@ -16,6 +24,11 @@
     },
     "test": {
       "dependsOn": ["^build"]
+    },
+    "@repo/link#test": {
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["LINK_E2E_URL", "E2E_CHROME_CDP_URL"],
+      "cache": false
     },
     "lint": {
       "dependsOn": ["^build"],

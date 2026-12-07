@@ -1,4 +1,8 @@
+import { existsSync } from 'node:fs';
 import { createMDX } from 'fumadocs-mdx/next';
+
+const rootEnv = new URL('../.env.local', import.meta.url);
+if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 const withMDX = createMDX();
 
