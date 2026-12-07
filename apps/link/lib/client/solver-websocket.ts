@@ -43,4 +43,53 @@ function readSolverMessage(data: unknown) {
   return { message, type }
 }
 
-export { messageText, openSolverSocket, readSolverMessage, solverWsUrl }
+async function probeSolverConnection(
+  path: string,
+  configured?: string,
+): Promise<boolean> {
+  if (typeof WebSocket === 'undefined') return false
+  const url = solverWsUrl(path, configured)
+
+  // 同源先发 HTTP 请求探测，避免 Next dev 对未知 WS 路由挂起升级握手。
+  if (typeof window !== 'undefined') {
+    const httpUrl = url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:')
+    try {
+      const target = new URL(httpUrl, window.location.origin)
+      if (target.origin === window.location.origin) {
+        const res = await fetch(target.href, { cache: 'no-store' })
+        if (res.status === 404 || res.status >= 500) return false
+      }
+    } catch {
+      return false
+    }
+  }
+
+  return new Promise((resolve) => {
+    let settled = false
+    let socket: WebSocket | undefined
+    const finish = (ok: boolean) => {
+      if (settled) return
+      settled = true
+      if (socket && socket.readyState <= WebSocket.OPEN) {
+        socket.close(1000)
+      }
+      resolve(ok)
+    }
+    try {
+      socket = new WebSocket(url)
+      socket.onopen = () => finish(true)
+      socket.onerror = () => finish(false)
+      socket.onclose = () => finish(false)
+    } catch {
+      finish(false)
+    }
+  })
+}
+
+export {
+  messageText,
+  openSolverSocket,
+  probeSolverConnection,
+  readSolverMessage,
+  solverWsUrl,
+}

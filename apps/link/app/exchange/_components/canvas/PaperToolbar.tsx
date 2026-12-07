@@ -84,6 +84,8 @@ function PaperToolbar({
   const [compilationPercent, setCompilationPercent] = useState(0)
 
   const isSimulating = useSimulationStore((state) => state.isRunning)
+  const solverStatus = useSimulationStore((state) => state.solverStatus)
+  const solverReady = solverStatus === 'connected'
   const simulationPercent = useSimulationStore(
     (state) => state.progress?.percent ?? 0,
   )
@@ -325,8 +327,13 @@ function PaperToolbar({
   }
 
   async function handleRun() {
-    if (!graph || useSimulationStore.getState().isRunning) return
     const simulation = useSimulationStore.getState()
+    if (
+      !graph ||
+      simulation.isRunning ||
+      simulation.solverStatus !== 'connected'
+    )
+      return
     const runConfig = structuredClone(useInterpreterStore.getState().config)
     simulation.clearLadderSnapshots()
     simulation.setRunning(true)
@@ -363,7 +370,13 @@ function PaperToolbar({
   }
 
   async function handleCompile() {
-    if (!graph || compileInFlight.current || compiling || !hasCompileModelId)
+    if (
+      !graph ||
+      compileInFlight.current ||
+      compiling ||
+      !hasCompileModelId ||
+      useSimulationStore.getState().solverStatus !== 'connected'
+    )
       return
     compileInFlight.current = true
     setCompiling(true)
@@ -382,7 +395,9 @@ function PaperToolbar({
       await startCompilation({
         model,
         onProgress: ({ percent }) => {
-          if (isCurrentGraph(graph)) setCompilationPercent(percent)
+          if (!isCurrentGraph(graph)) return
+          useSimulationStore.getState().setSolverStatus('connected')
+          setCompilationPercent(percent)
         },
         onWarning: (warning, blocks) => {
           if (!isCurrentGraph(graph)) return
@@ -393,8 +408,13 @@ function PaperToolbar({
       })
       if (isCurrentGraph(graph)) message.success('编译完成')
     } catch (error) {
-      if (isCurrentGraph(graph))
-        message.error(error instanceof Error ? error.message : String(error))
+      if (isCurrentGraph(graph)) {
+        const text = error instanceof Error ? error.message : String(error)
+        if (text.includes('无法连接') || text.includes('意外关闭')) {
+          useSimulationStore.getState().setSolverStatus('disconnected')
+        }
+        message.error(text)
+      }
     } finally {
       compileInFlight.current = false
       if (isCurrentGraph(graph)) setCompiling(false)
@@ -477,7 +497,9 @@ function PaperToolbar({
 
         <Space size={8} align="center">
           <Tooltip
-            title={`编译 (${primaryModifierLabel}B)`}
+            title={
+              solverReady ? `编译 (${primaryModifierLabel}B)` : '求解器未连接'
+            }
             mouseEnterDelay={0.3}
           >
             <Button
@@ -487,7 +509,7 @@ function PaperToolbar({
               }
               icon={<BuildOutlined />}
               loading={compiling}
-              disabled={!graph || !hasCompileModelId}
+              disabled={!graph || !hasCompileModelId || !solverReady}
               onClick={() => void handleCompile()}
             >
               {compiling ? `编译 ${compilationPercent}%` : '编译'}
@@ -508,16 +530,22 @@ function PaperToolbar({
               />
             }
           >
-            <Button
-              size="small"
-              color="green"
-              variant="outlined"
-              icon={<PlayCircleOutlined />}
-              loading={isSimulating}
-              onClick={() => void handleRun()}
+            <Tooltip
+              title={solverReady ? undefined : '求解器未连接'}
+              mouseEnterDelay={0.3}
             >
-              运行
-            </Button>
+              <Button
+                size="small"
+                color="green"
+                variant="outlined"
+                icon={<PlayCircleOutlined />}
+                loading={isSimulating}
+                disabled={!graph || !solverReady}
+                onClick={() => void handleRun()}
+              >
+                运行
+              </Button>
+            </Tooltip>
           </Popover>
         </Space>
 

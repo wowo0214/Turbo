@@ -17,9 +17,11 @@ import {
   ChevronRightIcon,
   SettingsIcon,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { probeSolverConnection } from '@/lib/client/solver-websocket'
 import { FIXED_SOLVERS, VARIABLE_SOLVERS } from '@/lib/graph/solvers'
 import { cn } from '@/lib/utils'
+import { useConfigStore } from '@/store/configStore'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import { useSimulationStore } from '@/store/simulationStore'
 import { FloatingWindow } from '../FloatingWindow'
@@ -367,11 +369,13 @@ function SolverConfigWindow({
 }
 
 const SIMULATION_STATUS_LABELS = {
-  default: '就绪',
+  connected: '就绪',
+  checking: '检测中',
+  disconnected: '求解器断连',
   processing: '运行中',
   success: '已完成',
   error: '运行失败',
-}
+} as const
 
 const SIMULATION_STAGE_LABELS: Record<string, string> = {
   start: '正在启动仿真',
@@ -389,42 +393,87 @@ function SimulationRunStatus() {
   const isRunning = useSimulationStore((state) => state.isRunning)
   const progress = useSimulationStore((state) => state.progress)
   const error = useSimulationStore((state) => state.error)
-  const status = error
+  const solverStatus = useSimulationStore((state) => state.solverStatus)
+  const setSolverStatus = useSimulationStore((state) => state.setSolverStatus)
+  const localSolverDebugEnabled = useConfigStore(
+    (state) => state.localSolverDebugEnabled,
+  )
+  const localSolverPort = useConfigStore((state) => state.localSolverPort)
+  const [probeAttempt, setProbeAttempt] = useState(0)
+
+  useEffect(() => {
+    let cancelled = false
+    setSolverStatus('checking')
+    void probeSolverConnection(
+      '/NCSLabLink/websocketcompile',
+      process.env.NEXT_PUBLIC_COMPILATION_WS_URL,
+    ).then((ok) => {
+      if (!cancelled) setSolverStatus(ok ? 'connected' : 'disconnected')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [localSolverDebugEnabled, localSolverPort, probeAttempt, setSolverStatus])
+
+  const statusKey = error
     ? 'error'
     : isRunning
       ? 'processing'
       : progress?.percent === 100
         ? 'success'
-        : 'default'
+        : solverStatus
+  const badgeStatus =
+    statusKey === 'connected'
+      ? 'success'
+      : statusKey === 'checking' || statusKey === 'disconnected'
+        ? 'default'
+        : statusKey
   const detail =
     error ??
     (isRunning
       ? (SIMULATION_STAGE_LABELS[progress?.message ?? ''] ?? '正在准备模型')
-      : undefined)
-  const label = SIMULATION_STATUS_LABELS[status]
+      : solverStatus === 'disconnected'
+        ? '求解器未连接，点击重试'
+        : undefined)
+  const label = SIMULATION_STATUS_LABELS[statusKey]
+  const canRetry = !error && !isRunning && solverStatus === 'disconnected'
 
   return (
     <Tooltip title={detail} placement="top" trigger={['hover', 'focus']}>
-      <span
-        role="status"
-        tabIndex={detail ? 0 : undefined}
-        className="inline-flex shrink-0 items-center gap-2 px-1.5 whitespace-nowrap"
-      >
-        {status === 'success' ? (
-          <>
-            <CheckCircleIcon
-              className="size-3 shrink-0 text-emerald-500"
-              aria-hidden
-            />
-            {label}
-          </>
-        ) : (
+      {canRetry ? (
+        <button
+          type="button"
+          role="status"
+          onClick={() => setProbeAttempt((count) => count + 1)}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-sm px-1.5 whitespace-nowrap hover:bg-black/5"
+        >
           <Badge
-            status={status}
+            status="default"
             text={<span className="text-xs">{label}</span>}
           />
-        )}
-      </span>
+        </button>
+      ) : (
+        <span
+          role="status"
+          tabIndex={detail ? 0 : undefined}
+          className="inline-flex shrink-0 items-center gap-2 px-1.5 whitespace-nowrap"
+        >
+          {statusKey === 'success' ? (
+            <>
+              <CheckCircleIcon
+                className="size-3 shrink-0 text-emerald-500"
+                aria-hidden
+              />
+              {label}
+            </>
+          ) : (
+            <Badge
+              status={badgeStatus}
+              text={<span className="text-xs">{label}</span>}
+            />
+          )}
+        </span>
+      )}
     </Tooltip>
   )
 }
