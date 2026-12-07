@@ -28,6 +28,7 @@ export default {
             executable: process.execPath,
             cwd: 'apps/link',
             args: ['node_modules/next/dist/bin/next', 'dev', '--port', '3005'],
+            inheritEnv: ['LINK_CATALOG_DATABASE_URL'],
             startupTimeout: 120_000,
           },
           readyUrl: 'http://localhost:3005/exchange',
