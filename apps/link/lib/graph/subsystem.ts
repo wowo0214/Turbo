@@ -91,6 +91,10 @@ import type { PortRouteGeometry } from 'libavoid-js/x6'
 import '@/lib/ladder/blockNode'
 
 const commonService = createCommonService()
+const subsystemIOGroups = {
+  in: subsystemPortGroups.inSYS,
+  out: subsystemPortGroups.outSYS,
+}
 const SUBSYSTEM_IO_OFFSET = 160
 const SUBSYSTEM_IMAGE_HISTORY_OPTION = 'subsystemImageChange'
 const portSyncTimers = new WeakMap<Graph, number>()
@@ -1523,8 +1527,8 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
 
   const ioNodeByPortId = new Map<string, NodeProperties>()
   for (const port of subsystemNode.getPorts()) {
-    if (!port.id) continue
-    const side: IOPortSide = port.group === 'inSYS' ? 'in' : 'out'
+    const side = commonService.getPortGroup(port)
+    if (!port.id || !side) continue
     const ioNodeId =
       typeof port.ioNodeId === 'string' ? port.ioNodeId : undefined
     let matched = ioNodeId ? ioNodeById.get(ioNodeId) : undefined
@@ -1834,8 +1838,9 @@ function createPortsByLabels(
   detachedPortIds: ReadonlyMap<string, string>,
 ): PortMetadata[] {
   const prefix = side === 'in' ? 'i' : 'o'
-  const group = side === 'in' ? 'inSYS' : 'outSYS'
-  const previous = previousPorts.filter((port) => port.group === group)
+  const previous = previousPorts.filter(
+    (port) => commonService.getPortGroup(port) === side,
+  )
   const previousIds = new Set(previous.map((port) => port.id))
   const usedIds = new Set([...previousIds, ...detachedPortIds.values()])
   let index = 1
@@ -1856,7 +1861,7 @@ function createPortsByLabels(
     return {
       ...oldPort,
       id: portId,
-      group,
+      group: side,
       ioNodeId: id,
       label: {
         markup: {
@@ -1895,11 +1900,12 @@ function withSyncedSubsystemPorts(
     ? undefined
     : subsystem.ports?.groups
   const portColors = Object.fromEntries(
-    Object.keys(subsystemPortGroups).flatMap((name) => {
-      const fill = currentGroups?.[name]?.attrs?.portBody?.fill
-      return fill === undefined
+    Object.entries(currentGroups ?? {}).flatMap(([name, group]) => {
+      const side = commonService.getPortGroup({ group: name })
+      const fill = group.attrs?.portBody?.fill
+      return !side || fill === undefined
         ? []
-        : [[name, { attrs: { portBody: { fill } } }]]
+        : [[side, { attrs: { portBody: { fill } } }]]
     }),
   )
 
@@ -1915,7 +1921,7 @@ function withSyncedSubsystemPorts(
     ...subsystem,
     ...(size !== undefined && { size }),
     ports: {
-      groups: ObjectExt.merge({}, subsystemPortGroups, portColors),
+      groups: ObjectExt.merge({}, subsystemIOGroups, portColors),
       items: [...inPorts, ...outPorts],
     },
   }
@@ -2057,7 +2063,8 @@ function syncSubsystemPortCells(
   if (!previous) return
   const previousPorts = (getPortsByGroup(previous) ?? []).map((port) => {
     if (port.ioNodeId) return port
-    const side = port.group === 'inSYS' ? 'in' : 'out'
+    const side = commonService.getPortGroup(port)
+    if (!side) return port
     const markup = port.label?.markup as MarkupJSONMarkup | undefined
     const origin = previousIO.find(
       (node) =>
@@ -2323,7 +2330,8 @@ function syncReplayedSubsystemPorts(
         previousPorts.some((port) => {
           const label = port.label?.markup as MarkupJSONMarkup | undefined
           return (
-            port.group === (isIONode(node, 'in') ? 'inSYS' : 'outSYS') &&
+            commonService.getPortGroup(port) ===
+              (isIONode(node, 'in') ? 'in' : 'out') &&
             label?.textContent === node.attrs?.label?.text &&
             (!port.ioNodeId || port.ioNodeId === node.id)
           )

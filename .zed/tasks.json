@@ -1,0 +1,31 @@
+[
+  {
+    "label": "$ZED_RELATIVE_DIR $ZED_CUSTOM_script",
+    "command": "pnpm",
+    "args": [
+      "run",
+      "$ZED_CUSTOM_script"
+    ],
+    "cwd": "$ZED_DIRNAME",
+    "use_new_terminal": true,
+    "allow_concurrent_runs": true,
+    "tags": [
+      "package-script"
+    ]
+  },
+  {
+    "label": "e2e $ZED_SYMBOL",
+    "command": "pnpm",
+    "args": [
+      "exec",
+      "node",
+      "scripts/zed-e2e-run.mjs"
+    ],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "tags": [
+      "js-test"
+    ],
+    "allow_concurrent_runs": false,
+    "reveal": "always"
+  }
+]

@@ -413,7 +413,7 @@ function ExchangeDiagram({
   const unshareModel = (model: DiagramModelSummary) =>
     Modal.confirm({
       title: `确认取消共享模型“${model.modelName}”？`,
-      content: '取消共享后将从公共算法模型列表移除，仅自己可见。',
+      content: '取消共享后将从公共算法模型列表移除，仅模型拥有者可见。',
       okText: '取消共享',
       cancelText: '取消',
       okButtonProps: { danger: true },
@@ -423,12 +423,14 @@ function ExchangeDiagram({
           setPublicModels((items) =>
             items.filter((item) => !sameId(item.id, model.id)),
           )
-          setPrivateModels((items) =>
-            [
-              ...items.filter((item) => !sameId(item.id, unshared.id)),
-              unshared,
-            ].sort(compareRecentlyUpdated),
-          )
+          if (canManage(unshared)) {
+            setPrivateModels((items) =>
+              [
+                ...items.filter((item) => !sameId(item.id, unshared.id)),
+                unshared,
+              ].sort(compareRecentlyUpdated),
+            )
+          }
           messageApi.success('已取消共享')
         } catch (error) {
           messageApi.error(errorText(error))
@@ -573,8 +575,18 @@ function ExchangeDiagram({
   }
 
   const publicColumns: TableColumnsType<DiagramModelSummary> = [
-    { title: '模型名', dataIndex: 'modelName' },
-    { title: '作者', dataIndex: 'author', width: 300 },
+    {
+      title: '模型名',
+      dataIndex: 'modelName',
+      width: '20%',
+      ellipsis: true,
+    },
+    {
+      title: '描述',
+      dataIndex: 'description',
+      ellipsis: true,
+      render: (description: string) => description.trim() || '—',
+    },
     {
       title: '上次更新',
       dataIndex: 'lastUpdate',
@@ -588,7 +600,7 @@ function ExchangeDiagram({
       render: (_, model) => (
         <Space size={0}>
           {openButton(model, 'public')}
-          {canManage(model) && (
+          {isAdmin && (
             <Tooltip title="取消共享">
               <Button
                 aria-label="取消共享模型"
@@ -657,54 +669,52 @@ function ExchangeDiagram({
         <Space size={0}>
           {openButton(model, 'private')}
           {canManage(model) && (
-            <>
-              <Tooltip title="更新图表">
-                <Button
-                  aria-label="重命名模型"
-                  type="text"
-                  color="primary"
-                  variant="text"
-                  icon={<EditOutlined style={ICON_STYLE} />}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    showUpdate(model)
-                  }}
-                />
-              </Tooltip>
-              {isAdmin && (
-                <Tooltip
-                  title={model.visibility === 'public' ? '已共享' : '分享'}
-                >
-                  <Button
-                    aria-label={
-                      model.visibility === 'public' ? '已共享' : '分享模型'
-                    }
-                    type="text"
-                    color="primary"
-                    variant="text"
-                    disabled={model.visibility === 'public'}
-                    icon={<CloudTwoTone style={ICON_STYLE} />}
-                    onClick={(event) => {
-                      event.stopPropagation()
-                      shareModel(model)
-                    }}
-                  />
-                </Tooltip>
-              )}
-              <Tooltip title="删除模型">
-                <Button
-                  aria-label="删除模型"
-                  type="text"
-                  color="danger"
-                  variant="text"
-                  icon={<DeleteOutlined style={ICON_STYLE} />}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    removeModel(model)
-                  }}
-                />
-              </Tooltip>
-            </>
+            <Tooltip title="更新图表">
+              <Button
+                aria-label="重命名模型"
+                type="text"
+                color="primary"
+                variant="text"
+                icon={<EditOutlined style={ICON_STYLE} />}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  showUpdate(model)
+                }}
+              />
+            </Tooltip>
+          )}
+          {isAdmin && (
+            <Tooltip title={model.visibility === 'public' ? '已共享' : '分享'}>
+              <Button
+                aria-label={
+                  model.visibility === 'public' ? '已共享' : '分享模型'
+                }
+                type="text"
+                color="primary"
+                variant="text"
+                disabled={model.visibility === 'public'}
+                icon={<CloudTwoTone style={ICON_STYLE} />}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  shareModel(model)
+                }}
+              />
+            </Tooltip>
+          )}
+          {canManage(model) && (
+            <Tooltip title="删除模型">
+              <Button
+                aria-label="删除模型"
+                type="text"
+                color="danger"
+                variant="text"
+                icon={<DeleteOutlined style={ICON_STYLE} />}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  removeModel(model)
+                }}
+              />
+            </Tooltip>
           )}
         </Space>
       ),
@@ -770,6 +780,8 @@ function ExchangeDiagram({
               size="medium"
               rowClassName="font-normal"
               columns={publicColumns}
+              tableLayout="fixed"
+              scroll={{ x: 800 }}
               dataSource={hasLoaded ? publicModels : []}
               locale={{
                 emptyText: hasLoaded ? (

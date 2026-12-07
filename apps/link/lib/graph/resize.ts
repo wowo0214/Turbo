@@ -17,9 +17,7 @@ function resizeSumPorts(node: Node, input: string): void {
   const gaps = Math.max(0, chars.length - 1)
   const range = Math.min(180, gaps * 90)
   const angleStep = gaps ? -range / gaps : 0
-  const outputPorts = node
-    .getPorts()
-    .filter((port) => !port.group?.toLowerCase().startsWith('in'))
+  const outputPorts = node.getPorts().filter((port) => port.group === 'out')
   const inputPorts: PortMetadata[] = chars.map((text, index) => {
     return {
       id: `i${index + 1}`,
@@ -63,9 +61,7 @@ function resizeRectMathPorts(
   formatText: (value: string) => string,
 ): void {
   const portTexts = Array.from(input, formatText)
-  const outputPorts = node
-    .getPorts()
-    .filter((port) => !port.group?.toLowerCase().startsWith('in'))
+  const outputPorts = node.getPorts().filter((port) => port.group === 'out')
   const inputPorts: PortMetadata[] = portTexts.map((text, index) => ({
     id: `i${index + 1}`,
     group: 'in',
@@ -119,24 +115,18 @@ function resizeBlockByParamValues(
   paramValues: BlockData['paramValues'],
 ): void {
   const blockType = node.getData()?.blockType
-  if (blockType === 'Mux')
-    resizeSignalPorts(node, 'in', paramValues.Inputs ?? '')
-  if (blockType === 'Demux')
-    resizeSignalPorts(node, 'out', paramValues.Outputs ?? '')
-  const positionName = node.getPropByPath<string>(
-    'ports/groups/in/position/name',
-  )
   const input = paramValues.Inputs ?? ''
-  if (positionName === 'ellipse') {
-    resizeSumPorts(node, input)
-    return
-  }
-  if (positionName !== 'left') return
-  if (blockType === 'Add') {
-    resizeRectMathPorts(node, input, (value) => value)
-  }
-  if (blockType === 'Product') {
-    resizeRectMathPorts(node, input, formatProductPortText)
+  switch (blockType) {
+    case 'Sum':
+      return resizeSumPorts(node, input)
+    case 'Add':
+      return resizeRectMathPorts(node, input, (value) => value)
+    case 'Product':
+      return resizeRectMathPorts(node, input, formatProductPortText)
+    case 'Mux':
+      return resizeSignalPorts(node, 'in', input)
+    case 'Demux':
+      return resizeSignalPorts(node, 'out', paramValues.Outputs ?? '')
   }
 }
 

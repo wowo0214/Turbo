@@ -4,6 +4,7 @@ node_modules
 .vscode
 .zed/*
 !.zed/settings.json
+!.zed/tasks.json
 .turbo
 *.log
 .next
@@ -15,6 +16,7 @@ dist-ssr
 .cache
 *.tsbuildinfo
 .devtools
+.e2e/
 
 # Internal Group Project Plans 
 plans
