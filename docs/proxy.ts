@@ -12,11 +12,13 @@ const { rewrite: rewriteSuffix } = rewritePath(
 );
 
 export default function proxy(request: NextRequest) {
+  // .md
   const result = rewriteSuffix(request.nextUrl.pathname);
   if (result) {
     return NextResponse.rewrite(new URL(result, request.nextUrl));
   }
 
+  // Accept: text/markdown
   if (isMarkdownPreferred(request)) {
     const result = rewriteDocs(request.nextUrl.pathname);
 

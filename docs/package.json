@@ -20,7 +20,6 @@
     "ai": "^7.0.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.4.0",
-    "flexsearch": "^0.8.212",
     "fumadocs-core": "16.16.1",
     "fumadocs-mdx": "15.4.6",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.16.1",
