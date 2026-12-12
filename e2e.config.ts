@@ -10,8 +10,8 @@ const envFile = new URL('./.env.local', import.meta.url)
 if (existsSync(envFile)) process.loadEnvFile(envFile)
 
 const chromeEndpoint = process.env.E2E_CHROME_CDP_URL
-// 备选免费模型: reflection/beam-contributor
-const vercelModel = process.env.E2E_VERCEL_MODEL || 'stealth/tinsel-alpha'
+const vercelModel =
+  process.env.E2E_VERCEL_MODEL || 'reflection/beam-contributor'
 const linkAgentContext = [
   'The external NCSLab solver backend requires authentication and is intentionally unavailable in E2E and CI.',
   '"求解器断连" status, 404 on /NCSLabLink/websocketcompile, and disabled "编译"/"运行"/"下载到设备"/"验证模型" buttons are expected behavior, not defects.',
