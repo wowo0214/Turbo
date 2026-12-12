@@ -1,11 +1,12 @@
-import { Index } from 'flexsearch';
-import { rerankPassages } from './nvidia-nim';
+import { rerankPassages } from './ai-models';
 import { searchQdrant, type SearchSection } from './qdrant';
 import type { DocChunk } from './doc-chunks';
 
 export type SearchMode = 'lexical' | 'vector' | 'hybrid' | 'hybrid-rerank';
 
 const RRF_K = 60;
+const BM25_K1 = 1.5;
+const BM25_B = 0.75;
 const MAX_CONTENT_CHARS = 1600;
 const MAX_RERANK_PASSAGE_CHARS = 1200;
 
@@ -26,38 +27,92 @@ export type LexicalSearcher = (
   linkOnly: boolean,
 ) => SearchSection[];
 
-export function createLexicalSearch(chunks: DocChunk[]): LexicalSearcher {
-  const byScope = new Map<
-    boolean,
-    { index: Index; items: DocChunk[] }
-  >();
+interface Bm25Index {
+  items: DocChunk[];
+  docLengths: number[];
+  avgDocLength: number;
+  postings: Map<string, Array<{ docIdx: number; tf: number }>>;
+}
 
-  function getIndex(linkOnly: boolean) {
+export function createLexicalSearch(chunks: DocChunk[]): LexicalSearcher {
+  const byScope = new Map<boolean, Bm25Index>();
+
+  function getIndex(linkOnly: boolean): Bm25Index {
     let cached = byScope.get(linkOnly);
     if (cached) return cached;
 
-    const index = new Index({ encode: tokenize });
     const items: DocChunk[] = [];
+    const docLengths: number[] = [];
+    const postings = new Map<string, Array<{ docIdx: number; tf: number }>>();
+    let totalTokens = 0;
+
     for (const chunk of chunks) {
       if (linkOnly && chunk.scope !== 'link') continue;
-      index.add(
-        items.length,
-        [chunk.heading, chunk.content, chunk.title].join(' '),
-      );
+      const docIdx = items.length;
       items.push(chunk);
+
+      const tokens = tokenize([chunk.title, chunk.heading, chunk.content].join(' '));
+      docLengths.push(tokens.length);
+      totalTokens += tokens.length;
+
+      const termFreqs = new Map<string, number>();
+      for (const token of tokens) {
+        termFreqs.set(token, (termFreqs.get(token) ?? 0) + 1);
+      }
+
+      for (const [term, tf] of termFreqs) {
+        let list = postings.get(term);
+        if (!list) {
+          list = [];
+          postings.set(term, list);
+        }
+        list.push({ docIdx, tf });
+      }
     }
-    cached = { index, items };
+
+    const avgDocLength = items.length > 0 ? totalTokens / items.length : 1;
+    cached = {
+      items,
+      docLengths,
+      avgDocLength: avgDocLength > 0 ? avgDocLength : 1,
+      postings,
+    };
     byScope.set(linkOnly, cached);
     return cached;
   }
 
   return (query: string, limit: number, linkOnly: boolean): SearchSection[] => {
-    const { index, items } = getIndex(linkOnly);
+    const { items, docLengths, avgDocLength, postings } = getIndex(linkOnly);
     if (!query.trim() || items.length === 0 || limit <= 0) return [];
-    const hits = index.search(query, { suggest: true, limit: items.length });
+
+    const queryTerms = new Set(tokenize(query));
+    if (queryTerms.size === 0) return [];
+
+    const docCount = items.length;
+    const scores = new Map<number, number>();
+
+    for (const term of queryTerms) {
+      const list = postings.get(term);
+      if (!list) continue;
+
+      const df = list.length;
+      const idf = Math.log(1 + (docCount - df + 0.5) / (df + 0.5));
+
+      for (const { docIdx, tf } of list) {
+        const docLen = docLengths[docIdx];
+        const norm = 1 - BM25_B + BM25_B * (docLen / avgDocLength);
+        const tfScore = (tf * (BM25_K1 + 1)) / (tf + BM25_K1 * norm);
+        scores.set(docIdx, (scores.get(docIdx) ?? 0) + idf * tfScore);
+      }
+    }
+
+    const rankedDocIndices = [...scores.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .map(([docIdx]) => docIdx);
+
     const results = new Map<string, SearchSection>();
-    for (const id of hits) {
-      const item = items[Number(id)];
+    for (const docIdx of rankedDocIndices) {
+      const item = items[docIdx];
       if (!item || results.has(item.url)) continue;
       results.set(item.url, {
         title: item.title,

@@ -12,6 +12,7 @@ import {
   type InferToolOutput,
 } from 'ai';
 import { z } from 'zod';
+import { getAiModelsConfig } from '@/lib/ai-models';
 import { searchSections } from '@/lib/search-sections';
 
 import type { ChatUIMessage, SearchTool } from '../../../components/ai/search';
@@ -48,8 +49,18 @@ export async function POST(req: Request) {
     return R.error('Invalid chat messages.', 400);
   }
 
+  const { chatModel, chatFallbackModel } = getAiModelsConfig();
   const result = streamText({
-    model: 'nvidia/nemotron-3.5-lightning-free',
+    model: chatModel,
+    ...(chatFallbackModel && chatFallbackModel !== chatModel
+      ? {
+          providerOptions: {
+            gateway: {
+              models: [chatFallbackModel],
+            },
+          },
+        }
+      : {}),
     abortSignal: req.signal,
     stopWhen: stepCountIs(5),
     tools: {

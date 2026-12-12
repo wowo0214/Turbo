@@ -1,5 +1,9 @@
 import { QdrantClient } from '@qdrant/js-client-rest';
-import { embedPassagesWithFallback, embedTexts } from './nvidia-nim';
+import {
+  embedPassagesWithFallback,
+  embedTexts,
+  getAiModelsConfig,
+} from './ai-models';
 import type { DocChunk } from './doc-chunks';
 
 const DEFAULT_QDRANT_URL = 'http://127.0.0.1:6333';
@@ -11,10 +15,24 @@ export interface QdrantConfig {
   collection: string;
 }
 
+export function resolveModelCollection(
+  baseCollection: string,
+  embedModel: string,
+): string {
+  const slug = embedModel
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+  return slug ? `${baseCollection}__${slug}` : baseCollection;
+}
+
 export function getQdrantConfig(): QdrantConfig {
+  const baseCollection =
+    process.env.QDRANT_COLLECTION?.trim() || DEFAULT_COLLECTION;
+  const { embedModel } = getAiModelsConfig();
   return {
     url: process.env.QDRANT_URL?.trim() || DEFAULT_QDRANT_URL,
-    collection: process.env.QDRANT_COLLECTION?.trim() || DEFAULT_COLLECTION,
+    collection: resolveModelCollection(baseCollection, embedModel),
   };
 }
 
@@ -113,7 +131,7 @@ export async function syncChunksToQdrant(
       const vector = vectors[i];
       if (!vector) {
         rejected++;
-        console.warn(`[rag] skipped chunk rejected by NIM (422): ${toUpsert[i].url}`);
+        console.warn(`[rag] skipped chunk rejected by embedding model: ${toUpsert[i].url}`);
         continue;
       }
       if (!vectorSize) vectorSize = vector.length;
