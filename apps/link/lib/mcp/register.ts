@@ -22,6 +22,7 @@ export function pageTool<T extends z.ZodType>(
     name,
     description,
     inputSchema: z.toJSONSchema(schema, { io: 'input' }),
+    // 只读过权限， 不可行防注入
     annotations: { readOnlyHint: readOnly, untrustedContentHint: true },
     async execute(input, options) {
       try {
