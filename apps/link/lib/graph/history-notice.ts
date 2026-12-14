@@ -1,6 +1,10 @@
 import { isEqual } from 'lodash-es'
 import { UPDATE_BLOCK_PARAMS } from '@/lib/graph/block-param'
-import { getSubsystemImageChange } from '@/lib/graph/subsystem'
+import {
+  getSubsystemImageChange,
+  MERGE_SUBSYSTEM_ACTION,
+  UNMERGE_SUBSYSTEM_ACTION,
+} from '@/lib/graph/subsystem'
 import { NODE_REMOVAL_DETACH_OPTION } from '@/plugin/X6patch'
 import type { HistoryNoticeRow } from '@/store/historyParamNoticeStore'
 import type {
@@ -63,6 +67,26 @@ function getHistoryNoticeRows(
   commands: HistoryCommand[],
   action: 'undo' | 'redo',
 ) {
+  const subsystemActionCmd = commands.find(
+    (cmd) =>
+      (cmd.options?.historyAction === MERGE_SUBSYSTEM_ACTION ||
+        cmd.options?.historyAction === UNMERGE_SUBSYSTEM_ACTION) &&
+      'props' in cmd.data &&
+      cmd.data.node,
+  )
+  if (subsystemActionCmd && 'props' in subsystemActionCmd.data) {
+    const actionName = subsystemActionCmd.options!.historyAction as string
+    const id = subsystemActionCmd.data.id ?? actionName
+    const props = subsystemActionCmd.data.props as NodeProperties
+    return [
+      {
+        id: `${id}:${actionName}`,
+        name: actionName,
+        value: nodeName(props.attrs?.label?.text, props.data),
+      },
+    ]
+  }
+
   const commandsByCell = new Map<string, HistoryCommand[]>()
   for (const cmd of commands) {
     const id = cmd.data.id

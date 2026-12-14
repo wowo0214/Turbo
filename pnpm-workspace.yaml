@@ -18,7 +18,6 @@ catalogs:
 allowBuilds:
   "@parcel/watcher": true
   "@swc/core": true
-  agent-browser: true
   better-sqlite3: true
   cbor-extract: false
   esbuild: true
