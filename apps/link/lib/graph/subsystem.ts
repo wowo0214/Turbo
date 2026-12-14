@@ -90,6 +90,9 @@ import type { MarkupJSONMarkup } from '@antv/x6/lib/view/markup'
 import type { PortRouteGeometry } from 'libavoid-js/x6'
 import '@/lib/ladder/blockNode'
 
+const MERGE_SUBSYSTEM_ACTION = 'merge-system'
+const UNMERGE_SUBSYSTEM_ACTION = 'unmerge-system'
+
 const commonService = createCommonService()
 const subsystemIOGroups = {
   in: subsystemPortGroups.inSYS,
@@ -1021,6 +1024,7 @@ async function mergeToSubsystem(cells: Cell[], graph: Graph) {
     useSubGraphStore.setState({ subGraphs: nextSubGraphs })
     graph.addNode(subsystemNode, {
       ignore: true,
+      historyAction: MERGE_SUBSYSTEM_ACTION,
       [SUBGRAPH_HISTORY_OPTION]: captureSubGraphHistory([subsystemNode]),
     })
     crossingEdges.forEach((edge) => {
@@ -1803,6 +1807,7 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
     }
     graph.removeCells([subsystemNode, ...danglingOuterEdges], {
       ignore: true,
+      historyAction: UNMERGE_SUBSYSTEM_ACTION,
       [SUBGRAPH_HISTORY_OPTION]: removedSubsystemHistory,
     })
     invalidateSubsystemSnapshot(subsystemNode.id)
@@ -2535,6 +2540,8 @@ async function buildGraphModelDTO(
 }
 
 export {
+  MERGE_SUBSYSTEM_ACTION,
+  UNMERGE_SUBSYSTEM_ACTION,
   changeGraphView,
   loadEntryGraphModel,
   mergeToSubsystem,

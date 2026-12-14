@@ -52,6 +52,8 @@ class GraphHistory extends History {
     syncReplayedSubsystemPorts(this.graph, subGraphs, restored)
     routeReplayedSubsystemPortEdges(this.graph, commands)
     flushGraphRendering(this.graph)
+    updateBranchViews(this.graph, this.graph.getEdges())
+    flushGraphRendering(this.graph)
     return this
   }
 
@@ -64,18 +66,8 @@ class GraphHistory extends History {
     syncReplayedSubsystemPorts(this.graph, subGraphs, restored)
     routeReplayedSubsystemPortEdges(this.graph, commands)
     flushGraphRendering(this.graph)
-    const copiedEdges: Edge[] = []
-    for (const command of Array.isArray(commands) ? commands : [commands]) {
-      if (
-        !command?.options?.groupCopy ||
-        command.event !== 'cell:added' ||
-        !command.data.id
-      )
-        continue
-      const cell = this.graph.getCellById(command.data.id)
-      if (cell?.isEdge()) copiedEdges.push(cell)
-    }
-    updateBranchViews(this.graph, copiedEdges)
+    updateBranchViews(this.graph, this.graph.getEdges())
+    flushGraphRendering(this.graph)
     return this
   }
 
