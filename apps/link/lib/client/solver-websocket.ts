@@ -43,38 +43,30 @@ function readSolverMessage(data: unknown) {
   return { message, type }
 }
 
-async function probeSolverConnection(
+const PROBE_TIMEOUT_MS = 3000
+
+function probeSolverConnection(
   path: string,
   configured?: string,
 ): Promise<boolean> {
-  if (typeof WebSocket === 'undefined') return false
+  if (typeof WebSocket === 'undefined') return Promise.resolve(false)
   const url = solverWsUrl(path, configured)
-
-  // 同源先发 HTTP 请求探测，避免 Next dev 对未知 WS 路由挂起升级握手。
-  if (typeof window !== 'undefined') {
-    const httpUrl = url.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:')
-    try {
-      const target = new URL(httpUrl, window.location.origin)
-      if (target.origin === window.location.origin) {
-        const res = await fetch(target.href, { cache: 'no-store' })
-        if (res.status === 404 || res.status >= 500) return false
-      }
-    } catch {
-      return false
-    }
-  }
 
   return new Promise((resolve) => {
     let settled = false
     let socket: WebSocket | undefined
+    let timer: ReturnType<typeof setTimeout> | undefined
     const finish = (ok: boolean) => {
       if (settled) return
       settled = true
+      if (timer !== undefined) clearTimeout(timer)
       if (socket && socket.readyState <= WebSocket.OPEN) {
         socket.close(1000)
       }
       resolve(ok)
     }
+    // 兜底超时，避免本地 Next dev 对未知 WS 路由挂起升级握手。
+    timer = setTimeout(() => finish(false), PROBE_TIMEOUT_MS)
     try {
       socket = new WebSocket(url)
       socket.onopen = () => finish(true)
