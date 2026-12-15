@@ -5,6 +5,8 @@ import type { ExportToSVGOptions } from '@antv/x6/lib/plugin/export/type'
 const LABEL_SELECTOR = '[data-link-themed-label], .link-module-label'
 const LABEL_FRAME_SELECTOR = '.link-module-label-frame'
 const SVG_STYLE_SELECTOR = `${LABEL_SELECTOR}, ${LABEL_FRAME_SELECTOR}`
+const TEXT_BOUNDS_SELECTOR = `${LABEL_SELECTOR}, [data-link-edge-label-index], .x6-graph-svg-stage text`
+const EXPORT_PADDING = 30
 
 const FONT_STYLES = [
   'font-family',
@@ -26,14 +28,16 @@ const MODULE_LABEL_STYLES = [
 ]
 
 function getExportViewBox(graph: Graph) {
-  let bounds = graph.graphToLocal(graph.getContentBBox())
-  for (const label of graph.container.querySelectorAll(LABEL_SELECTOR)) {
-    const { left: x, top: y, width, height } = label.getBoundingClientRect()
-    if (width > 0 && height > 0) {
-      bounds = bounds.union(graph.clientToLocal({ x, y, width, height }))
-    }
+  let bounds = graph.getContentArea()
+  for (const el of graph.container.querySelectorAll(TEXT_BOUNDS_SELECTOR)) {
+    if (!el.textContent?.trim()) continue
+    if (getComputedStyle(el).visibility === 'hidden') continue
+    const { left: x, top: y, width, height } = el.getBoundingClientRect()
+    if (width <= 0 || height <= 0) continue
+    const rect = graph.clientToLocal({ x, y, width, height })
+    bounds = bounds.width > 0 || bounds.height > 0 ? bounds.union(rect) : rect
   }
-  return bounds.inflate(30)
+  return bounds.inflate(EXPORT_PADDING)
 }
 
 function captureLabelStyles(svg: SVGSVGElement) {
@@ -72,6 +76,8 @@ export async function prepareCanvasExport(
     viewBox: getExportViewBox(graph),
     copyStyles: false,
     beforeSerialize(svg) {
+      // X6 Export 仅清除 stage 的 transform，缩放/平移实际作用在 viewport 上。
+      svg.querySelector('.x6-graph-svg-viewport')?.removeAttribute('transform')
       applyLabelStyles(svg)
       applyEdgeLabels(svg)
     },
