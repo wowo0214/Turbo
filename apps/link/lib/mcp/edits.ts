@@ -3,12 +3,12 @@ import { z } from 'zod'
 import { GRAPH_PAGE_WIDTH, GRAPH_PAGE_HEIGHT } from '@/assets/constant'
 import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
 import { getCatalogBlock } from '@/lib/client/blocks'
-import { createCommonService } from '@/lib/common'
-import { arrangeGraph } from '@/lib/graph/auto-arrange'
-import { parseBlockParameter } from '@/lib/graph/block-parameter-rules'
-import { setModuleLabelVisibility } from '@/lib/graph/module-label-visibility'
-import { flushGraphRendering } from '@/lib/graph/rendering'
-import { createInteractiveService } from '@/lib/interaction/interactive'
+import { arrangeGraph } from '@/lib/graph/layout/auto-arrange'
+import { parseBlockParameter } from '@/lib/graph/params/block-parameter-rules'
+import { setModuleLabelVisibility } from '@/lib/graph/view/module-label-visibility'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
+import { createCommonService } from '@/lib/services/commonService'
+import { createInteractiveService } from '@/lib/services/interactiveService'
 import { useConfigStore } from '@/store/configStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import { pageTool } from './register'
@@ -52,22 +52,236 @@ const editSchema = z.strictObject({
     .max(500),
 })
 const { createPlacedNode } = createInteractiveService()
-const { getPortGroup } = createCommonService()
+const { getPortGroup, isIONode } = createCommonService()
 
-export function editTool(graph: Graph, modelId: string | number) {
-  type Receipt = {
-    nodes: Record<string, string>
-    edges: string[]
-    fallbacks: (z.infer<typeof agentChoice> & {
-      ref: string
+type EditInput = z.output<typeof editSchema>
+type EditFallback = z.infer<typeof agentChoice> & {
+  ref: string
+  type: string
+  parameter: string
+}
+type EditReceipt = {
+  nodes: Record<string, string>
+  edges: string[]
+  fallbacks: EditFallback[]
+  arranged: boolean
+}
+type PreparedConnection = {
+  source: Node
+  target: Node
+  fromPort: string
+  toPort: string
+}
+
+const portKey = (id: string, port: string) => JSON.stringify([id, port])
+
+export function assertActiveEditor(
+  graph: Graph,
+  modelId: string | number,
+  input: { modelId: string | number; layerId: string },
+) {
+  if (
+    graph.disposed ||
+    !graph.container.isConnected ||
+    graph.container.closest('[inert]') ||
+    input.modelId !== modelId ||
+    input.layerId !== useSubGraphStore.getState().currentGraphId
+  )
+    throw new Error('EDITOR_CHANGED')
+  if (graph.model.hasActiveBatch()) throw new Error('EDITOR_BUSY')
+}
+
+function prepareEditNodes(graph: Graph, editNodes: EditInput['nodes']) {
+  const fallbacks: EditFallback[] = []
+  const pending = new Map<
+    string,
+    {
+      refs: string[]
       type: string
       parameter: string
-    })[]
-    arranged: boolean
+      requested: string
+      options: string[]
+      description: string
+    }
+  >()
+  const prepared = new Map<
+    string,
+    NonNullable<ReturnType<typeof getCatalogBlock>>
+  >()
+  for (const spec of editNodes) {
+    if (prepared.has(spec.ref) || graph.getCellById(spec.ref))
+      throw new Error(`重复节点引用：${spec.ref}`)
+    const original = getCatalogBlock(spec.type)
+    if (!original) throw new Error(`未知模块：${spec.type}`)
+    const block = structuredClone(original)
+    for (const [name, value] of Object.entries({
+      ...block.data.paramValues,
+      ...spec.parameters,
+    })) {
+      const options = original.data.paramOptions?.[name] ?? []
+      const requested = typeof value === 'string' ? value : value.requested
+      if (
+        typeof value === 'string' &&
+        options.length &&
+        !options.includes(value)
+      ) {
+        const group = JSON.stringify([spec.type, name, requested, options])
+        const existing = pending.get(group)
+        if (existing) existing.refs.push(spec.ref)
+        else
+          pending.set(group, {
+            refs: [spec.ref],
+            type: spec.type,
+            parameter: name,
+            requested,
+            options,
+            description: original.data.description,
+          })
+        continue
+      }
+      if (
+        typeof value !== 'string' &&
+        (!options.length || options.includes(requested))
+      )
+        throw new Error(`无需枚举替代：${spec.ref}.${name}`)
+      block.data.paramValues[name] = parseBlockParameter(
+        original.data,
+        name,
+        typeof value === 'string' ? value : value.applied,
+      )
+      if (typeof value !== 'string')
+        fallbacks.push({
+          ref: spec.ref,
+          type: spec.type,
+          parameter: name,
+          ...value,
+        })
+    }
+    prepared.set(spec.ref, block)
   }
+  if (pending.size) {
+    return {
+      ok: false as const,
+      response: {
+        error: 'PARAMETER_CHOICE_REQUIRED' as const,
+        choices: [...pending.values()],
+      },
+    }
+  }
+  return { ok: true as const, prepared, fallbacks }
+}
+
+function validateEditConnections(
+  graph: Graph,
+  nodes: Map<string, Node>,
+  rawConnections: EditInput['connections'],
+) {
+  const resolve = (id: string) => {
+    const node = nodes.get(id) ?? graph.getCellById(id)
+    if (!node?.isNode()) throw new Error(`未知节点：${id}`)
+    return node
+  }
+  const usedInputs = new Set<string>()
+  const trunks = new Map<string, Edge>()
+  for (const edge of graph.getEdges()) {
+    usedInputs.add(portKey(edge.getTargetCellId(), edge.getTargetPortId()))
+    if (edge.getSourcePortId())
+      trunks.set(portKey(edge.getSourceCellId(), edge.getSourcePortId()), edge)
+  }
+  const connections: PreparedConnection[] = []
+  for (const { from, to } of rawConnections) {
+    const source = resolve(from.node)
+    const target = resolve(to.node)
+    for (const [node, endpoint, direction] of [
+      [source, from, 'out'],
+      [target, to, 'in'],
+    ] as const) {
+      const available = node
+        .getPorts()
+        .filter(
+          (port) =>
+            getPortGroup(port) === direction &&
+            (direction === 'out' ||
+              !usedInputs.has(portKey(node.id, port.id!))),
+        )
+        .map((port) => port.id)
+      if (!available.includes(endpoint.port)) {
+        return {
+          ok: false as const,
+          response: {
+            error:
+              direction === 'in' &&
+              usedInputs.has(portKey(node.id, endpoint.port))
+                ? ('INPUT_OCCUPIED' as const)
+                : ('INVALID_PORT' as const),
+            ref: endpoint.node,
+            port: endpoint.port,
+            direction,
+            available,
+          },
+        }
+      }
+    }
+    usedInputs.add(portKey(target.id, to.port))
+    connections.push({ source, target, fromPort: from.port, toPort: to.port })
+  }
+  return { ok: true as const, connections, trunks }
+}
+
+function commitEditBatch(
+  graph: Graph,
+  nodes: Map<string, Node>,
+  connections: PreparedConnection[],
+  trunks: Map<string, Edge>,
+) {
+  const edges: Edge[] = []
+  graph.startBatch('link-apply-edits')
+  try {
+    for (const node of nodes.values()) graph.addNode(node, { stencil: true })
+    for (const { source, target, fromPort, toPort } of connections) {
+      const trunkKey = portKey(source.id, fromPort)
+      const trunk = trunks.get(trunkKey)
+      const edge = graph.addEdge({
+        source: trunk
+          ? {
+              cell: trunk.id,
+              anchor: { name: 'ratio', args: { ratio: 0.5 } },
+            }
+          : { cell: source.id, port: fromPort },
+        target: { cell: target.id, port: toPort },
+        attrs: getEdgeAppearanceAttrs(true, true),
+      })
+      if (!trunk) trunks.set(trunkKey, edge)
+      edges.push(edge)
+    }
+    flushGraphRendering(graph)
+    if (edges.length)
+      routeEdgesImmediately(graph, edges, {
+        reason: 'connect',
+        force: true,
+        normalizeBranch: true,
+      })
+  } catch (error) {
+    graph.removeCells(
+      [...edges.reverse(), ...nodes.values()].filter((cell) =>
+        graph.hasCell(cell),
+      ),
+    )
+    throw error
+  } finally {
+    graph.stopBatch('link-apply-edits')
+  }
+  return edges
+}
+
+export function editTool(graph: Graph, modelId: string | number) {
+  type EditResult =
+    | EditReceipt
+    | (EditReceipt & { layoutError: string })
+    | { error: string; [key: string]: unknown }
   const applied = new Map<
     string,
-    { fingerprint: string; receipt: Promise<Receipt> }
+    { fingerprint: string; promise: Promise<EditResult> | null }
   >()
   return pageTool(
     'link_apply_edits',
@@ -75,238 +289,96 @@ export function editTool(graph: Graph, modelId: string | number) {
     editSchema,
     false,
     async (edit, signal) => {
-      if (edit.connections.length) await ensureRoutingReady()
-      signal?.throwIfAborted()
-      if (
-        graph.disposed ||
-        !graph.container.isConnected ||
-        graph.container.closest('[inert]') ||
-        edit.modelId !== modelId ||
-        edit.layerId !== useSubGraphStore.getState().currentGraphId
-      )
-        throw new Error('EDITOR_CHANGED')
-      if (graph.model.hasActiveBatch()) throw new Error('EDITOR_BUSY')
       const fingerprint = JSON.stringify(edit)
       const previous = applied.get(edit.requestId)
-      if (previous) {
+      if (previous?.promise) {
         if (previous.fingerprint !== fingerprint)
           throw new Error('REQUEST_ID_CONFLICT')
-        const receipt = await previous.receipt
+        const result = await previous.promise
         if (
-          ![...Object.values(receipt.nodes), ...receipt.edges].every((id) =>
+          !('error' in result) &&
+          ![...Object.values(result.nodes), ...result.edges].every((id) =>
             graph.getCellById(id),
           )
         )
           throw new Error('PREVIOUS_EDIT_CHANGED')
-        return receipt
+        return result
       }
-      const fallbacks: Receipt['fallbacks'] = []
-      const pending = new Map<
-        string,
-        {
-          refs: string[]
-          type: string
-          parameter: string
-          requested: string
-          options: string[]
-          description: string
-        }
-      >()
-      const prepared = new Map<
-        string,
-        NonNullable<ReturnType<typeof getCatalogBlock>>
-      >()
-      for (const spec of edit.nodes) {
-        if (prepared.has(spec.ref) || graph.getCellById(spec.ref))
-          throw new Error(`重复节点引用：${spec.ref}`)
-        const original = getCatalogBlock(spec.type)
-        if (!original) throw new Error(`未知模块：${spec.type}`)
-        const block = structuredClone(original)
-        for (const [name, value] of Object.entries({
-          ...block.data.paramValues,
-          ...spec.parameters,
-        })) {
-          const options = original.data.paramOptions?.[name] ?? []
-          const requested = typeof value === 'string' ? value : value.requested
-          if (
-            typeof value === 'string' &&
-            options.length &&
-            !options.includes(value)
-          ) {
-            const group = JSON.stringify([spec.type, name, requested, options])
-            const existing = pending.get(group)
-            if (existing) existing.refs.push(spec.ref)
-            else
-              pending.set(group, {
-                refs: [spec.ref],
-                type: spec.type,
-                parameter: name,
-                requested,
-                options,
-                description: original.data.description,
-              })
-            continue
-          }
-          if (
-            typeof value !== 'string' &&
-            (!options.length || options.includes(requested))
-          )
-            throw new Error(`无需枚举替代：${spec.ref}.${name}`)
-          block.data.paramValues[name] = parseBlockParameter(
-            original.data,
-            name,
-            typeof value === 'string' ? value : value.applied,
-          )
-          if (typeof value !== 'string')
-            fallbacks.push({
-              ref: spec.ref,
-              type: spec.type,
-              parameter: name,
-              ...value,
-            })
-        }
-        prepared.set(spec.ref, block)
-      }
-      if (pending.size)
-        return {
-          error: 'PARAMETER_CHOICE_REQUIRED',
-          choices: [...pending.values()],
-        }
-      const nodes = new Map<string, Node>()
-      for (const spec of edit.nodes) {
-        const block = prepared.get(spec.ref)!
-        const node = createPlacedNode(
-          graph,
-          block,
-          spec.x ?? GRAPH_PAGE_WIDTH / 2 + (nodes.size % 8) * 100,
-          spec.y ?? GRAPH_PAGE_HEIGHT / 2 + Math.floor(nodes.size / 8) * 100,
-        )
-        if (spec.angle) node.rotate(spec.angle, { absolute: true })
-        if (spec.labelVisibility)
-          setModuleLabelVisibility(node, spec.labelVisibility)
-        if (spec.label) node.attr('label/text', spec.label)
-        nodes.set(spec.ref, node)
-      }
-      const resolve = (id: string) => {
-        const node = nodes.get(id) ?? graph.getCellById(id)
-        if (!node?.isNode()) throw new Error(`未知节点：${id}`)
-        return node
-      }
-      const usedInputs = new Set<string>()
-      const trunks = new Map<string, Edge>()
-      const portKey = (id: string, port: string) => JSON.stringify([id, port])
-      for (const edge of graph.getEdges()) {
-        usedInputs.add(portKey(edge.getTargetCellId(), edge.getTargetPortId()))
-        if (edge.getSourcePortId())
-          trunks.set(
-            portKey(edge.getSourceCellId(), edge.getSourcePortId()),
-            edge,
-          )
-      }
-      const connections = []
-      for (const { from, to } of edit.connections) {
-        const source = resolve(from.node)
-        const target = resolve(to.node)
-        for (const [node, endpoint, direction] of [
-          [source, from, 'out'],
-          [target, to, 'in'],
-        ] as const) {
-          const available = node
-            .getPorts()
-            .filter(
-              (port) =>
-                getPortGroup(port) === direction &&
-                (direction === 'out' ||
-                  !usedInputs.has(portKey(node.id, port.id!))),
-            )
-            .map((port) => port.id)
-          if (!available.includes(endpoint.port))
-            return {
-              error:
-                direction === 'in' &&
-                usedInputs.has(portKey(node.id, endpoint.port))
-                  ? 'INPUT_OCCUPIED'
-                  : 'INVALID_PORT',
-              ref: endpoint.node,
-              port: endpoint.port,
-              direction,
-              available,
-            }
-        }
-        const input = portKey(target.id, to.port)
-        usedInputs.add(input)
-        connections.push({
-          source,
-          target,
-          fromPort: from.port,
-          toPort: to.port,
-        })
-      }
-      const edges: Edge[] = []
-      graph.startBatch('link-apply-edits')
-      try {
-        for (const node of nodes.values())
-          graph.addNode(node, { stencil: true })
-        for (const { source, target, fromPort, toPort } of connections) {
-          const key = portKey(source.id, fromPort)
-          const trunk = trunks.get(key)
-          const edge = graph.addEdge({
-            source: trunk
-              ? {
-                  cell: trunk.id,
-                  anchor: { name: 'ratio', args: { ratio: 0.5 } },
-                }
-              : { cell: source.id, port: fromPort },
-            target: { cell: target.id, port: toPort },
-            attrs: getEdgeAppearanceAttrs(true, true),
-          })
-          if (!trunk) trunks.set(key, edge)
-          edges.push(edge)
-        }
-        flushGraphRendering(graph)
-        if (edges.length)
-          routeEdgesImmediately(graph, edges, {
-            reason: 'connect',
-            force: true,
-            normalizeBranch: true,
-          })
-      } catch (error) {
-        graph.removeCells(
-          [...edges.reverse(), ...nodes.values()].filter((cell) =>
-            graph.hasCell(cell),
-          ),
-        )
-        throw error
-      } finally {
-        graph.stopBatch('link-apply-edits')
-      }
-      const receipt = {
-        nodes: Object.fromEntries(
-          [...nodes].map(([ref, node]) => [ref, node.id]),
-        ),
-        edges: edges.map((edge) => edge.id),
-        fallbacks,
-        arranged: false,
-      }
-      const completion = (async () => {
-        if (nodes.size || edges.length) {
-          try {
-            receipt.arranged = await arrangeGraph(
+      let committed = false
+      const entry = { fingerprint, promise: null as Promise<EditResult> | null }
+      applied.set(edit.requestId, entry)
+      const promise: Promise<EditResult> = (async () => {
+        try {
+          if (edit.connections.length) await ensureRoutingReady()
+          signal?.throwIfAborted()
+          assertActiveEditor(graph, modelId, edit)
+          const nodePrep = prepareEditNodes(graph, edit.nodes)
+          if (!nodePrep.ok) return nodePrep.response
+          const nodes = new Map<string, Node>()
+          const batchIOLabels: string[] = []
+          for (const spec of edit.nodes) {
+            const block = nodePrep.prepared.get(spec.ref)!
+            const node = createPlacedNode(
               graph,
-              useConfigStore.getState().autoLayoutAlgorithm,
+              block,
+              spec.x ?? GRAPH_PAGE_WIDTH / 2 + (nodes.size % 8) * 100,
+              spec.y ??
+                GRAPH_PAGE_HEIGHT / 2 + Math.floor(nodes.size / 8) * 100,
+              batchIOLabels,
             )
-          } catch (error) {
-            return {
-              ...receipt,
-              layoutError:
-                error instanceof Error ? error.message : String(error),
+            if (spec.angle) node.rotate(spec.angle, { absolute: true })
+            if (spec.labelVisibility)
+              setModuleLabelVisibility(node, spec.labelVisibility)
+            if (spec.label) node.attr('label/text', spec.label)
+            if (isIONode(node)) {
+              const ioLabel = node.attr<string>('label/text')
+              if (ioLabel) batchIOLabels.push(ioLabel)
+            }
+            nodes.set(spec.ref, node)
+          }
+          const connCheck = validateEditConnections(
+            graph,
+            nodes,
+            edit.connections,
+          )
+          if (!connCheck.ok) return connCheck.response
+          const edges = commitEditBatch(
+            graph,
+            nodes,
+            connCheck.connections,
+            connCheck.trunks,
+          )
+          committed = true
+          const receipt: EditReceipt = {
+            nodes: Object.fromEntries(
+              [...nodes].map(([ref, node]) => [ref, node.id]),
+            ),
+            edges: edges.map((edge) => edge.id),
+            fallbacks: nodePrep.fallbacks,
+            arranged: false,
+          }
+          if (nodes.size || edges.length) {
+            try {
+              receipt.arranged = await arrangeGraph(
+                graph,
+                useConfigStore.getState().autoLayoutAlgorithm,
+              )
+            } catch (error) {
+              return {
+                ...receipt,
+                layoutError:
+                  error instanceof Error ? error.message : String(error),
+              }
             }
           }
+          return receipt
+        } finally {
+          if (!committed && applied.get(edit.requestId) === entry)
+            applied.delete(edit.requestId)
         }
-        return receipt
       })()
-      applied.set(edit.requestId, { fingerprint, receipt: completion })
-      return completion
+      entry.promise = promise
+      return promise
     },
   )
 }

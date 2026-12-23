@@ -1,137 +1,157 @@
 import { randomUUID } from 'node:crypto'
-import { test } from '@e2e-dev/web'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { test, type Browser } from '@e2e-dev/web'
+import { gateway } from 'ai'
 import { expect } from 'e2e'
 import { z } from 'zod'
-import { EVAL_TASKS } from '../../lib/eval/tasks'
-import {
-  createEvalModelName,
-  extractCanvasGeometry,
-  extractSourceKeys,
-  gradeEvalSnapshot,
-  parseModelState,
-  writeEvalReport,
-  type EvalCaseReport,
-} from './eval-harness'
+import { gradeTopology } from '../eval/grader'
+import { summarize, type Trial } from '../eval/report'
+import { EVAL_TASKS } from '../eval/tasks'
+import { buildGraph } from './eval-agent'
+import { parseModelState } from './eval-harness'
 
-const createModelResultSchema = z.object({
-  modelId: z.number().int().positive(),
-})
+const models = [
+  ...new Set(
+    (process.env.LINK_EVAL_MODELS || process.env.E2E_VERCEL_MODEL || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  ),
+]
+const rounds = z.coerce
+  .number()
+  .int()
+  .positive()
+  .parse(process.env.LINK_EVAL_ROUNDS ?? 1)
+const tasks = EVAL_TASKS.map((t) => t.id)
 
-const applyEditsResultSchema = z.object({
-  nodes: z.record(z.string(), z.string()),
-})
+function writeReport(trials: Trial[]) {
+  const dir = resolve('apps/link/.e2e')
+  mkdirSync(dir, { recursive: true })
+  const summary = models.map((model) => summarize(model, trials, tasks, rounds))
+  writeFileSync(
+    resolve(dir, 'admission.json'),
+    JSON.stringify({ summary, trials }, null, 2),
+  )
+  const lines = [
+    '| Model | 通过率 | 平均耗时 | 平均 Token | 平均工具调用 | 准入 |',
+    '|---|---:|---:|---:|---:|---|',
+  ]
+  for (const s of summary) {
+    const rate = s.complete
+      ? `${Math.floor((10000 * s.passed) / s.total) / 100}% (${s.passed}/${s.total})`
+      : `— (已执行 ${s.completed}/${s.total})`
+    lines.push(
+      `| ${s.model} | ${rate} | ${s.durationMs === null ? '—' : (s.durationMs / 1000).toFixed(1) + 's'} | ${s.tokens?.toFixed(0) ?? '—'} | ${s.tools?.toFixed(1) ?? '—'} | ${s.admitted ? '准入' : '不准入'} |`,
+    )
+  }
+  writeFileSync(resolve(dir, 'admission.md'), lines.join('\n') + '\n')
+  return summary
+}
 
-test(
-  '确定性基线评测：5 级控制框图 WebMCP 建图 + SStream 自动排版',
-  { tags: ['eval-baseline'] },
-  async ({ app, browser }) => {
-    const reports: EvalCaseReport[] = []
-    const [directory] = await Promise.all([
-      browser.waitForRequest(
-        (request) =>
-          new URL(request.url).pathname === '/api/diagram-models' &&
-          request.method === 'GET',
-      ),
-      app.open('/exchange'),
-    ])
-    const tools = async () =>
-      (await browser.webmcp.tools()).map((tool) => tool.name)
-
-    for (const task of EVAL_TASKS) {
-      await expect.poll(tools).toContain('link_create_model')
-      const created = await browser.webmcp.callTool('link_create_model', {
-        name: createEvalModelName(task.spec.id),
-      })
-      const { modelId } = createModelResultSchema.parse(created)
-      const modelUrl = new URL(directory.url)
-      modelUrl.pathname += '/' + modelId
-
-      try {
-        await expect.poll(tools).toContain('link_apply_edits')
-        const start = performance.now()
-        const built = await browser.webmcp.callTool('link_apply_edits', {
-          modelId,
-          layerId: 'root',
-          requestId: randomUUID(),
-          nodes: task.referenceEdit.nodes,
-          connections: task.referenceEdit.connections,
-        })
-        const { nodes: idByRef } = applyEditsResultSchema.parse(built)
-
-        if (task.referenceEdit.flipRefs?.length) {
-          for (const flip of task.referenceEdit.flipRefs) {
-            await browser.webmcp.callTool('link_flip_nodes', {
-              modelId,
-              layerId: 'root',
-              nodeIds: [idByRef[flip.ref]],
-              axis: flip.axis,
-            })
-          }
-          await browser.webmcp.callTool('link_auto_arrange', {
-            modelId,
-            layerId: 'root',
-          })
-        }
-
-        if (task.referenceEdit.solver) {
-          const solverResult = await browser.webmcp.callTool('link_set_solver', {
-            modelId,
-            layerId: 'root',
-            ...task.referenceEdit.solver,
-          })
-          expect(solverResult).toMatchObject({
-            Step: task.referenceEdit.solver.step,
-            SimSolver: task.referenceEdit.solver.solver,
-          })
-        }
-
-        const firstNodeId = Object.values(idByRef)[0]
-        await expect(
-          browser.locator(`.paper .x6-node[data-cell-id="${firstNodeId}"]`),
-        ).toBeVisible()
-
-        const state = parseModelState(
-          await browser.webmcp.callTool('link_get_model_state', {}),
-        )
-        const { boxes, polylines } = await extractCanvasGeometry(
-          (fn, arg) =>
-            browser.evaluate(
-              fn as unknown as (arg: unknown) => never,
-              arg,
-            ),
-          extractSourceKeys(state),
-        )
-        const durationMs = performance.now() - start
-        const report = gradeEvalSnapshot(
-          task.spec,
-          state,
-          boxes,
-          polylines,
-          durationMs,
-        )
-        reports.push(report)
-
-        expect(
-          report.topology.passed,
-          `${task.spec.id} topology errors: ${report.topology.errors.join('; ')}`,
-        ).toBe(true)
-        expect(
-          report.layout.passed,
-          `${task.spec.id} layout details: ${report.layout.details.join('; ')}`,
-        ).toBe(true)
-
-        await browser.webmcp.callTool('link_save_model', {
-          modelId,
-          returnToDirectory: true,
-        })
-      } finally {
-        await fetch(modelUrl, {
-          method: 'DELETE',
-          headers: { Origin: modelUrl.origin },
-        })
-      }
+async function runTrial(
+  browser: Browser,
+  directoryUrl: string,
+  model: string,
+  round: number,
+  spec: (typeof EVAL_TASKS)[number],
+): Promise<Trial> {
+  const tools = async () => (await browser.webmcp.tools()).map((t) => t.name)
+  await expect.poll(tools).toContain('link_create_model')
+  const { modelId } = z.object({ modelId: z.number().int().positive() }).parse(
+    await browser.webmcp.callTool('link_create_model', {
+      name: 'E2E-Eval-' + randomUUID().slice(0, 12),
+    }),
+  )
+  const url = new URL(directoryUrl)
+  url.pathname += '/' + modelId
+  url.search = ''
+  const trial: Trial = {
+    model,
+    task: spec.id,
+    round,
+    passed: false,
+    errors: [],
+    durationMs: 0,
+    tokens: null,
+    calls: [],
+  }
+  try {
+    await expect.poll(tools).toContain('link_apply_edits')
+    const start = performance.now()
+    try {
+      Object.assign(
+        trial,
+        await buildGraph(
+          gateway(model),
+          spec.prompt,
+          browser.webmcp,
+          trial.calls,
+        ),
+      )
+      const state = parseModelState(
+        await browser.webmcp.callTool('link_get_model_state', {}),
+      )
+      const grade = gradeTopology(state, spec)
+      trial.passed = grade.passed
+      trial.errors = grade.errors
+    } catch (error) {
+      trial.durationMs = performance.now() - start
+      trial.errors.push(error instanceof Error ? error.message : String(error))
     }
+    await browser.webmcp.callTool('link_save_model', {
+      modelId,
+      returnToDirectory: true,
+    })
+  } finally {
+    const deleted = await fetch(url, {
+      method: 'DELETE',
+      headers: { Origin: url.origin },
+    })
+    expect(deleted.ok, 'Failed to remove test model ' + modelId).toBe(true)
+  }
 
-    writeEvalReport(reports)
-  },
-)
+  return trial
+}
+
+test.describe('Link 模型准入', () => {
+  test(
+    '所有用例每轮均通过',
+    {
+      tags: ['eval-agent'],
+      timeout: Math.max(1, models.length) * rounds * tasks.length * 180000,
+    },
+    async ({ app, browser }) => {
+      if (!models.length)
+        throw new Error('请配置 LINK_EVAL_MODELS 或 E2E_VERCEL_MODEL')
+      const trials: Trial[] = []
+      let summary = writeReport(trials)
+      const [directory] = await Promise.all([
+        browser.waitForRequest(
+          (request) =>
+            request.method === 'GET' &&
+            new URL(request.url).pathname.endsWith('/api/diagram-models'),
+        ),
+        app.open('/exchange'),
+      ])
+      for (const model of models) {
+        for (let round = 1; round <= rounds; round++) {
+          for (const spec of EVAL_TASKS) {
+            const trial = await runTrial(
+              browser,
+              directory.url,
+              model,
+              round,
+              spec,
+            )
+            trials.push(trial)
+            summary = writeReport(trials)
+          }
+        }
+      }
+      const failed = summary.filter((s) => !s.admitted).map((s) => s.model)
+      expect(failed, '不满足 100% 准入标准的模型').toEqual([])
+    },
+  )
+})

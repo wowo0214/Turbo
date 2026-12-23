@@ -143,7 +143,7 @@ test('自动排列后保存并重开模型，保留反馈端口与分支来源',
         edges: z.array(
           z.object({
             id: z.string(),
-            source: z.object({ cell: z.string(), port: z.string().optional() }),
+            source: z.object({ cell: z.string(), port: z.string() }),
             target: z.object({ cell: z.string(), port: z.string() }),
           }),
         ),
@@ -163,7 +163,7 @@ test('自动排列后保存并重开模型，保留反馈端口与分支来源',
         target: { cell: nodes.error, port: 'i2' },
       },
       [branch]: {
-        source: { cell: feedback },
+        source: { cell: nodes.plant, port: 'o1' },
         target: { cell: nodes.scope, port: 'i1' },
       },
     })
