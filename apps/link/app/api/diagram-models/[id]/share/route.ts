@@ -1,7 +1,7 @@
 import {
   shareDiagramModel,
   unshareDiagramModel,
-} from '@/lib/diagram-models/server'
+} from '@/lib/model/server'
 import { R } from '@repo/contract-http'
 import { modelIdSchema, withDiagramModelRequest } from '../../request'
 

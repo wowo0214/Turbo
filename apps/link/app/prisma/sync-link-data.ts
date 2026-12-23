@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
 import { z } from 'zod'
-import librariesSeed from '../../lib/block-catalog/libraries-seed.json' with { type: 'json' }
-import seed from '../../lib/block-catalog/seed.json' with { type: 'json' }
-import { enumParameterError } from '../../lib/graph/block-parameter-rules.ts'
+import librariesSeed from '../../lib/catalog/libraries-seed.json' with { type: 'json' }
+import seed from '../../lib/catalog/seed.json' with { type: 'json' }
+import { enumParameterError } from '../../lib/graph/params/block-parameter-rules.ts'
 import { catalogParametersSchema } from '../../lib/schemas/stencil.ts'
 import { getCatalogDb } from './db.ts'
 

@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { ROOT_GRAPH_ID } from '@/assets/constant'
-import { IMAGE_FILE_MAX_SIZE } from '@/lib/image-file'
+import { IMAGE_FILE_MAX_SIZE, ROOT_GRAPH_ID } from '@/assets/constant'
 import {
   blockParameterOptionsSchema,
   blockParameterValuesSchema,

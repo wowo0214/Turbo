@@ -213,7 +213,7 @@ function downloadFile(data: BlobPart, type: string, fileName: string) {
   link.href = url
   link.download = fileName
   link.click()
-  URL.revokeObjectURL(url)
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 async function svgToPng(
@@ -307,6 +307,9 @@ function ScopeCharts({
   const [hiddenKeys, setHiddenKeys] = useState<string[]>([])
   const [zoomWindow, setZoomWindow] = useState<[number, number] | null>(null)
   const chartContainerRef = useRef<HTMLDivElement>(null)
+  const dragCleanupRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => () => dragCleanupRef.current?.(), [])
 
   const series = useMemo(
     () =>
@@ -633,12 +636,17 @@ function ScopeCharts({
       }
     }
 
+    dragCleanupRef.current?.()
     const handlePointerUp = () => {
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerup', handlePointerUp)
       window.removeEventListener('pointercancel', handlePointerUp)
+      if (dragCleanupRef.current === handlePointerUp) {
+        dragCleanupRef.current = null
+      }
     }
 
+    dragCleanupRef.current = handlePointerUp
     window.addEventListener('pointermove', handlePointerMove)
     window.addEventListener('pointerup', handlePointerUp)
     window.addEventListener('pointercancel', handlePointerUp)

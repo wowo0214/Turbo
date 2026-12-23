@@ -4,13 +4,13 @@ import { SlidersHorizontalIcon } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { CONTACT_ME_EMAIL } from '@/assets/constant'
 import { getCatalogBlock } from '@/lib/client/blocks'
-import { updateBlockParameters } from '@/lib/graph/block-param'
-import { parseBlockParameter } from '@/lib/graph/block-parameter-rules'
+import { updateBlockParameters } from '@/lib/graph/params/block-param'
+import { parseBlockParameter } from '@/lib/graph/params/block-parameter-rules'
 import {
   isMaskParamReference,
   MaskParamResolutionError,
   resolveMaskParamValue,
-} from '@/lib/graph/mask-param'
+} from '@/lib/graph/params/mask-param'
 import { blockParameterValuesSchema } from '@/lib/schemas/stencil'
 import { useGraphStore } from '@/store/graphStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
@@ -30,21 +30,32 @@ function getSnapshotLabel(snapshot: NodeProperties): string {
   return typeof label === 'string' ? label.trim() : ''
 }
 
+class MissingTargetNodeError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'MissingTargetNodeError'
+  }
+}
+
 function activateTargetNode(target: NodeParamWindowTarget): {
   graph: Graph
   node: Node
 } {
   const currentGraphId = useSubGraphStore.getState().currentGraphId
   if (currentGraphId !== target.graphId) {
-    throw new Error(
+    throw new MissingTargetNodeError(
       `Node ${target.nodeId} belongs to ${target.graphId}, current graph is ${currentGraphId}`,
     )
   }
   const graph = useGraphStore.getState().graph
-  if (!graph) throw new Error('Graph is required')
+  if (!graph || graph.disposed) {
+    throw new MissingTargetNodeError('Graph is required')
+  }
   const node = graph.getCellById(target.nodeId)
   if (!node?.isNode()) {
-    throw new Error(`Node ${target.nodeId} is required in ${target.graphId}`)
+    throw new MissingTargetNodeError(
+      `Node ${target.nodeId} is required in ${target.graphId}`,
+    )
   }
   return { graph, node }
 }
@@ -136,8 +147,14 @@ function BlockParamWindow({
     } catch (error) {
       if (!isValidationError(error)) {
         console.error('参数保存失败:', error)
-        void message.error('目标模块已不存在或参数无效，无法保存')
-        onDestroy()
+        if (error instanceof MissingTargetNodeError) {
+          void message.error('目标模块已不存在，无法保存')
+          onDestroy()
+        } else {
+          void message.error(
+            error instanceof Error ? error.message : '参数无效，无法保存',
+          )
+        }
       }
     } finally {
       submittingRef.current = false
@@ -312,7 +329,10 @@ function SubsystemParamWindow({
           return name ? [[name, (item.value ?? '').trim()]] : []
         }),
       )
-      activateTargetNode(target).node.setData({ maskParam: result })
+      activateTargetNode(target).node.setData(
+        { maskParam: result },
+        { deep: false },
+      )
       onDestroy()
     } catch (error) {
       if (!isValidationError(error)) {

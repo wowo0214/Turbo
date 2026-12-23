@@ -3,19 +3,18 @@ import {
   GRAPH_GRID,
   SAVE_MODEL_EVENT,
 } from '@/assets/constant'
-import { createCommonService } from '@/lib/common'
-import { removeCellsWithSubGraphHistory } from '@/lib/graph/cell-removal'
 import {
   copySelection,
   cutSelection,
   pasteAndSelect,
-} from '@/lib/graph/clipboard'
+} from '@/lib/graph/view/clipboard'
 import { isComposingKey } from '@/lib/interaction/input-events'
-import { createInteractiveService } from '@/lib/interaction/interactive'
 import {
   createKeyboardMoveHandler,
   finishKeyboardMove,
 } from '@/lib/interaction/keyboard-move'
+import { createCommonService } from '@/lib/services/commonService'
+import { createInteractiveService } from '@/lib/services/interactiveService'
 import { useBottomPanelStore } from '@/store/bottomPanelStore'
 import { isSelectionByKey, setIsSelectionByKey } from '@/store/flags'
 import type { EventArgs, Graph, Node, Scroller } from '@antv/x6'
@@ -178,7 +177,7 @@ function registerKeyboard(graph: Graph) {
   function removeSelection() {
     const cells = graph.getSelectedCells()
     if (!cells.length) return
-    removeCellsWithSubGraphHistory(graph, cells)
+    commonService.removeCellsWithSubGraphHistory(graph, cells)
     graph.resetSelection([])
   }
 

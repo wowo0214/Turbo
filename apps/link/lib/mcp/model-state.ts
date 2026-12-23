@@ -1,38 +1,38 @@
 import { ensureRoutingReady, routeEdgesImmediately } from 'libavoid-js/x6'
 import { z } from 'zod'
 import { fetchBlockResources, getCatalogBlock } from '@/lib/client/blocks'
-import { createCommonService } from '@/lib/common'
-import { arrangeGraph } from '@/lib/graph/auto-arrange'
+import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
+import { arrangeGraph } from '@/lib/graph/layout/auto-arrange'
 import {
   updateBlockParameters,
   syncBlockParameterView,
-} from '@/lib/graph/block-param'
+} from '@/lib/graph/params/block-param'
 import {
   parameterRules,
   parseBlockParameter,
-} from '@/lib/graph/block-parameter-rules'
-import { captureCommittedGraph } from '@/lib/graph/committed-graph'
-import { resolveSourceFromUpstreamEdge } from '@/lib/graph/connection'
+} from '@/lib/graph/params/block-parameter-rules'
+import { FIXED_SOLVERS, VARIABLE_SOLVERS } from '@/lib/graph/params/solvers'
 import {
   canSetModuleLabelVisibility,
   getModuleLabelVisibility,
   setModuleLabelVisibility,
-} from '@/lib/graph/module-label-visibility'
-import { FIXED_SOLVERS, VARIABLE_SOLVERS } from '@/lib/graph/solvers'
+} from '@/lib/graph/view/module-label-visibility'
 import { addTextAnnotation } from '@/lib/interaction/annotation'
 import {
   getNodeFlipAxis,
   rotateNodesWithRouting,
 } from '@/lib/interaction/context-menu'
-import { createInteractiveService } from '@/lib/interaction/interactive'
+import { createCommonService } from '@/lib/services/commonService'
+import { createInteractiveService } from '@/lib/services/interactiveService'
 import { useConfigStore } from '@/store/configStore'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
-import { editTool } from './edits'
+import { assertActiveEditor, editTool } from './edits'
 import { pageTool, registerPageTools } from './register'
 import type { BlockData } from '@/lib/schemas/stencil'
 import type { Graph, Scroller } from '@antv/x6'
 
+const commonService = createCommonService()
 const { createCatalogNode, zoomToFitWithVirtual } = createInteractiveService()
 
 export function registerModelState(
@@ -57,23 +57,18 @@ export function registerModelState(
         for (const cell of cells) {
           const view = cell.id && graph.getCellById(cell.id)
           if (view && view.isEdge()) {
-            const upstream = resolveSourceFromUpstreamEdge(view)
+            const upstream = commonService.resolveSourceFromUpstreamEdge(view)
             edges.push({
-              logicalSource: upstream
-                ? {
-                    cell: upstream.cell.id,
-                    label: upstream.cell.attr('label/text'),
-                    port: upstream.portId,
-                  }
-                : null,
               id: cell.id,
-              source: cell.source,
+              source: upstream
+                ? { cell: upstream.cell.id, port: upstream.portId }
+                : null,
               target: cell.target,
             })
           } else {
             nodes.push({
               id: cell.id,
-              type: cell.data?.type ?? cell.data?.blockType ?? cell.shape,
+              type: commonService.getNodeType(cell),
               angle: view && view.isNode() ? view.getAngle() : undefined,
               label: cell.attrs?.label?.text,
               labelVisibility:
@@ -144,15 +139,7 @@ export function registerModelState(
     layerId: z.string(),
   })
   function checkTarget(input: z.infer<typeof target>) {
-    if (
-      graph.disposed ||
-      !graph.container.isConnected ||
-      graph.container.closest('[inert]') ||
-      input.modelId !== modelId ||
-      input.layerId !== useSubGraphStore.getState().currentGraphId
-    )
-      throw new Error('EDITOR_CHANGED')
-    if (graph.model.hasActiveBatch()) throw new Error('EDITOR_BUSY')
+    assertActiveEditor(graph, modelId, input)
   }
   tools.push(
     pageTool(
@@ -286,7 +273,10 @@ export function registerModelState(
           checkTarget(input)
           const edge = graph.getCellById(input.edgeId)
           const node = graph.getCellById(input.to.node)
-          if (!edge?.isEdge() || !resolveSourceFromUpstreamEdge(edge))
+          if (
+            !edge?.isEdge() ||
+            !commonService.resolveSourceFromUpstreamEdge(edge)
+          )
             throw new Error('UNKNOWN_SIGNAL_EDGE')
           if (!node?.isNode()) throw new Error('UNKNOWN_NODE')
           const occupied = new Set(
@@ -299,7 +289,7 @@ export function registerModelState(
             .getPorts()
             .filter(
               (p) =>
-                createCommonService().getPortGroup(p) === 'in' &&
+                commonService.getPortGroup(p) === 'in' &&
                 p.id &&
                 !occupied.has(p.id),
             )

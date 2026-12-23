@@ -1,6 +1,6 @@
 import { Alert, Button, Modal, Tag } from 'antd'
 import { Clock3, File, Save, Server, TriangleAlert } from 'lucide-react'
-import type { ModelAutosaveInfo } from '@/lib/model-autosave'
+import type { ModelAutosaveInfo } from '@/lib/model/autosave'
 import './model-recovery.css'
 
 function formatSavedTime(value: string | number | null | undefined) {

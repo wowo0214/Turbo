@@ -124,11 +124,25 @@ function codeOf(children: unknown) {
   if (typeof props?.children === 'string') return props as { children: string; className?: string };
 }
 
+const nonTextContainers = new Set([
+  'table',
+  'thead',
+  'tbody',
+  'tfoot',
+  'tr',
+  'colgroup',
+  'ul',
+  'ol',
+  'dl',
+]);
+
 function rehypeWords() {
   return (tree: Root) => {
     visit(tree, ['text', 'element'], (node, index, parent) => {
       if (node.type === 'element' && node.tagName === 'pre') return 'skip';
       if (node.type !== 'text' || !parent || index === undefined) return;
+      if (parent.type === 'element' && nonTextContainers.has(parent.tagName)) return;
+      if (!node.value.trim()) return;
 
       const words: ElementContent[] = [];
       for (const word of node.value.split(/(?=\s)/)) {

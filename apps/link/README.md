@@ -37,11 +37,11 @@ Link 的测试用例统一放在 `__test__/`。Vitest 单测放在 `__test__/uni
 | `pnpm --filter @repo/link test` | 依次执行 Vitest 单测和不调用大模型的浏览器回归 |
 | `pnpm --filter @repo/link test:unit` | 只跑单测 |
 | `pnpm --filter @repo/link test:e2e` | 只跑浏览器回归 |
-| `pnpm --filter @repo/link test:e2e:agent --agent kilo,vercel,nvidia` | 用三个网关分别执行同一条真实 AI 操作用例，关闭回放缓存。也可以只指定一个名称 |
+| `pnpm --filter @repo/link test:e2e:agent --agent nemotron,flint,beam` | 用三个模型分别执行同一条真实 AI 操作用例，关闭回放缓存。也可以只指定一个名称 |
 
-根目录的 `e2e.config.ts` 配置测试目标。复制根目录的 `.env.e2e.example` 到 `.env.e2e.local`，可修改 Link 地址、各网关模型 ID、密钥和可选的 Chrome CDP 地址。三个密钥分别填入 `KILO_API_KEY`、`AI_GATEWAY_API_KEY`、`NVIDIA_API_KEY`。默认 Kilo 模型支持匿名调用。
+复制根目录的 `.env.example` 到 `.env.local`，填写 `AI_GATEWAY_API_KEY`。默认 Agent 和 `vercel` 使用 `E2E_VERCEL_MODEL`，默认值为 `nvidia/nemotron-3.5-lightning-free`。指定 `nemotron`、`flint` 或 `beam` 可分别使用该模型、`recursive/flint-v1.1` 或 `reflection/beam-contributor`。建图评测可用 `LINK_EVAL_MODELS` 指定逗号分隔的模型完整 ID，未设置时沿用 `E2E_VERCEL_MODEL`。
 
-AI 对比用例向每个模型提供相同的空模型目录，让它在真实 Link 表单填写含空格的名称，由测试代码检查字段值和校验提示。该用例使用表单语义信息；Vercel 默认的免费 Beam 支持文本和工具，需要识别画布截图时请改用同时支持图片输入和工具调用的模型。
+AI 对比用例向每个模型提供相同的空模型目录，让它在真实 Link 表单填写含空格的名称，由测试代码检查字段值和校验提示。该用例使用表单语义信息；这三个模型支持文本和工具，需要识别画布截图时请改用同时支持图片输入和工具调用的模型。
 
 浏览器回归的报告在 `apps/link/.e2e/report.json`，AI 对比报告在 `apps/link/.e2e/agents/report.json`。每类运行会更新自己的报告。失败时，终端列出的 `results/<用例>/trace.md` 包含异常步骤及断言信息。用 `pnpm --filter @repo/link test:e2e --last-failed` 重跑上次失败的回归用例。
 

@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { saveDiagramModelContent } from '@/lib/diagram-models/server'
+import { saveDiagramModelContent } from '@/lib/model/server'
 import {
   MODEL_REVISION_HEADER,
   modelContentSchema,

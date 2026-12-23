@@ -1,6 +1,6 @@
 import { beginManualEdgeEdit, finishManualEdgeEdit } from 'libavoid-js/x6'
 import { PORT_STUB_SIZE, RED } from '@/assets/constant'
-import { createCommonService } from '@/lib/common'
+import { createCommonService } from '@/lib/services/commonService'
 import {
   isPortStub,
   moveVertexPairSegment,
@@ -162,7 +162,7 @@ export function openPinDragPaper(graph: Graph) {
         if (state.moved && changed) simplifyEdgeVertices(edge)
         await finishManualEdgeEdit(edge, state.vertices)
       } finally {
-        graph.stopBatch('move-segment', { ui: true })
+        if (!graph.disposed) graph.stopBatch('move-segment', { ui: true })
       }
     }
   }
@@ -208,7 +208,7 @@ export function openPinDragPaper(graph: Graph) {
   window.addEventListener('blur', cancelDrag)
   window.addEventListener('pointercancel', onPointerCancel, true)
   return () => {
-    if (drag) drag.edge.stopBatch('move-segment', { ui: true })
+    if (drag && !graph.disposed) graph.stopBatch('move-segment', { ui: true })
     drag = undefined
     releasePanning()
     document.removeEventListener('mousemove', cancelOnLostButton, true)

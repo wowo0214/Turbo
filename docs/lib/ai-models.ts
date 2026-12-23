@@ -1,9 +1,10 @@
 import { embedMany, rerank } from 'ai';
 
-const DEFAULT_CHAT_MODEL = 'alibaba/qwen4-35b-a3b';
-const DEFAULT_CHAT_FALLBACK_MODEL = 'reflection/beam-contributor';
-const DEFAULT_EMBED_MODEL = 'cohere/embed-v5.0-fast';
-const DEFAULT_RERANK_MODEL = 'cohere/rerank-v5-fast';
+const DEFAULT_CHAT_MODEL = 'meta/muse-ember-1.1';
+const DEFAULT_CHAT_FALLBACK_MODEL = 'deepseek/deepseek-v4.1-flash-1214';
+const DEFAULT_DECISION_MODEL = 'perplexity/pplx-decider-v1.3';
+const DEFAULT_EMBED_MODEL = 'cohere/embed-v5.0-pro';
+const DEFAULT_RERANK_MODEL = 'cohere/rerank-v5-pro';
 const EMBED_BATCH_SIZE = 32;
 const ATTEMPT_TIMEOUT_MS = 10_000;
 const MAX_ATTEMPTS = 3;
@@ -30,6 +31,7 @@ async function withPerAttemptTimeout<T>(
 export interface AiModelsConfig {
   chatModel: string;
   chatFallbackModel: string;
+  decisionModel: string;
   embedModel: string;
   rerankModel: string;
 }
@@ -40,6 +42,8 @@ export function getAiModelsConfig(): AiModelsConfig {
     chatFallbackModel:
       process.env.DOCS_CHAT_FALLBACK_MODEL?.trim() ||
       DEFAULT_CHAT_FALLBACK_MODEL,
+    decisionModel:
+      process.env.DOCS_DECISION_MODEL?.trim() || DEFAULT_DECISION_MODEL,
     embedModel: process.env.DOCS_EMBEDDING_MODEL?.trim() || DEFAULT_EMBED_MODEL,
     rerankModel: process.env.DOCS_RERANK_MODEL?.trim() || DEFAULT_RERANK_MODEL,
   };

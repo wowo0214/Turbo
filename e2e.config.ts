@@ -10,8 +10,8 @@ const envFile = new URL('./.env.local', import.meta.url)
 if (existsSync(envFile)) process.loadEnvFile(envFile)
 
 const chromeEndpoint = process.env.E2E_CHROME_CDP_URL
-const vercelModel =
-  process.env.E2E_VERCEL_MODEL || 'reflection/beam-contributor'
+const nemotron = 'nvidia/nemotron-3.5-lightning-free'
+const vercelModel = process.env.E2E_VERCEL_MODEL || nemotron
 const linkAgentContext = [
   'The external NCSLab solver backend requires authentication and is intentionally unavailable in E2E and CI.',
   '"求解器断连" status, 404 on /NCSLabLink/websocketcompile, and disabled "编译"/"运行"/"下载到设备"/"验证模型" buttons are expected behavior, not defects.',
@@ -48,6 +48,15 @@ export default {
   agents: {
     default: { model: gateway(vercelModel), context: linkAgentContext },
     vercel: { model: gateway(vercelModel), context: linkAgentContext },
+    nemotron: { model: gateway(nemotron), context: linkAgentContext },
+    flint: {
+      model: gateway('recursive/flint-v1.1'),
+      context: linkAgentContext,
+    },
+    beam: {
+      model: gateway('reflection/beam-contributor'),
+      context: linkAgentContext,
+    },
   },
   workers: 1,
   retries: 0,

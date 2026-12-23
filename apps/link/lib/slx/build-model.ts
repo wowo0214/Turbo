@@ -6,12 +6,12 @@ import {
   ROOT_GRAPH_ID,
 } from '@/assets/constant'
 import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/common'
-import { arrangeGraph, type ArrangeMethod } from '@/lib/graph/auto-arrange'
-import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
-import { setModuleLabelVisibility } from '@/lib/graph/module-label-visibility'
-import { isIONode, withSyncedSubsystemPorts } from '@/lib/graph/subsystem'
-import { createInteractiveService } from '@/lib/interaction/interactive'
+import { createCommonService } from '@/lib/services/commonService'
+import { arrangeGraph, type ArrangeMethod } from '@/lib/graph/layout/auto-arrange'
+import { blockParameterErrors } from '@/lib/graph/params/block-parameter-rules'
+import { setModuleLabelVisibility } from '@/lib/graph/view/module-label-visibility'
+import { createSubsystemService } from '@/lib/services/subsystemService'
+import { createInteractiveService } from '@/lib/services/interactiveService'
 import { applySlxOrientation } from './layout'
 import type { SlxBlock, SlxModel } from './read-model'
 import type { BlockResource, BlockResources } from '@/lib/client/blocks'
@@ -29,7 +29,8 @@ const blockAliases = new Map([
 ])
 const { createCatalogNode, prepareCatalogNodeForPlacement } =
   createInteractiveService()
-const { getPortGroup, resize } = createCommonService()
+const { getPortGroup, isIONode, resize } = createCommonService()
+const { withSyncedSubsystemPorts } = createSubsystemService()
 
 type Direction = 'in' | 'out'
 type SubsystemIO = Record<
@@ -316,9 +317,14 @@ export async function buildSlxModel(
   })
   try {
     for (const layer of Object.values(subGraphs)) {
-      if (!layer.graphJson.cells.length) continue
+      if (!layer.graphJson.cells.some((cell) => cell.shape !== 'edge')) continue
       graph.fromJSON(layer.graphJson)
-      if (!(await arrangeGraph(graph, method, { animate: false }))) {
+      if (
+        !(await arrangeGraph(graph, method, {
+          animate: false,
+          trackActiveLayer: false,
+        }))
+      ) {
         throw new Error(`无法自动排列图层：${layer.name}`)
       }
       layer.graphJson.cells = graph.toJSON().cells
@@ -328,6 +334,7 @@ export async function buildSlxModel(
     container.remove()
   }
   const graphModel: EntryGraphModel = {
+    catalogVersion: resources.version,
     currentGraphId: ROOT_GRAPH_ID,
     rootId: ROOT_GRAPH_ID,
     hideAutomaticModuleNames: true,

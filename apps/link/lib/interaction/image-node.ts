@@ -5,7 +5,7 @@ import {
   moduleIconAttrs,
 } from '@/assets/x6Model'
 import { getCatalogBlock } from '@/lib/client/blocks'
-import { selectImageDataUrl } from '@/lib/image-file'
+import { createCommonService } from '@/lib/services/commonService'
 import type { CellAttrs, Graph, Node, NodeMetadata } from '@antv/x6'
 import type { MarkupJSONMarkup } from '@antv/x6/lib/view/markup'
 
@@ -261,7 +261,9 @@ async function selectImageForNode(node: Node, graph: Graph) {
   if (!canSetNodeIcon(node)) return
 
   try {
-    const dataUrl = await selectImageDataUrl((text) => void message.error(text))
+    const dataUrl = await createCommonService().selectImageDataUrl(
+      (text) => void message.error(text),
+    )
     if (dataUrl === null || graph.getCellById(node.id) !== node) return
     if (node.getData()?.blockType !== 'ImageNode') {
       const markup = getRectangleMarkup(node)

@@ -9,6 +9,7 @@ const BM25_K1 = 1.5;
 const BM25_B = 0.75;
 const MAX_CONTENT_CHARS = 1600;
 const MAX_RERANK_PASSAGE_CHARS = 1200;
+const MIN_RERANK_SCORE = 0.2;
 
 const segmenter = new Intl.Segmenter('zh', { granularity: 'word' });
 const stopWords = new Set(
@@ -186,7 +187,7 @@ export async function searchWithPipeline(
     mode === 'hybrid-rerank' ? rerankPoolSize : limit,
   );
 
-  if (mode === 'hybrid-rerank' && fused.length > 1) {
+  if (mode === 'hybrid-rerank' && fused.length > 0) {
     try {
       const passages = fused.map((c) =>
         `${c.title} ${c.heading}\n${c.content.slice(0, MAX_RERANK_PASSAGE_CHARS)}`,
@@ -195,6 +196,7 @@ export async function searchWithPipeline(
       if (ranked.length > 0) {
         return truncateSections(
           ranked
+            .filter((r) => r.score >= MIN_RERANK_SCORE)
             .map((r) => fused[r.index])
             .filter((item): item is SearchSection => Boolean(item)),
         );

@@ -1,6 +1,6 @@
 import { Dom, Graph, ToolItem } from '@antv/x6'
 import { getTextBlockMarkup } from '@antv/x6/es/shape/text-block'
-import { applyLabelFont } from '@/lib/graph/canvas-font'
+import { applyLabelFont } from '@/lib/graph/view/canvas-font'
 import { readLabelFont } from '@/lib/interaction/cell-format'
 import { isComposingKey } from '@/lib/interaction/input-events'
 import { useConfigStore } from '@/store/configStore'
@@ -103,6 +103,7 @@ class EdgeEditTool extends ToolItem<EdgeView, EdgeEditToolOptions> {
   }
 
   update() {
+    if (this.graph.disposed || !this.graph.hasCell(this.cell)) return this
     const editor = this.container as HTMLDivElement
     const label = this.getLabel()
     const editing = document.activeElement === editor
@@ -124,6 +125,7 @@ class EdgeEditTool extends ToolItem<EdgeView, EdgeEditToolOptions> {
       typeof labelPosition === 'number'
         ? labelPosition
         : (labelPosition?.distance ?? 0.5)
+    if (!this.cellView.path) return this
     const pathLength = this.cellView.path.length()
     const distanceFromSource =
       distance > 0 && distance <= 1 ? pathLength * distance : distance
@@ -218,7 +220,13 @@ class EdgeEditTool extends ToolItem<EdgeView, EdgeEditToolOptions> {
       cancelAnimationFrame(this.updateFrame)
       this.updateFrame = null
     }
-    if (document.activeElement === this.container) this.saveText()
+    if (
+      !this.graph.disposed &&
+      this.graph.hasCell(this.cell) &&
+      document.activeElement === this.container
+    ) {
+      this.saveText()
+    }
     this.restoreOriginalLabel()
   }
 

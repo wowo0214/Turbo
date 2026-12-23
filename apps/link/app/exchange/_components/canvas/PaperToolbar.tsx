@@ -24,18 +24,17 @@ import { z } from 'zod'
 import { COMPILE_MODEL_EVENT, SAVE_MODEL_EVENT } from '@/assets/constant'
 import { startCompilation } from '@/lib/client/compilation'
 import { createDiagramModel, saveModel } from '@/lib/client/diagram-models'
-import { downloadLinkModel, downloadLinkTheme } from '@/lib/client/link-file'
 import { startSimulation } from '@/lib/client/simulation'
-import { createCommonService } from '@/lib/common'
-import { captureCommittedGraph } from '@/lib/graph/committed-graph'
-import { buildGraphModelDTO } from '@/lib/graph/subsystem'
+import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
 import { pageTool, registerPageTools } from '@/lib/mcp/register'
-import { getActiveModelDraft } from '@/lib/model-autosave'
-import { useNcslabContextStore } from '@/lib/ncslab-context'
+import { getActiveModelDraft } from '@/lib/model/autosave'
+import { downloadLinkModel, downloadLinkTheme } from '@/lib/model/file'
+import { createCommonService } from '@/lib/services/commonService'
 import { getModelExportName } from '@/lib/utils'
 import { useConfigStore } from '@/store/configStore'
 import { useGraphStore } from '@/store/graphStore'
 import { useInterpreterStore } from '@/store/interpreterStore'
+import { useNcslabContextStore } from '@/store/ncslabContextStore'
 import { useSimulationStore } from '@/store/simulationStore'
 import { saveEntryGraphModel, useSubGraphStore } from '@/store/subGraphStore'
 import type { Graph } from '@antv/x6'
@@ -311,6 +310,7 @@ function PaperToolbar({
         ...submitted,
       })
       onModelSaved()
+      if (!isCurrentGraph(graph)) return
       syncGraph(captureCommittedGraph(graph))
       store.markSaved(submitted)
       setSaveAsOpen(false)
@@ -339,7 +339,7 @@ function PaperToolbar({
     simulation.setRunning(true)
     try {
       syncGraph(captureCommittedGraph(graph))
-      const model = await buildGraphModelDTO({
+      const model = commonService.buildGraphModelDTO({
         userId: getUserId(ncslabContext?.user.id),
       })
       if (!isCurrentGraph(graph)) return
@@ -383,7 +383,7 @@ function PaperToolbar({
     setCompilationPercent(0)
     syncGraph(captureCommittedGraph(graph))
     try {
-      const model = await buildGraphModelDTO({
+      const model = commonService.buildGraphModelDTO({
         purpose: 'compilation',
         userId: getUserId(ncslabContext?.user.id),
         modelId: numericModelId,

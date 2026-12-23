@@ -21,7 +21,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { FONT_SIZE_OPTIONS } from '@/assets/constant'
-import { createCommonService } from '@/lib/common'
+import { createCommonService } from '@/lib/services/commonService'
 import {
   TOUCH_CONTEXT_MENU_EVENT,
   type TouchContextMenuEvent,
@@ -59,7 +59,7 @@ import {
   RotateLeftIcon,
   RotateRightIcon,
 } from './icons'
-import type { ModuleLabelVisibility } from '@/lib/graph/module-label-visibility'
+import type { ModuleLabelVisibility } from '@/lib/graph/view/module-label-visibility'
 import type { Cell, EventArgs, Node, PointLike } from '@antv/x6'
 import type { MenuProps } from 'antd'
 import type {

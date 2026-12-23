@@ -1,6 +1,6 @@
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
-import catalog from '../../lib/block-catalog/seed.json'
+import catalog from '../../lib/catalog/seed.json'
 import { DEFAULT_INTERPRETER_CONFIG } from '../../store/interpreterStore'
 
 test('打开模型后画布显示 Gain 三角形', async ({ app, browser, screen }) => {

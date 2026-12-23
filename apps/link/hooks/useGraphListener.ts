@@ -4,17 +4,17 @@ import {
   registerDomListener,
   registerEdgeToolHover,
 } from '@/hooks/useDomListener'
-import { createBlockParameterHandlers } from '@/lib/graph/block-param'
-import { createPasteTargetHandlers } from '@/lib/graph/clipboard'
-import { createEdgeConnectionHandlers } from '@/lib/graph/connection-events'
-import { createNodeDragHandlers } from '@/lib/graph/edge-insertion'
-import { createEdgeToolHandlers } from '@/lib/graph/edge-tools'
-import { createHistoryHandlers } from '@/lib/graph/history-events'
-import { createModuleLabelHandlers } from '@/lib/graph/module-label-events'
-import { createSelectionHandlers } from '@/lib/graph/selection-events'
+import { createBlockParameterHandlers } from '@/lib/graph/params/block-param'
+import { createPasteTargetHandlers } from '@/lib/graph/view/clipboard'
+import { createEdgeConnectionHandlers } from '@/lib/graph/events/connection'
+import { createNodeDragHandlers } from '@/lib/graph/edge/edge-insertion'
+import { createEdgeToolHandlers } from '@/lib/graph/edge/edge-tools'
+import { createHistoryHandlers } from '@/lib/graph/events/history'
+import { createModuleLabelHandlers } from '@/lib/graph/events/module-label'
+import { createSelectionHandlers } from '@/lib/graph/events/selection'
 import { syncScrollerBounds } from '@/lib/graph/setup'
-import { createSubsystemHandlers } from '@/lib/graph/subsystem-events'
-import { createTransformHandlers } from '@/lib/graph/transform'
+import { createSubsystemHandlers } from '@/lib/graph/events/subsystem'
+import { createTransformHandlers } from '@/lib/graph/view/transform'
 import {
   handleBlankDoubleClick,
   handleNodeDoubleClick,
@@ -59,7 +59,7 @@ function registerGraphEvents(
 ) {
   const { selection, outline } = createSelectionHandlers(graph)
   const subsystem = createSubsystemHandlers(graph)
-  const paste = createPasteTargetHandlers()
+  const paste = createPasteTargetHandlers(graph)
   const edgeConnection = createEdgeConnectionHandlers(graph)
   const edgeTools = createEdgeToolHandlers(graph)
   const stopEdgeToolHover = registerEdgeToolHover(graph, edgeTools.dom)

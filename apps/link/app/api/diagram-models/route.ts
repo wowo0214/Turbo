@@ -1,7 +1,7 @@
 import {
   createDiagramModel,
   listDiagramModels,
-} from '@/lib/diagram-models/server'
+} from '@/lib/model/server'
 import { createModelSchema } from '@/lib/schemas/graph-model'
 import { R } from '@repo/contract-http'
 import { withDiagramModelRequest } from './request'

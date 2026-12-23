@@ -1,9 +1,11 @@
 import { create } from 'zustand'
 import { ROOT_GRAPH_ID } from '@/assets/constant'
-import { changeGraphView } from '@/lib/graph/subsystem'
+import {
+  createSubsystemService,
+  type ChangeGraphViewOptions,
+} from '@/lib/services/subsystemService'
 import { useGraphStore } from '@/store/graphStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
-import type { ChangeGraphViewOptions } from '@/lib/graph/subsystem'
 
 interface TabItem {
   /** 选项卡稳定唯一标识 */
@@ -73,7 +75,7 @@ const initialTab = createTab(ROOT_GRAPH_ID)
 /** 调用 changeGraphView 加载目标图层 */
 function loadGraph(subGraphId: string, options?: ChangeGraphViewOptions) {
   const graph = useGraphStore.getState().graph
-  if (graph) changeGraphView(subGraphId, graph, options)
+  if (graph) createSubsystemService().changeGraphView(subGraphId, graph, options)
 }
 
 function moveHistory(offset: -1 | 1) {

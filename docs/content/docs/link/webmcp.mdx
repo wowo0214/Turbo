@@ -90,7 +90,7 @@ console.log(result)
 1. 读取模型状态，以当前图层为目标。用 `link_search_blocks` 找到所需模块的准确 `type`、参数名、候选值和端口。带可变输入数量的模块要结合实际参数选端口，例如求和的 `Inputs: "+-"` 对应两个有顺序的输入。
 2. 为每个新增节点分配本批唯一的 `ref`。连线的 `from` 和 `to` 都包含 `node` 和 `port`，其中 `node` 可以是本批 ref，也可以是活动图层中已有节点的 ID。同一输出接到多个输入会形成分支。每个输入端口只能被一条线占用。
 3. 一次提交 `link_apply_edits`。每批最多 200 个节点、500 条连线。`x`、`y` 是可选的初始中心坐标，`angle` 是绝对角度。成功后用回执中的真实节点 ID 和边 ID 继续改图。若 `arranged` 为假，编辑已提交，单独调用 `link_auto_arrange`。
-4. 用 `link_get_model_state` 读回参数、端口和实际连线。边的 `target` 给出目标模块与端口。对于分支，`source` 指向上游连线，`logicalSource` 给出该信号最终来自哪个模块的哪个输出口。检查反馈、分支和多输入模块时逐条比较这两端。
+4. 用 `link_get_model_state` 读回参数、端口和实际连线。边的 `source` 和 `target` 直接给出信号源模块与输出端口、目标模块与输入端口（分支同样解析为最终信号源）。检查反馈、分支和多输入模块时逐条比较这两端。
 
 例如，查询目录确认 `ConstantBlock` 的 `Value` 和 `GainBlock` 的 `Gain` 后，可以在当前可写图层提交以下输入。`modelId`、`layerId` 来自刚读到的状态。
 

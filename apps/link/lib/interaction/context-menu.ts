@@ -1,30 +1,21 @@
 import {
-  routeNodeEdges,
   captureNodeRoutes,
+  ensureRoutingReady,
   finishNodeRoutes,
   getPortRouteGeometry,
+  routeNodeEdges,
 } from 'libavoid-js/x6'
 import { BLACK } from '@/assets/constant'
 import { createSubsystemBackgroundFill } from '@/assets/x6Model'
 import { getBlockTemplateBody } from '@/lib/client/blocks'
-import { arrangeGraph } from '@/lib/graph/auto-arrange'
-import { removeCellsWithSubGraphHistory } from '@/lib/graph/cell-removal'
-import { copyCells, cutCells, pasteAndSelect } from '@/lib/graph/clipboard'
+import { arrangeGraph } from '@/lib/graph/layout/auto-arrange'
+import { copyCells, cutCells, pasteAndSelect } from '@/lib/graph/view/clipboard'
 import {
   canSetModuleLabelVisibility,
   getModuleLabelVisibility,
   setModuleLabelVisibility,
   type ModuleLabelVisibility,
-} from '@/lib/graph/module-label-visibility'
-import {
-  addSubsystemImage,
-  hasSubsystemMask,
-  isSubsystemContentPreviewEnabled,
-  mergeToSubsystem,
-  removeSubsystemImage,
-  toggleSubsystemContentPreview,
-  unmergeSubsystem,
-} from '@/lib/graph/subsystem'
+} from '@/lib/graph/view/module-label-visibility'
 import {
   AnnotationNode,
   resizeAnnotationToLabel,
@@ -52,7 +43,9 @@ import {
   removeNodeIcon,
   selectImageForNode,
 } from '@/lib/interaction/image-node'
-import { createInteractiveService } from '@/lib/interaction/interactive'
+import { createCommonService } from '@/lib/services/commonService'
+import { createInteractiveService } from '@/lib/services/interactiveService'
+import { createSubsystemService } from '@/lib/services/subsystemService'
 import { useConfigStore } from '@/store/configStore'
 import { setPasteTarget } from '@/store/flags'
 import { useSubGraphStore } from '@/store/subGraphStore'
@@ -69,6 +62,16 @@ import type {
 import type { GradientOptions } from '@antv/x6/lib/graph/defs'
 
 const interactiveService = createInteractiveService()
+const { removeCellsWithSubGraphHistory } = createCommonService()
+const {
+  addSubsystemImage,
+  hasSubsystemMask,
+  isSubsystemContentPreviewEnabled,
+  mergeToSubsystem,
+  removeSubsystemImage,
+  toggleSubsystemContentPreview,
+  unmergeSubsystem,
+} = createSubsystemService()
 type FlipAxis = 'horizontal' | 'vertical'
 
 function selectContextNode(graph: Graph, cell: Cell) {
@@ -120,14 +123,20 @@ export async function rotateNodesWithRouting(
   angle: number,
 ) {
   if (!nodes.length) return
+  await ensureRoutingReady()
+  if (graph.disposed) return
+  const liveNodes = nodes.filter((node) => graph.getCellById(node.id) === node)
+  if (!liveNodes.length) return
   graph.startBatch('rotate-node')
   try {
-    captureNodeRoutes(graph, nodes)
-    for (const node of nodes) node.rotate(angle)
-    await routeNodeEdges(graph, nodes, { reason: 'rotate' })
+    captureNodeRoutes(graph, liveNodes)
+    for (const node of liveNodes) node.rotate(angle)
+    await routeNodeEdges(graph, liveNodes, { reason: 'rotate' })
   } finally {
-    finishNodeRoutes(graph, nodes)
-    graph.stopBatch('rotate-node')
+    if (!graph.disposed) {
+      finishNodeRoutes(graph, liveNodes)
+      graph.stopBatch('rotate-node')
+    }
   }
 }
 
@@ -205,14 +214,16 @@ function createContextMenuService(
       removeCellsWithSubGraphHistory(graph, [cell])
     },
     rotateClockwise() {
-      if (graph && node) void rotateNodesWithRouting(graph, [node], 90)
+      if (graph && node)
+        void rotateNodesWithRouting(graph, [node], 90).catch(console.error)
     },
     rotateCounterclockwise() {
-      if (graph && node) void rotateNodesWithRouting(graph, [node], -90)
+      if (graph && node)
+        void rotateNodesWithRouting(graph, [node], -90).catch(console.error)
     },
     flipNode(axis: FlipAxis) {
       if (graph && node && getNodeFlipAxis(node) === axis)
-        void rotateNodesWithRouting(graph, [node], 180)
+        void rotateNodesWithRouting(graph, [node], 180).catch(console.error)
     },
     autoArrange() {
       if (!graph) return

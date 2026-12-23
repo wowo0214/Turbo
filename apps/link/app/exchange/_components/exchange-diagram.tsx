@@ -41,15 +41,15 @@ import {
   parseImportedLinkModel,
   parseImportedLinkTheme,
   readLinkFile,
-} from '@/lib/client/link-file'
+} from '@/lib/model/file'
 import { pageTool, registerPageTools } from '@/lib/mcp/register'
-import { getModelRecovery, pendingModelSave } from '@/lib/model-autosave'
-import { upgradeModelCatalog } from '@/lib/model-file/upgrade-model'
-import { useNcslabContextStore } from '@/lib/ncslab-context'
+import { getModelRecovery, pendingModelSave } from '@/lib/model/autosave'
+import { upgradeModelCatalog } from '@/lib/model/upgrade'
+import { useNcslabContextStore } from '@/store/ncslabContextStore'
 import { useConfigStore } from '@/store/configStore'
 import { DEFAULT_INTERPRETER_CONFIG } from '@/store/interpreterStore'
 import { WorkspaceLoadingBoundary } from './WorkspaceLoadingBoundary'
-import type { LinkFile } from '@/lib/client/link-file'
+import type { LinkFile } from '@/lib/model/file'
 import type {
   DiagramModelSummary,
   EntryGraphModel,

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { probeSolverConnection } from '@/lib/client/solver-websocket'
-import { FIXED_SOLVERS, VARIABLE_SOLVERS } from '@/lib/graph/solvers'
+import { FIXED_SOLVERS, VARIABLE_SOLVERS } from '@/lib/graph/params/solvers'
 import { cn } from '@/lib/utils'
 import { useConfigStore } from '@/store/configStore'
 import { useInterpreterStore } from '@/store/interpreterStore'

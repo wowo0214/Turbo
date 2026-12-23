@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom'
 import { Rnd } from 'react-rnd'
 import Keyboard from 'react-simple-keyboard'
 import keyboardIcon from '@/assets/svg/sub-tabbar-keyboard.svg'
-import { createCommonService } from '@/lib/common'
+import { createCommonService } from '@/lib/services/commonService'
 import { useGraphStore } from '@/store/graphStore'
 import 'react-simple-keyboard/build/css/index.css'
 

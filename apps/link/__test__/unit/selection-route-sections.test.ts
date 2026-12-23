@@ -1,5 +1,5 @@
 import { expect, test } from 'vite-plus/test'
-import { splitSelectionRoute } from '../../lib/graph/selection-route-sections'
+import { splitSelectionRoute } from '../../lib/graph/routing/selection-route-sections'
 
 test('splits a bent wire at both selection boundaries and preserves the bend', () => {
   const start = { x: 0, y: 20 }

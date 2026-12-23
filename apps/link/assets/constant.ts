@@ -63,6 +63,9 @@ const RIGHT_DRAG_COPY_THRESHOLD = 5
 // Edge 悬浮工具的基础 class 与可见状态 class
 const HOVER_EDGE_TOOL_CLASS = 'edge-hover-tool'
 const HOVER_EDGE_TOOL_VISIBLE_CLASS = 'edge-hover-tool-visible'
+// 上传图片大小上限（MiB / Bytes）
+const IMAGE_FILE_MAX_MIB = 2
+const IMAGE_FILE_MAX_SIZE = IMAGE_FILE_MAX_MIB * 1024 * 1024
 export {
   GRAPH_GRID,
   RED,
@@ -99,4 +102,6 @@ export {
   RIGHT_DRAG_COPY_THRESHOLD,
   HOVER_EDGE_TOOL_CLASS,
   HOVER_EDGE_TOOL_VISIBLE_CLASS,
+  IMAGE_FILE_MAX_MIB,
+  IMAGE_FILE_MAX_SIZE,
 }
