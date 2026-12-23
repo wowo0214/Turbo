@@ -138,8 +138,12 @@ class M2PVerticesTool extends Vertices {
     targetStub: boolean
     pair?: { index: number; axis: 'x' | 'y' }
   } | null = null
+  private hasOpenBatch = false
 
-  protected onHandleChange(args: { handle: Handle; e: Dom.MouseDownEvent }) {
+  protected override onHandleChange(args: {
+    handle: Handle
+    e: Dom.MouseDownEvent
+  }) {
     const { x, y } = this.getMouseEventArgs(args.e)
     const vertices = this.cellView.cell
       .getVertices()
@@ -159,7 +163,41 @@ class M2PVerticesTool extends Vertices {
         isPortStub(this.cellView.cell, 'target', vertices[vertices.length - 1]),
     }
     super.onHandleChange(args)
+    this.hasOpenBatch = true
     beginManualEdgeEdit(this.cellView.cell)
+  }
+
+  protected override stopBatch(vertexAdded: boolean) {
+    if (!this.hasOpenBatch) return
+    this.hasOpenBatch = false
+    if (this.graph.disposed || this.graph.model.disposed) return
+    this.cell.stopBatch(
+      'move-vertex',
+      { ui: true, toolId: this.cid },
+      this.graph.model,
+    )
+    if (vertexAdded) {
+      this.cell.stopBatch(
+        'add-vertex',
+        { ui: true, toolId: this.cid },
+        this.graph.model,
+      )
+    }
+  }
+
+  protected override onRemove() {
+    const start = this.dragStart
+    this.dragStart = null
+    if (start) {
+      if (!this.graph.disposed && !this.graph.view.disposed) {
+        this.graph.view.delegateEvents()
+      }
+      void finishManualEdgeEdit(this.cellView.cell, start.vertices, {
+        rerouteDependents: false,
+      })
+    }
+    this.stopBatch(false)
+    super.onRemove()
   }
 
   protected onHandleChanging({
@@ -262,8 +300,14 @@ class M2PVerticesTool extends Vertices {
         rerouteDependents: !start?.singleVertex,
       })
     } finally {
-      super.onHandleChanged(args)
-      this.render()
+      if (!this.graph.disposed && this.parent?.tools?.includes(this)) {
+        super.onHandleChanged(args)
+        this.render()
+      } else if (!this.graph.disposed && !this.graph.model.disposed) {
+        this.stopBatch(Boolean(this.eventData(args.e).vertexAdded))
+      } else {
+        this.hasOpenBatch = false
+      }
     }
   }
 }

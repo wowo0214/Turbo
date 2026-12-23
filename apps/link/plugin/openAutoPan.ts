@@ -30,24 +30,6 @@ export function openAutoPan(graph: Graph) {
     }
   }
 
-  // X6 的 cell:change:source 仅在 edge 终端 source 拖拽时触发
-  /**
-   * @description 记录正在拖拽 source 端点
-   */
-  function onChangeSource({ cell }: { cell: Edge }) {
-    draggingEndpoint = 'source'
-  }
-
-  // X6 的 cell:change:target 仅在 edge 终端 target 拖拽时触发
-  /**
-   * @description 记录正在拖拽 target 端点
-   */
-  function onChangeTarget({ cell }: { cell: Edge }) {
-    draggingEndpoint = 'target'
-  }
-
-  graph.on('cell:change:source', onChangeSource)
-  graph.on('cell:change:target', onChangeTarget)
   // 鼠标移动出浏览器窗口
   window.addEventListener(
     'pointermove',
@@ -104,12 +86,17 @@ export function openAutoPan(graph: Graph) {
 
     if ((autoPan.dx !== 0 || autoPan.dy !== 0) && autoPan.intervalId === null) {
       autoPan.intervalId = window.setInterval(() => {
-        const scroller = graph.getPlugin<Scroller>('scroller')
-        if (!scroller || !autoPan.edge) return
-        if (autoPan.edge.attr('line/stroke') !== RED) {
+        if (
+          graph.disposed ||
+          !autoPan.edge ||
+          !graph.hasCell(autoPan.edge) ||
+          autoPan.edge.attr('line/stroke') !== RED
+        ) {
           stop()
           return
         }
+        const scroller = graph.getPlugin<Scroller>('scroller')
+        if (!scroller) return
         const pos = scroller.getScrollbarPosition()
         scroller.setScrollbarPosition(
           pos.left + autoPan.dx,
@@ -141,8 +128,6 @@ export function openAutoPan(graph: Graph) {
    * @description 释放阶段：卸载 openAutoPan 监听与定时任务相关事件
    */
   return () => {
-    graph.off('cell:change:source', onChangeSource)
-    graph.off('cell:change:target', onChangeTarget)
     graph.off('edge:mousemove', onEdgeMouseMove)
     graph.off('edge:mouseup', stop)
     controller.abort()

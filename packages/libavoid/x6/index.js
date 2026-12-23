@@ -202,11 +202,20 @@ function routeEdges(graph, edges, options = {}) {
   enqueueEdgeRoutes(graph, state, edges, options)
   if (!state.pending.size) return state.promise ?? Promise.resolve()
   if (!state.promise) {
-    state.promise = drainRouteQueue(graph, state).finally(() => {
-      state.promise = null
-      // A listener may enqueue in a microtask after drain's last synchronous pass.
-      if (!state.disposed && state.pending.size) return routeEdges(graph, [])
-    })
+    let failed = false
+    state.promise = drainRouteQueue(graph, state)
+      .catch((error) => {
+        failed = true
+        state.pending.clear()
+        throw error
+      })
+      .finally(() => {
+        state.promise = null
+        // A listener may enqueue in a microtask after drain's last synchronous pass.
+        if (!failed && !state.disposed && state.pending.size) {
+          return routeEdges(graph, [])
+        }
+      })
   }
   return state.promise
 }

@@ -88,6 +88,13 @@ function startSimulation({
     let completed = false
     let ladderRunId: string | null = null
 
+    const fail = (error: Error) => {
+      if (completed) return
+      completed = true
+      reject(error)
+      socket.close()
+    }
+
     const finish = (results: SimulationResults) => {
       completed = true
       onResults(results)
@@ -138,12 +145,11 @@ function startSimulation({
         }
 
         if (type === 'error') {
-          const error = new Error(
-            messageText(message.error ?? message.message, '仿真失败'),
+          fail(
+            new Error(
+              messageText(message.error ?? message.message, '仿真失败'),
+            ),
           )
-          completed = true
-          reject(error)
-          socket.close()
           return
         }
 
@@ -158,9 +164,7 @@ function startSimulation({
             normalizeResults(message.results) ??
             normalizeResults(message)
           if (!results) {
-            completed = true
-            reject(new Error('仿真完成，但返回结果中没有 scopes 数据'))
-            socket.close()
+            fail(new Error('仿真完成，但返回结果中没有 scopes 数据'))
             return
           }
           finish(results)
@@ -188,13 +192,11 @@ function startSimulation({
     }
 
     socket.onerror = () => {
-      if (!completed) reject(new Error(`无法连接仿真服务：${simulationWsUrl}`))
+      fail(new Error(`无法连接仿真服务：${simulationWsUrl}`))
     }
 
     socket.onclose = () => {
-      if (!completed) {
-        reject(new Error('仿真连接在返回最终结果前关闭，请重试'))
-      }
+      fail(new Error('仿真连接在返回最终结果前关闭，请重试'))
     }
   })
 }
