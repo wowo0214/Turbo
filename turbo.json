@@ -7,7 +7,8 @@
     "QDRANT_URL",
     "QDRANT_COLLECTION",
     "DOCS_EMBEDDING_MODEL",
-    "DOCS_RERANK_MODEL"
+    "DOCS_RERANK_MODEL",
+    "DOCS_DECISION_MODEL"
   ],
   "tasks": {
     "build": {

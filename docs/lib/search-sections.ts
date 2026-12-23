@@ -1,4 +1,4 @@
-import { groupStructuredDataChunks, type DocChunk } from './doc-chunks';
+import { deriveScopeFromPath, groupStructuredDataChunks, type DocChunk } from './doc-chunks';
 import {
   createLexicalSearch,
   searchWithPipeline,
@@ -17,7 +17,7 @@ function getLexicalSearcher(): LexicalSearcher {
   for (const page of source.getPages()) {
     const structure = page.data.structuredData;
     if (!structure) continue;
-    const scope = page.slugs[0] ?? 'home';
+    const scope = deriveScopeFromPath(page.path);
     chunks.push(
       ...groupStructuredDataChunks(
         page.url,

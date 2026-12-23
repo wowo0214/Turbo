@@ -17,7 +17,9 @@ const handler = createMcpHandler(({ requestInfo }) => {
     async ({ query, limit }) => {
       const sections = (await searchSections(query, limit, true)).map(section => ({
         ...section,
-        url: new URL(section.url, requestInfo?.url).href,
+        url: requestInfo?.url
+          ? new URL(section.url, requestInfo.url).href
+          : section.url,
       }));
       return { content: [{ type: 'text', text: JSON.stringify(sections) }] };
     },

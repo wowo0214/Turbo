@@ -82,6 +82,14 @@ function parseFrontmatter(raw: string): { title?: string; body: string } {
   return { title, body };
 }
 
+export function deriveScopeFromPath(relPath: string): string {
+  const first = relPath.split(/[/\\]/)[0] ?? '';
+  const segment = first.replace(/\.(mdx|md)$/i, '');
+  return segment.startsWith('(') && segment.endsWith(')')
+    ? segment.slice(1, -1)
+    : segment || 'home';
+}
+
 function deriveRoute(relPath: string): {
   pageUrl: string;
   scope: string;
@@ -91,10 +99,7 @@ function deriveRoute(relPath: string): {
   const last = rawSegments[rawSegments.length - 1].replace(/\.(mdx|md)$/i, '');
   rawSegments[rawSegments.length - 1] = last;
 
-  const first = rawSegments[0] ?? '';
-  const scope = first.startsWith('(') && first.endsWith(')')
-    ? first.slice(1, -1)
-    : first;
+  const scope = deriveScopeFromPath(relPath);
 
   const routeSegments = rawSegments.filter(
     (seg) => !(seg.startsWith('(') && seg.endsWith(')')),
