@@ -3,7 +3,7 @@
 import { captchaPlugin, type CaptchaRenderProps } from "@better-auth-ui/react/plugins/captcha";
 import { useAuth } from "@better-auth-ui/react";
 import { Turnstile } from "@marsidev/react-turnstile";
-import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type PropsWithChildren, type ReactNode } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, type PropsWithChildren, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 
@@ -32,15 +32,44 @@ export const captchaRequiredFetchOptions = {
  */
 export function AuthCaptchaBoundary({ children }: PropsWithChildren) {
   const { plugins } = useAuth();
-  const [state, setState] = useState<ChallengeState>("idle");
-  const solved = useCallback(() => setState("solved"), []);
-  const finish = useCallback(() => setState("idle"), []);
+  const [challenge, setChallenge] = useState<{
+    status: ChallengeState;
+    id: number;
+    pendingChallenge: boolean;
+  }>({
+    status: "idle",
+    id: 0,
+    pendingChallenge: false,
+  });
+  const solved = useCallback(
+    () => setChallenge((c) => ({ ...c, status: "solved", pendingChallenge: false })),
+    [],
+  );
+  const finish = useCallback(
+    () =>
+      setChallenge((c) =>
+        c.pendingChallenge
+          ? { status: "required", id: c.id + 1, pendingChallenge: false }
+          : { ...c, status: "idle", pendingChallenge: false },
+      ),
+    [],
+  );
   const value = useMemo(() => ({ solved, finish }), [solved, finish]);
   const host = plugins.find((plugin) => plugin.captchaHost)?.captchaHost;
 
   useEffect(() => {
     if (!host) return;
-    const onRequired = () => setState((current) => (current === "idle" ? "required" : current));
+    const onRequired = () => {
+      setChallenge((c) => {
+        if (c.status === "idle") {
+          return { status: "required", id: c.id + 1, pendingChallenge: false };
+        }
+        if (c.status === "solved") {
+          return { ...c, pendingChallenge: true };
+        }
+        return c;
+      });
+    };
     window.addEventListener(CAPTCHA_REQUIRED_EVENT, onRequired);
     return () => window.removeEventListener(CAPTCHA_REQUIRED_EVENT, onRequired);
   }, [host]);
@@ -48,7 +77,7 @@ export function AuthCaptchaBoundary({ children }: PropsWithChildren) {
   return (
     <CaptchaScope.Provider value={value}>
       {children}
-      {state !== "idle" && host}
+      {challenge.status !== "idle" && <Fragment key={challenge.id}>{host}</Fragment>}
     </CaptchaScope.Provider>
   );
 }
