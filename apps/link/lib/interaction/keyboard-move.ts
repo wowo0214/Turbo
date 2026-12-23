@@ -23,6 +23,7 @@ function createKeyboardMoveHandler(graph: Graph) {
   function routeMovedEdges() {
     if (routingFrame !== undefined) cancelAnimationFrame(routingFrame)
     routingFrame = undefined
+    if (graph.disposed) return
     const edges = [...movingEdges].filter((edge) => graph.hasCell(edge))
     if (!edges.length) return
     if (routingReady) {
@@ -42,9 +43,11 @@ function createKeyboardMoveHandler(graph: Graph) {
     try {
       if (routingFrame !== undefined) routeMovedEdges()
     } finally {
-      finishEdgeRoutes(graph, [...movingEdges])
+      if (!graph.disposed) {
+        finishEdgeRoutes(graph, [...movingEdges])
+        graph.stopBatch('move')
+      }
       movingEdges.clear()
-      graph.stopBatch('move')
     }
   }
 
@@ -74,7 +77,7 @@ function createKeyboardMoveHandler(graph: Graph) {
         prepareRouting = ensureRoutingReady()
           .then(() => {
             routingReady = true
-            if (movingEdges.size) scheduleRouting()
+            if (!graph.disposed && movingEdges.size) scheduleRouting()
           })
           .catch((error: unknown) => {
             prepareRouting = undefined
@@ -89,6 +92,11 @@ function createKeyboardMoveHandler(graph: Graph) {
   function dispose() {
     finishAfterIdle.cancel()
     if (routingFrame !== undefined) cancelAnimationFrame(routingFrame)
+    routingFrame = undefined
+    if (activeKeyboardMoves.has(graph) && !graph.disposed) {
+      finishEdgeRoutes(graph, [...movingEdges])
+      graph.stopBatch('move')
+    }
     movingEdges.clear()
     activeKeyboardMoves.delete(graph)
   }

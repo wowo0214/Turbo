@@ -1,5 +1,11 @@
 import { App as AntdApp, ConfigProvider } from 'antd'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import intl from 'react-intl-universal'
 import enUS from '@/assets/i18n/en-US.json'
 import zhCN from '@/assets/i18n/zh-CN.json'
@@ -11,15 +17,15 @@ import { useScrollListener } from '@/hooks/useScrollListener'
 import {
   resolveOrthogonalBranches,
   withResolvedBranchSources,
-} from '@/lib/graph/orthogonal-branch'
+} from '@/lib/graph/routing/orthogonal-branch'
 import { createAndSetupGraph } from '@/lib/graph/setup'
-import { loadEntryGraphModel } from '@/lib/graph/subsystem'
+import { createSubsystemService } from '@/lib/services/subsystemService'
 import { registerModelState } from '@/lib/mcp/model-state'
 import {
   leaveActiveModelDraft,
   removeModelAutosave,
-} from '@/lib/model-autosave'
-import { useNcslabContextStore } from '@/lib/ncslab-context'
+} from '@/lib/model/autosave'
+import { useNcslabContextStore } from '@/store/ncslabContextStore'
 import { useGraphStore } from '@/store/graphStore'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
@@ -31,7 +37,7 @@ import { ScopeWindow } from './solver/ScopeWindow'
 import { StencilLayout } from './stencil/StencilLayout'
 import { WorkspaceLoadingBoundary } from './WorkspaceLoadingBoundary'
 import type { BlockResources } from '@/lib/client/blocks'
-import type { ModelAutosaveInfo } from '@/lib/model-autosave'
+import type { ModelAutosaveInfo } from '@/lib/model/autosave'
 import type {
   EntryGraphModel,
   InterpreterConfig,
@@ -126,7 +132,7 @@ function DiagramWorkspace({
     const graph = useGraphStore.getState().graph
     if (!graph) return
 
-    loadEntryGraphModel(
+    createSubsystemService().loadEntryGraphModel(
       {
         ...displayedModel,
         catalogVersion: displayedModel.catalogVersion ?? blockResources.version,
@@ -176,9 +182,10 @@ function DiagramWorkspace({
     revision: choice === 'autosave' ? recovery?.baseRevision : lastUpdate,
     observedDraft: choice === 'autosave' ? (recovery ?? undefined) : undefined,
   })
+  const notifyReady = useEffectEvent(onReady)
   useEffect(() => {
-    if (workspaceStage === 'ready') onReady()
-  }, [onReady, workspaceStage])
+    if (workspaceStage === 'ready') notifyReady()
+  }, [workspaceStage])
   useEffect(() => {
     const graph = useGraphStore.getState().graph
     if (visible && workspaceStage === 'ready' && !recoveryPending && graph)

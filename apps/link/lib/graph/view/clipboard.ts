@@ -1,9 +1,8 @@
 import { Model, Point, StringExt } from '@antv/x6'
 import { PASTE_OFFSET } from '@/assets/constant'
 import { syncEdgeAppearance } from '@/assets/x6Model'
-import { removeCellsWithSubGraphHistory } from '@/lib/graph/cell-removal'
+import { createCommonService } from '@/lib/services/commonService'
 import { pasteTarget, setIsSelectionByKey, setPasteTarget } from '@/store/flags'
-import { useGraphStore } from '@/store/graphStore'
 import {
   captureSubGraphHistory,
   cloneSubGraphJson,
@@ -22,6 +21,7 @@ import type {
 } from '@antv/x6'
 
 // 剪贴板行为只依赖显式传入的 Graph，供快捷键和右键菜单共同复用。
+const commonService = createCommonService()
 
 const CLIPBOARD_SUBSYSTEM = 'clipboardSubsystem'
 
@@ -205,7 +205,7 @@ function cutCells(graph: Graph, cells: Cell[]) {
   copyCells(graph, cells)
   graph.startBatch('cut')
   try {
-    removeCellsWithSubGraphHistory(graph, cells)
+    commonService.removeCellsWithSubGraphHistory(graph, cells)
   } finally {
     graph.stopBatch('cut')
   }
@@ -277,25 +277,23 @@ function pasteAndSelect(graph: Graph, contextTarget?: PointLike) {
 }
 
 // ── 粘贴坐标 ───────────────────────────────────────────────────────────
-function createPasteTargetHandlers() {
+function createPasteTargetHandlers(graph: Graph) {
+  function removeBoundaries() {
+    if (graph.disposed) return
+    graph.getNodes().forEach((n) => n.removeTool('boundary', { undo: false }))
+  }
   function blankClickHandler({ x, y }: EventArgs['blank:click']) {
     // 空白处点击，修改粘贴目标位置
     setPasteTarget(x, y)
     setIsSelectionByKey(false)
-    useGraphStore
-      .getState()
-      .graph.getNodes()
-      .forEach((n) => n.removeTool('boundary', { undo: false }))
+    removeBoundaries()
   }
   function cellClickHandler({ cell }: EventArgs['cell:click']) {
     // cell点击，修改粘贴目标位置
     const { x, y } = cell.getBBox().getCenter()
     setPasteTarget(x, y)
     setIsSelectionByKey(false)
-    useGraphStore
-      .getState()
-      .graph.getNodes()
-      .forEach((n) => n.removeTool('boundary', { undo: false }))
+    removeBoundaries()
   }
   return { blankClickHandler, cellClickHandler }
 }

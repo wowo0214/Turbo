@@ -1,5 +1,5 @@
 import { Button } from 'antd'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useCanvasActions } from '@/hooks/useCanvasActions'
 import LadderBlockEditorHost from '@/lib/ladder/LadderBlockEditorHost'
 import { useSubGraphStore } from '@/store/subGraphStore'
@@ -42,6 +42,16 @@ function DiagramCanvas({
   const [solverConfigOpen, setSolverConfigOpen] = useState(false)
   const hideAutomaticModuleNames = useSubGraphStore(
     (state) => state.hideAutomaticModuleNames,
+  )
+
+  useEffect(
+    () =>
+      useSubGraphStore.subscribe((state, prevState) => {
+        if (state.currentGraphId !== prevState.currentGraphId) {
+          setSolverConfigOpen(false)
+        }
+      }),
+    [],
   )
   const actions = useCanvasActions()
   const paperContainer = (

@@ -11,15 +11,15 @@ import {
 } from 'libavoid-js/x6'
 import { RED, SNAP_RADIUS } from '@/assets/constant'
 import { previewLinkAttrs } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/common'
+import { createCommonService } from '@/lib/services/commonService'
 import {
   edgeInsertionPreviews,
   INSERT_PREVIEW,
-} from '@/lib/graph/committed-graph'
+} from '@/lib/graph/edge/committed-graph'
 import {
   connectNearbyPreviewPorts,
   isConnectionValid,
-} from '@/lib/graph/connection'
+} from '@/lib/graph/edge/connection'
 import type { EdgeStyleData } from '@/assets/x6Model'
 import type { Edge, EdgeView, EventArgs, Graph, Node } from '@antv/x6'
 /**

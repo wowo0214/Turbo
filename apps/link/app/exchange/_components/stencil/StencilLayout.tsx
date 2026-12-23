@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { createStencilService } from '@/lib/stencil'
 import { useGraphStore } from '@/store/graphStore'
 import type { BlockResources } from '@/lib/client/blocks'
-import type { TextMatchOptions } from '@/lib/common'
+import type { TextMatchOptions } from '@/lib/services/commonService'
 import './StencilPanel.css'
 
 // type ----------------------------------------------------

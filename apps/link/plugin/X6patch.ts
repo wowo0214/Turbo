@@ -18,23 +18,23 @@ import {
   finishEdgeRoutes,
 } from 'libavoid-js/x6'
 import { syncEdgeAppearance } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/common'
-import { syncCanvasNodeLabelFont } from '@/lib/graph/canvas-font'
-import { connectNearbyPreviewPorts } from '@/lib/graph/connection'
+import { createCommonService } from '@/lib/services/commonService'
+import { syncCanvasNodeLabelFont } from '@/lib/graph/view/canvas-font'
+import { connectNearbyPreviewPorts } from '@/lib/graph/edge/connection'
 import {
   findModuleLabel,
   syncModuleContentLayout,
   syncModuleLabel,
   withModuleContentMarkup,
-} from '@/lib/graph/module-content'
-import { flushGraphRendering } from '@/lib/graph/rendering'
+} from '@/lib/graph/view/module-content'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
 import {
   commitSelectionRoutePreview,
   createSelectionRoutePreview,
   getSelectionRouteAnchor,
   getSelectionRouteVertices,
   updateSelectionRoutePreview,
-} from '@/lib/graph/selection-route-preview'
+} from '@/lib/graph/routing/selection-route-preview'
 import type {
   Cell,
   Edge,

@@ -3,14 +3,14 @@ import { message } from 'antd'
 import { debounce } from 'lodash-es'
 import { shallow } from 'zustand/shallow'
 import { MIN_RESIZABLE_WIDTH, STENCIL_GROUP_PADDING } from '@/assets/constant'
-import { createCommonService } from '@/lib/common'
-import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
+import { createCommonService } from '@/lib/services/commonService'
+import { blockParameterErrors } from '@/lib/graph/params/block-parameter-rules'
 import {
   clearEdgeInsertionPreview,
   updateEdgeInsertionPreview,
-} from '@/lib/graph/edge-insertion'
-import { assignUniqueIOLabel } from '@/lib/graph/subsystem'
-import { createInteractiveService } from '@/lib/interaction/interactive'
+} from '@/lib/graph/edge/edge-insertion'
+import { createSubsystemService } from '@/lib/services/subsystemService'
+import { createInteractiveService } from '@/lib/services/interactiveService'
 import { createLadderNode } from '@/lib/ladder/blockNode'
 import {
   createStencilLayoutService,
@@ -19,7 +19,7 @@ import {
 import { useConfigStore } from '@/store/configStore'
 import { useGraphStore } from '@/store/graphStore'
 import type { BlockResources } from '@/lib/client/blocks'
-import type { TextMatchOptions } from '@/lib/common'
+import type { TextMatchOptions } from '@/lib/services/commonService'
 import type { Block, BlockData } from '@/lib/schemas/stencil'
 import type { Node } from '@antv/x6'
 
@@ -386,7 +386,7 @@ function createStencilService() {
         const res = draggingNode.clone()
         // 恢复拖拽时清空的 label
         res.attr('label/text', layoutService.getOriginalLabel(sourceNode))
-        assignUniqueIOLabel(targetGraph, res)
+        createSubsystemService().assignUniqueIOLabel(targetGraph, res)
         return res
       },
     })

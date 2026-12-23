@@ -2,7 +2,7 @@ import {
   deleteDiagramModel,
   readDiagramModel,
   updateDiagramModel,
-} from '@/lib/diagram-models/server'
+} from '@/lib/model/server'
 import { updateModelSchema } from '@/lib/schemas/graph-model'
 import { R } from '@repo/contract-http'
 import { modelIdSchema, withDiagramModelRequest } from '../request'

@@ -1,5 +1,5 @@
 import { isEqual } from 'lodash-es'
-import { flushGraphRendering } from '@/lib/graph/rendering'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
 import type { SubGraphMap } from '@/lib/schemas/graph-model'
 import type { Edge, EdgeView, Graph, PointLike } from '@antv/x6'
 

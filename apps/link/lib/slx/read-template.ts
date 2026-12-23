@@ -1,5 +1,5 @@
 import { fetchBlockResources } from '@/lib/client/blocks'
-import { packLinkModel } from '@/lib/client/link-file'
+import { packLinkModel } from '@/lib/model/file'
 import { useConfigStore } from '@/store/configStore'
 import { DEFAULT_INTERPRETER_CONFIG } from '@/store/interpreterStore'
 import { buildSlxModel } from './build-model'
@@ -24,7 +24,7 @@ export async function readSlxTemplate(file: File) {
     )
   }
   const model = await packLinkModel({
-    graphModel: { ...graphModel, catalogVersion: resources.version },
+    graphModel,
     config: { ...DEFAULT_INTERPRETER_CONFIG, ...slx.solver },
   })
   const warning =

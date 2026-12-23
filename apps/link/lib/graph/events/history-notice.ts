@@ -1,10 +1,12 @@
 import { isEqual } from 'lodash-es'
-import { UPDATE_BLOCK_PARAMS } from '@/lib/graph/block-param'
+import { UPDATE_BLOCK_PARAMS } from '@/lib/graph/params/block-param'
 import {
-  getSubsystemImageChange,
+  createSubsystemService,
   MERGE_SUBSYSTEM_ACTION,
   UNMERGE_SUBSYSTEM_ACTION,
-} from '@/lib/graph/subsystem'
+} from '@/lib/services/subsystemService'
+
+const { getSubsystemImageChange } = createSubsystemService()
 import { NODE_REMOVAL_DETACH_OPTION } from '@/plugin/X6patch'
 import type { HistoryNoticeRow } from '@/store/historyParamNoticeStore'
 import type {

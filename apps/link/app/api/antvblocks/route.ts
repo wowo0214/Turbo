@@ -1,4 +1,4 @@
-import { readLocalBlockCatalog } from '@/lib/block-catalog/server'
+import { readLocalBlockCatalog } from '@/lib/catalog/server'
 import { R } from '@repo/contract-http'
 
 export async function GET(request: Request) {

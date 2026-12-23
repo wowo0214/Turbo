@@ -4,7 +4,7 @@ import {
   getPortRouteGeometry,
   routeSelectionSpans,
 } from 'libavoid-js/x6'
-import { flushGraphRendering } from '@/lib/graph/rendering'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
 import { routeSelectionBridge } from './selection-route-bridge'
 import { splitSelectionRoute } from './selection-route-sections'
 import type {

@@ -1,16 +1,16 @@
 import { App as AntdApp } from 'antd'
 import { useEffect, useEffectEvent } from 'react'
-import { captureCommittedGraph } from '@/lib/graph/committed-graph'
+import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
 import {
   LOCAL_DRAFT_DELAY_MS,
   startModelDraftSession,
-} from '@/lib/model-autosave'
-import { useNcslabContextStore } from '@/lib/ncslab-context'
+} from '@/lib/model/autosave'
+import { useNcslabContextStore } from '@/store/ncslabContextStore'
 import { useConfigStore } from '@/store/configStore'
 import { useGraphStore } from '@/store/graphStore'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
-import type { ModelAutosaveInfo } from '@/lib/model-autosave'
+import type { ModelAutosaveInfo } from '@/lib/model/autosave'
 
 export function useModelAutosave({
   active,

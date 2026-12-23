@@ -2,23 +2,23 @@ import { Dom } from '@antv/x6'
 import { routeEdge, routeNodeEdges } from 'libavoid-js/x6'
 import { RED, RIGHT_DRAG_COPY_THRESHOLD } from '@/assets/constant'
 import { previewLinkAttrs } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/common'
+import { createCommonService } from '@/lib/services/commonService'
 import {
   addCopiedCells,
   cloneSelectedCells,
   getCellsToCopy,
-} from '@/lib/graph/clipboard'
+} from '@/lib/graph/view/clipboard'
 import {
   connectAvailablePorts,
   connectNearbyPreviewPorts,
-} from '@/lib/graph/connection'
+} from '@/lib/graph/edge/connection'
 import {
   clearEdgeInsertionPreview,
   commitEdgeInsertion,
   updateEdgeInsertionPreview,
-} from '@/lib/graph/edge-insertion'
-import { restoreBranchJoins } from '@/lib/graph/orthogonal-branch'
-import { flushGraphRendering } from '@/lib/graph/rendering'
+} from '@/lib/graph/edge/edge-insertion'
+import { restoreBranchJoins } from '@/lib/graph/routing/orthogonal-branch'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
 import { setHoverEdgeToolsVisible } from '@/plugin/edgeToolVisibility'
 import {
   finishInterruptedEdgeMouseDrag,
@@ -234,13 +234,18 @@ function createMouseGestureHandlers(graph: Graph) {
   function closeEdgeBatch(state: EdgeBranchGesture) {
     if (!state.batchStarted) return
     state.batchStarted = false
-    graph.stopBatch('add-edge')
+    if (!graph.disposed) graph.stopBatch('add-edge')
   }
 
   async function finishEdgeBranch(state: EdgeBranchGesture) {
     try {
       const edge = state.temporaryView?.cell
-      if (edge && graph.hasCell(edge) && edge.getTargetCell()?.isNode()) {
+      if (
+        !graph.disposed &&
+        edge &&
+        graph.hasCell(edge) &&
+        edge.getTargetCell()?.isNode()
+      ) {
         await routeEdge(edge, { reason: 'connect' })
       }
     } finally {
@@ -348,6 +353,7 @@ function createMouseGestureHandlers(graph: Graph) {
       if (preview.frame === null) {
         preview.frame = window.requestAnimationFrame(() => {
           preview.frame = null
+          if (graph.disposed) return
           const { dx, dy } = getCopyOffset(state, preview.pointer)
           preview.element.setAttribute('transform', `translate(${dx}, ${dy})`)
         })
@@ -373,6 +379,7 @@ function createMouseGestureHandlers(graph: Graph) {
       if (state.insertionNode) {
         moveCellCopy(state, e)
         const committed = await commitEdgeInsertion(graph, state.insertionNode)
+        if (graph.disposed || !graph.hasCell(state.insertionNode)) return
         connectNearbyPreviewPorts(graph, state.insertionNode)
         if (!committed) await routeNodeEdges(graph, [state.insertionNode])
       } else if (state.preview) {
@@ -428,7 +435,7 @@ function createMouseGestureHandlers(graph: Graph) {
   function closeCopyBatch(state: CellCopyGesture) {
     if (!state.batchStarted) return
     state.batchStarted = false
-    graph.stopBatch('copy-cell')
+    if (!graph.disposed) graph.stopBatch('copy-cell')
   }
 
   // ── 原生右键菜单 ─────────────────────────────────────────────────────────

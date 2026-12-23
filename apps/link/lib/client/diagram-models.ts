@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { useNcslabContextStore } from '@/lib/ncslab-context'
+import { useNcslabContextStore } from '@/store/ncslabContextStore'
 import {
   diagramModelDetailSchema,
   diagramModelListSchema,

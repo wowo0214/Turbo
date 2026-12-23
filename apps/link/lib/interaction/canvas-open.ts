@@ -1,8 +1,8 @@
 import { GUARD_BLOCK_TYPES } from '@/hof/withNodeGuard'
-import { MODULE_LABEL_CLASS } from '@/lib/graph/module-content'
+import { MODULE_LABEL_CLASS } from '@/lib/graph/view/module-content'
 import { editAnnotationNode } from '@/lib/interaction/annotation'
 import { selectImageForNode } from '@/lib/interaction/image-node'
-import { createInteractiveService } from '@/lib/interaction/interactive'
+import { createInteractiveService } from '@/lib/services/interactiveService'
 import type { EventArgs, Graph } from '@antv/x6'
 
 const interactiveService = createInteractiveService()

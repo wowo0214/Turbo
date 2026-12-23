@@ -23,11 +23,15 @@ function HistoryParamNotice() {
   const enabled = useConfigStore((state) => state.historyNoticeEnabled)
   const storedNotice = useHistoryParamNoticeStore((state) => state.notice)
   const clearNotice = useHistoryParamNoticeStore((state) => state.clearNotice)
+  const containerRef = useRef<HTMLDivElement>(null)
   const hoveredRef = useRef(false)
   const elapsedRef = useRef(false)
 
   useEffect(() => {
-    if (!storedNotice) return
+    if (!storedNotice) {
+      hoveredRef.current = false
+      return
+    }
     if (!enabled) {
       hoveredRef.current = false
       clearNotice(storedNotice.revision)
@@ -36,7 +40,9 @@ function HistoryParamNotice() {
     elapsedRef.current = false
     const timer = window.setTimeout(() => {
       elapsedRef.current = true
-      if (!hoveredRef.current) clearNotice(storedNotice.revision)
+      const hovered = Boolean(containerRef.current?.matches(':hover'))
+      hoveredRef.current = hovered
+      if (!hovered) clearNotice(storedNotice.revision)
     }, NOTICE_DURATION)
     return () => window.clearTimeout(timer)
   }, [clearNotice, enabled, storedNotice])
@@ -47,6 +53,7 @@ function HistoryParamNotice() {
 
   return (
     <div
+      ref={containerRef}
       role="status"
       aria-live="polite"
       aria-atomic="true"

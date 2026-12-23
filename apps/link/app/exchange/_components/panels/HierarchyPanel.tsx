@@ -6,7 +6,7 @@ import {
 import { Splitter, Tree } from 'antd'
 import { useState } from 'react'
 import { useShallow } from 'zustand/shallow'
-import { focusCellInSubGraph } from '@/lib/graph/graph-navigation'
+import { focusCellInSubGraph } from '@/lib/graph/view/navigation'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import { useSubSystemTabStore } from '@/store/subSystemTabStore'
 import type { GraphJSON, SubGraphMap } from '@/lib/schemas/graph-model'

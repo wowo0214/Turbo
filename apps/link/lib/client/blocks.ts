@@ -1,4 +1,4 @@
-import { createBlockMetadata } from '@/lib/block-catalog/metadata'
+import { createBlockMetadata } from '@/lib/catalog/metadata'
 import { blockCatalogSchema, blockLibrariesSchema } from '@/lib/schemas/stencil'
 import type { Block, BlockCatalog, BlockLibrary } from '@/lib/schemas/stencil'
 

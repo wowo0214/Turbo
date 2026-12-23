@@ -4,14 +4,14 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { fetchBlockResources, type BlockResources } from '@/lib/client/blocks'
 import { getDiagramModel } from '@/lib/client/diagram-models'
 import { LinkThemeProvider } from '@/lib/interaction/antd-theme'
-import { getModelRecovery, pendingModelSave } from '@/lib/model-autosave'
-import { endModelEditorSession } from '@/lib/model-editor-session'
+import { getModelRecovery, pendingModelSave } from '@/lib/model/autosave'
+import { endModelEditorSession } from '@/lib/model/session'
 import {
   startNcslabContextBridge,
   useNcslabContextStore,
-} from '@/lib/ncslab-context'
+} from '@/store/ncslabContextStore'
 import ExchangeDiagram from './exchange-diagram'
-import type { ModelAutosaveInfo } from '@/lib/model-autosave'
+import type { ModelAutosaveInfo } from '@/lib/model/autosave'
 import type { DiagramModelDetail } from '@/lib/schemas/graph-model'
 import './ExchangeWorkspace.css'
 

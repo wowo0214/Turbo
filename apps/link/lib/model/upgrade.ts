@@ -1,4 +1,4 @@
-import { enumParameterError } from '@/lib/graph/block-parameter-rules'
+import { enumParameterError } from '@/lib/graph/params/block-parameter-rules'
 import type { EntryGraphModel } from '@/lib/schemas/graph-model'
 import type { BlockCatalog } from '@/lib/schemas/stencil'
 

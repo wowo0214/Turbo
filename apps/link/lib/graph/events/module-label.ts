@@ -1,17 +1,19 @@
 import { message } from 'antd'
 import { isRoutingReplay } from 'libavoid-js/x6'
-import { createCommonService } from '@/lib/common'
-import { captureCommittedGraph } from '@/lib/graph/committed-graph'
-import { findModuleLabel } from '@/lib/graph/module-content'
+import { createCommonService } from '@/lib/services/commonService'
+import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
+import { findModuleLabel } from '@/lib/graph/view/module-content'
 import {
   canSetModuleLabelVisibility,
   getModuleLabelVisibility,
-} from '@/lib/graph/module-label-visibility'
-import { assignUniqueIOLabel, isIONode } from '@/lib/graph/subsystem'
+} from '@/lib/graph/view/module-label-visibility'
+import { createSubsystemService } from '@/lib/services/subsystemService'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import type { CellView, EventArgs, Graph, History, Node } from '@antv/x6'
 
 const commonService = createCommonService()
+const { isIONode } = commonService
+const { assignUniqueIOLabel } = createSubsystemService()
 
 // ── Label 唯一性（node:added 自动递增，IO 改名重复时恢复）───────────────
 function createModuleLabelHandlers(graph: Graph) {

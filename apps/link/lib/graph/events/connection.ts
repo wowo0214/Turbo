@@ -6,7 +6,7 @@ import {
   routeEdge,
 } from 'libavoid-js/x6'
 import { syncEdgeAppearance } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/common'
+import { createCommonService } from '@/lib/services/commonService'
 import {
   isDraggingEdgeArrowhead,
   isReverseSourceDragEdge,
@@ -84,7 +84,8 @@ function createEdgeConnectionHandlers(graph: Graph) {
     cell,
     options,
   }: EventArgs['cell:change:target']) {
-    if (options.selection || isRoutingReplay(graph)) return
+    if (options.routingWrite || options.selection || isRoutingReplay(graph))
+      return
     if (!cell.isEdge()) return
     if (cell.getData()?.edgeInsertionPreview === true) return
     syncEdgeAppearance(cell)

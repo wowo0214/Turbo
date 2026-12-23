@@ -1,5 +1,5 @@
 import { finishKeyboardMove } from '@/lib/interaction/keyboard-move'
-import { leaveActiveModelDraft } from '@/lib/model-autosave'
+import { leaveActiveModelDraft } from '@/lib/model/autosave'
 import { useBottomPanelStore } from '@/store/bottomPanelStore'
 import { resetCanvasInteraction } from '@/store/flags'
 import { resetFloatingWindows } from '@/store/floatingWindowStore'

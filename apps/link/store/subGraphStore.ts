@@ -7,7 +7,7 @@ import {
   maskArrowAttrs,
   MASK_SELECTOR,
 } from '@/assets/x6Model'
-import { captureCommittedGraph } from '@/lib/graph/committed-graph'
+import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
 import { validateLadderModel, withLadderCapabilities } from '@/lib/ladder/block'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import type {

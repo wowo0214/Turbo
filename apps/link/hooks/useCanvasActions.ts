@@ -1,6 +1,6 @@
 import { App } from 'antd'
 import { useEffect, useEffectEvent, useState } from 'react'
-import { connectAvailablePorts } from '@/lib/graph/connection'
+import { connectAvailablePorts } from '@/lib/graph/edge/connection'
 import {
   cancelAnnotationPlacement,
   startAnnotationPlacement,

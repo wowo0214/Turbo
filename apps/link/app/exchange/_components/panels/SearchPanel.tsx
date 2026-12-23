@@ -1,7 +1,7 @@
 import { Button, Input, Select } from 'antd'
 import { useEffect, useRef, useState } from 'react'
 import { useShallow } from 'zustand/shallow'
-import { focusCellInSubGraph } from '@/lib/graph/graph-navigation'
+import { focusCellInSubGraph } from '@/lib/graph/view/navigation'
 import { isComposingKey } from '@/lib/interaction/input-events'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import type { GraphJSON, SubGraphMap } from '@/lib/schemas/graph-model'

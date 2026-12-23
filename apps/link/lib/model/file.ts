@@ -1,14 +1,14 @@
-import { createBlockTemplate } from '@/lib/block-catalog/metadata'
+import { createBlockTemplate } from '@/lib/catalog/metadata'
 import {
   compactModel,
   expandModel,
   TEMPLATE_MODEL_TYPE,
   templateModelHeader,
-} from '@/lib/model-file/template-model'
+} from './template-model'
 import { modelContentSchema } from '@/lib/schemas/graph-model'
 import { linkThemeSchema } from '@/lib/schemas/link-theme'
 import { useConfigStore } from '@/store/configStore'
-import { loadBlockCatalog } from './blocks'
+import { loadBlockCatalog } from '@/lib/client/blocks'
 import type { ModelContent } from '@/lib/schemas/graph-model'
 
 const THEME_VERSION = 1

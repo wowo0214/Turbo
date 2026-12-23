@@ -1,13 +1,14 @@
 import {
-  routeNodeEdges,
   captureNodeRoutes,
+  ensureRoutingReady,
   finishNodeRoutes,
+  isRoutingReplay,
+  routeNodeEdges,
 } from 'libavoid-js/x6'
-import { isRoutingReplay } from 'libavoid-js/x6'
 import { isEqual } from 'lodash-es'
 import { getCatalogBlock } from '@/lib/client/blocks'
-import { blockParameterErrors } from '@/lib/graph/block-parameter-rules'
-import { resizeBlockByParamValues } from './resize'
+import { blockParameterErrors } from '@/lib/graph/params/block-parameter-rules'
+import { resizeBlockByParamValues } from '@/lib/graph/view/resize'
 import type { BlockData } from '@/lib/schemas/stencil'
 import type { EventArgs, Graph, Node } from '@antv/x6'
 
@@ -93,6 +94,8 @@ export async function updateBlockParameters(
     nextParamValues,
   )
   if (errors.length) throw new Error(errors.join('；'))
+  await ensureRoutingReady()
+  if (graph.disposed || graph.getCellById(node.id) !== node) return
   const beforeRouteSignature = getNodeRouteSignature(node)
   graph.startBatch(UPDATE_BLOCK_PARAMS)
   captureNodeRoutes(graph, [node])
@@ -105,7 +108,9 @@ export async function updateBlockParameters(
       await routeNodeEdges(graph, [node], { reason: 'ports' })
     }
   } finally {
-    finishNodeRoutes(graph, [node])
-    graph.stopBatch(UPDATE_BLOCK_PARAMS)
+    if (!graph.disposed) {
+      finishNodeRoutes(graph, [node])
+      graph.stopBatch(UPDATE_BLOCK_PARAMS)
+    }
   }
 }

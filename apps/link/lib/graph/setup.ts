@@ -19,14 +19,14 @@ import {
   WHEEL_ZOOM_LEVELS,
 } from '@/assets/constant'
 import { getEdgeAppearanceAttrs } from '@/assets/x6Model'
-import { registerCanvasFontTheme } from '@/lib/graph/canvas-font'
-import { isConnectionValid } from '@/lib/graph/connection'
-import { GraphHistory } from '@/lib/graph/history-events'
-import { renderPortHitArea } from '@/lib/graph/port-hit-area'
-import { mergeToSubsystem } from '@/lib/graph/subsystem'
-import { getNodeResizeMinimum } from '@/lib/graph/transform'
+import { registerCanvasFontTheme } from '@/lib/graph/view/canvas-font'
+import { isConnectionValid } from '@/lib/graph/edge/connection'
+import { GraphHistory } from '@/lib/graph/events/history'
+import { renderPortHitArea } from '@/lib/graph/edge/port-hit-area'
+import { createSubsystemService } from '@/lib/services/subsystemService'
+import { getNodeResizeMinimum } from '@/lib/graph/view/transform'
 import { registerKeyboard } from '@/lib/interaction/keyboard'
-import { createSettingService } from '@/lib/setting'
+import { createSettingService } from '@/lib/services/settingService'
 import { registerEdgeEditTool } from '@/plugin/EdgeEditTool'
 import { registerEdgePixelSnap } from '@/plugin/edgePixelSnap'
 import { registerM2PVerticesTool } from '@/plugin/m2pVerticesTool'
@@ -338,7 +338,7 @@ function registerPlugins(graph: GraphType) {
       btn.addEventListener('click', async (e) => {
         e.stopPropagation()
         const cells = graph.getSelectedCells()
-        await mergeToSubsystem(cells, graph)
+        await createSubsystemService().mergeToSubsystem(cells, graph)
       })
       return ''
     },

@@ -180,17 +180,11 @@ export async function buildPid18(
         throw new Error('节点校验失败：' + spec.ref)
     }
     const edges = new Map(state.edges.map((e) => [e.id, e]))
+    const seenSources = new Set()
     let branches = 0
     for (const [index, wire] of connections.entries()) {
       const edge = edges.get(receipt.edges[index])
-      let src = edge?.source
-      if (edges.has(src?.cell)) branches++
-      const visited = new Set()
-      while (src && edges.has(src.cell)) {
-        if (visited.has(src.cell)) throw new Error('分支引用成环')
-        visited.add(src.cell)
-        src = edges.get(src.cell).source
-      }
+      const src = edge?.source
       if (
         src?.cell !== receipt.nodes[wire.from.node] ||
         src.port !== wire.from.port ||
@@ -198,6 +192,9 @@ export async function buildPid18(
         edge.target.port !== wire.to.port
       )
         throw new Error('端口连线校验失败：' + index)
+      const sourceKey = `${src.cell}:${src.port}`
+      if (seenSources.has(sourceKey)) branches++
+      else seenSources.add(sourceKey)
     }
     return {
       nodes: nodes.length,

@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist, subscribeWithSelector } from 'zustand/middleware'
 import { MODULE_LABEL_GAP, STENCIL_LABEL_FONT_SIZE } from '@/assets/constant'
-import type { ArrangeMethod } from '@/lib/graph/auto-arrange'
+import type { ArrangeMethod } from '@/lib/graph/layout/auto-arrange'
 import type { CanvasFontDefaults, LinkTheme } from '@/lib/schemas/link-theme'
 
 // type ----------------------------------------------------

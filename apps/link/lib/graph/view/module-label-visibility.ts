@@ -1,4 +1,4 @@
-import { captureCommittedGraph } from '@/lib/graph/committed-graph'
+import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import type { Node } from '@antv/x6'
 

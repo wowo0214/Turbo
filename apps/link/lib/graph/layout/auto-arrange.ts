@@ -3,8 +3,8 @@ import {
   getRoutingSession,
   routeEdgesImmediately,
 } from 'libavoid-js/x6'
-import { restoreBranchJoins } from '@/lib/graph/orthogonal-branch'
-import { flushGraphRendering } from '@/lib/graph/rendering'
+import { restoreBranchJoins } from '@/lib/graph/routing/orthogonal-branch'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
 import { useSubGraphStore } from '@/store/subGraphStore'
 import { animateAutoArrange } from './auto-arrange-animation'
 import { planAutoArrange, type ArrangeMethod } from './auto-arrange-layout'
@@ -15,13 +15,15 @@ const arranging = new WeakSet<Graph>()
 async function arrangeGraph(
   graph: Graph,
   method: ArrangeMethod,
-  { animate = true } = {},
+  { animate = true, trackActiveLayer = true } = {},
 ) {
   if (graph.disposed || arranging.has(graph)) return false
   const nodes = graph.getNodes()
   if (!nodes.length) return false
   const edges = graph.getEdges()
-  const layerId = useSubGraphStore.getState().currentGraphId
+  const layerId = trackActiveLayer
+    ? useSubGraphStore.getState().currentGraphId
+    : null
   const routing = getRoutingSession(graph)
   const revision = routing.revision
 
@@ -35,7 +37,8 @@ async function arrangeGraph(
     if (
       graph.disposed ||
       routing.revision !== revision ||
-      layerId !== useSubGraphStore.getState().currentGraphId ||
+      (trackActiveLayer &&
+        layerId !== useSubGraphStore.getState().currentGraphId) ||
       graph.getCellCount() !== nodes.length + edges.length ||
       graph.model.hasActiveBatch()
     )
@@ -68,7 +71,8 @@ async function arrangeGraph(
     return (
       animationCompleted &&
       !graph.disposed &&
-      layerId === useSubGraphStore.getState().currentGraphId
+      (!trackActiveLayer ||
+        layerId === useSubGraphStore.getState().currentGraphId)
     )
   } finally {
     arranging.delete(graph)

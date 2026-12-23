@@ -13,7 +13,7 @@ interface ConfigurableSelection {
   selectionImpl?: ConfigurableSelectionImpl
 }
 
-function createSettingService() {
+function createSettingServiceInternal() {
   /** 注册 Selection 性能配置，并随 Graph 生命周期清理订阅。 */
   function registerSelectionSettings(graph: Graph, selection: Selection) {
     const selectionImpl = (selection as unknown as ConfigurableSelection)
@@ -62,6 +62,14 @@ function createSettingService() {
   }
 
   return { registerSelectionSettings, registerEdgeVertexSettings }
+}
+
+let settingServiceInstance:
+  | ReturnType<typeof createSettingServiceInternal>
+  | undefined
+
+function createSettingService() {
+  return (settingServiceInstance ??= createSettingServiceInternal())
 }
 
 export { createSettingService }
