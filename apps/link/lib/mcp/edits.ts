@@ -28,7 +28,9 @@ const agentChoice = z
 const editSchema = z.strictObject({
   modelId: z.union([z.string(), z.number()]),
   layerId: key,
-  requestId: key,
+  requestId: key.describe(
+    '由 link_get_model_state 或上一批成功编辑回执返回的 nextRequestId。',
+  ),
   nodes: z
     .array(
       z.strictObject({
@@ -65,6 +67,13 @@ type EditReceipt = {
   edges: string[]
   fallbacks: EditFallback[]
   arranged: boolean
+  nextRequestId: string
+}
+export type McpWriteSession = {
+  isBusy: () => boolean
+  getRequestId: () => string
+  rotateRequestId: () => string
+  trackWrite: <T>(run: () => Promise<T>) => Promise<T>
 }
 type PreparedConnection = {
   source: Node
@@ -75,7 +84,7 @@ type PreparedConnection = {
 
 const portKey = (id: string, port: string) => JSON.stringify([id, port])
 
-export function assertActiveEditor(
+export function assertEditorTarget(
   graph: Graph,
   modelId: string | number,
   input: { modelId: string | number; layerId: string },
@@ -88,6 +97,14 @@ export function assertActiveEditor(
     input.layerId !== useSubGraphStore.getState().currentGraphId
   )
     throw new Error('EDITOR_CHANGED')
+}
+
+export function assertActiveEditor(
+  graph: Graph,
+  modelId: string | number,
+  input: { modelId: string | number; layerId: string },
+) {
+  assertEditorTarget(graph, modelId, input)
   if (graph.model.hasActiveBatch()) throw new Error('EDITOR_BUSY')
 }
 
@@ -184,8 +201,10 @@ function validateEditConnections(
   const usedInputs = new Set<string>()
   const trunks = new Map<string, Edge>()
   for (const edge of graph.getEdges()) {
-    usedInputs.add(portKey(edge.getTargetCellId(), edge.getTargetPortId()))
-    if (edge.getSourcePortId())
+    const targetId = edge.getTargetCellId()
+    const targetPort = edge.getTargetPortId()
+    if (targetId && targetPort) usedInputs.add(portKey(targetId, targetPort))
+    if (targetId && edge.getSourcePortId())
       trunks.set(portKey(edge.getSourceCellId(), edge.getSourcePortId()), edge)
   }
   const connections: PreparedConnection[] = []
@@ -237,7 +256,8 @@ function commitEditBatch(
   const edges: Edge[] = []
   graph.startBatch('link-apply-edits')
   try {
-    for (const node of nodes.values()) graph.addNode(node, { stencil: true })
+    for (const node of nodes.values())
+      graph.addNode(node, { defaultSubsystem: true })
     for (const { source, target, fromPort, toPort } of connections) {
       const trunkKey = portKey(source.id, fromPort)
       const trunk = trunks.get(trunkKey)
@@ -262,19 +282,25 @@ function commitEditBatch(
         normalizeBranch: true,
       })
   } catch (error) {
-    graph.removeCells(
-      [...edges.reverse(), ...nodes.values()].filter((cell) =>
-        graph.hasCell(cell),
-      ),
-    )
+    if (!graph.disposed) {
+      graph.removeCells(
+        [...edges.reverse(), ...nodes.values()].filter((cell) =>
+          graph.hasCell(cell),
+        ),
+      )
+    }
     throw error
   } finally {
-    graph.stopBatch('link-apply-edits')
+    if (!graph.disposed) graph.stopBatch('link-apply-edits')
   }
   return edges
 }
 
-export function editTool(graph: Graph, modelId: string | number) {
+export function editTool(
+  graph: Graph,
+  modelId: string | number,
+  session: McpWriteSession,
+) {
   type EditResult =
     | EditReceipt
     | (EditReceipt & { layoutError: string })
@@ -285,29 +311,45 @@ export function editTool(graph: Graph, modelId: string | number) {
   >()
   return pageTool(
     'link_apply_edits',
-    '在当前可编辑图层批量添加模块和指定端口的连线。建图后自动排列整个活动图层；可省略初始中心坐标 x/y。angle 为绝对角度。node 可引用本批 ref 或已有节点 ID。重复输出生成分支线。无效端口会返回 ref、port、direction、available。PARAMETER_CHOICE_REQUIRED 的 choices 按等价冲突列出 refs，本批尚未写入。枚举缺少请求值（含默认值）时，结合模块说明、用户意图和候选项判断是否可以近似替代。能说明语义依据时通过 parameters 对应字段提交 {requested, applied, reason}；语义不清或影响运算结果时向用户确认。完成后逐项说明回执 fallbacks。arranged 为 false 时编辑已提交，可单独调用 link_auto_arrange。',
+    '在当前可编辑图层批量添加模块和指定端口的连线。requestId 必须使用 link_get_model_state 或上一批成功回执返回的 nextRequestId（预检未写入时可修正参数后继续使用原 requestId；超时重发原请求会幂等返回原回执）。建图后自动排列整个活动图层；可省略初始中心坐标 x/y。angle 为绝对角度。node 可引用本批 ref 或已有节点 ID。重复输出生成分支线。无效端口会返回 ref、port、direction、available。PARAMETER_CHOICE_REQUIRED 的 choices 按等价冲突列出 refs，本批尚未写入。枚举缺少请求值（含默认值）时，结合模块说明、用户意图和候选项判断是否可以近似替代。能说明语义依据时通过 parameters 对应字段提交 {requested, applied, reason}；语义不清或影响运算结果时向用户确认。完成后逐项说明回执 fallbacks。arranged 为 false 时编辑已提交，可单独调用 link_auto_arrange。',
     editSchema,
     false,
     async (edit, signal) => {
+      assertEditorTarget(graph, modelId, edit)
       const fingerprint = JSON.stringify(edit)
       const previous = applied.get(edit.requestId)
       if (previous?.promise) {
         if (previous.fingerprint !== fingerprint)
           throw new Error('REQUEST_ID_CONFLICT')
         const result = await previous.promise
-        if (
-          !('error' in result) &&
-          ![...Object.values(result.nodes), ...result.edges].every((id) =>
-            graph.getCellById(id),
+        assertEditorTarget(graph, modelId, edit)
+        if (!('error' in result)) {
+          if (result.nextRequestId !== session.getRequestId()) {
+            if (applied.get(edit.requestId) === previous)
+              applied.delete(edit.requestId)
+            throw new Error('STALE_OR_INVALID_REQUEST_ID')
+          }
+          if (
+            ![...Object.values(result.nodes), ...result.edges].every((id) =>
+              graph.getCellById(id),
+            )
           )
-        )
-          throw new Error('PREVIOUS_EDIT_CHANGED')
+            throw new Error('PREVIOUS_EDIT_CHANGED')
+        }
         return result
+      }
+      if (session.isBusy() || graph.model.hasActiveBatch())
+        throw new Error('EDITOR_BUSY')
+      if (edit.requestId !== session.getRequestId())
+        throw new Error('STALE_OR_INVALID_REQUEST_ID')
+
+      for (const id of applied.keys()) {
+        if (id !== edit.requestId) applied.delete(id)
       }
       let committed = false
       const entry = { fingerprint, promise: null as Promise<EditResult> | null }
       applied.set(edit.requestId, entry)
-      const promise: Promise<EditResult> = (async () => {
+      const promise: Promise<EditResult> = session.trackWrite(async () => {
         try {
           if (edit.connections.length) await ensureRoutingReady()
           signal?.throwIfAborted()
@@ -348,37 +390,42 @@ export function editTool(graph: Graph, modelId: string | number) {
             connCheck.connections,
             connCheck.trunks,
           )
-          committed = true
+          let arranged = false
+          let layoutError: string | undefined
+          if (nodes.size || edges.length) {
+            try {
+              arranged = await arrangeGraph(
+                graph,
+                useConfigStore.getState().autoLayoutAlgorithm,
+              )
+            } catch (error) {
+              layoutError =
+                error instanceof Error ? error.message : String(error)
+            }
+          }
+          assertEditorTarget(graph, modelId, edit)
           const receipt: EditReceipt = {
             nodes: Object.fromEntries(
               [...nodes].map(([ref, node]) => [ref, node.id]),
             ),
             edges: edges.map((edge) => edge.id),
             fallbacks: nodePrep.fallbacks,
-            arranged: false,
+            arranged,
+            nextRequestId: session.rotateRequestId(),
           }
-          if (nodes.size || edges.length) {
-            try {
-              receipt.arranged = await arrangeGraph(
-                graph,
-                useConfigStore.getState().autoLayoutAlgorithm,
-              )
-            } catch (error) {
-              return {
-                ...receipt,
-                layoutError:
-                  error instanceof Error ? error.message : String(error),
-              }
-            }
-          }
-          return receipt
+          committed = true
+          return layoutError !== undefined
+            ? { ...receipt, layoutError }
+            : receipt
         } finally {
           if (!committed && applied.get(edit.requestId) === entry)
             applied.delete(edit.requestId)
         }
-      })()
+      })
       entry.promise = promise
-      return promise
+      const result = await promise
+      signal?.throwIfAborted()
+      return result
     },
   )
 }

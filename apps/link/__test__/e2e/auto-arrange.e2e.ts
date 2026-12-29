@@ -29,10 +29,13 @@ test('自动排列后保存并重开模型，保留反馈端口与分支来源',
 
   try {
     await expect.poll(tools).toContain('link_apply_edits')
+    const initialState = z
+      .object({ nextRequestId: z.string().min(1) })
+      .parse(await browser.webmcp.callTool('link_get_model_state', {}))
     const built = await browser.webmcp.callTool('link_apply_edits', {
       modelId,
       layerId: 'root',
-      requestId: randomUUID(),
+      requestId: initialState.nextRequestId,
       nodes: [
         {
           ref: 'error',
