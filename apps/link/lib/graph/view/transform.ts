@@ -25,7 +25,7 @@ function createTransformHandlers(graph: Graph) {
   const transforming = new Set<Node>()
 
   function beginTransform({ node }: { node: Node }) {
-    if (!isRoutingNode(node) || transforming.has(node)) return
+    if (graph.disposed || !isRoutingNode(node) || transforming.has(node)) return
     captureNodeRoutes(graph, [node])
     transforming.add(node)
     graph.startBatch('transform-routing-node')
@@ -34,10 +34,13 @@ function createTransformHandlers(graph: Graph) {
   async function nodeResizedHandler({ node }: { node: Node }) {
     if (!isRoutingNode(node)) return
     try {
-      await routeNodeEdges(graph, [node], { reason: 'resize' })
+      if (!graph.disposed) {
+        await routeNodeEdges(graph, [node], { reason: 'resize' })
+      }
     } finally {
-      finishNodeRoutes(graph, [node])
-      if (transforming.delete(node)) graph.stopBatch('transform-routing-node')
+      if (!graph.disposed) finishNodeRoutes(graph, [node])
+      if (transforming.delete(node) && !graph.disposed)
+        graph.stopBatch('transform-routing-node')
     }
   }
 
@@ -105,9 +108,11 @@ function createTransformHandlers(graph: Graph) {
     },
     dom: { mousemove: onMouseMoveHandler },
     dispose() {
-      for (const node of transforming) {
-        finishNodeRoutes(graph, [node])
-        graph.stopBatch('transform-routing-node')
+      if (!graph.disposed) {
+        for (const node of transforming) {
+          finishNodeRoutes(graph, [node])
+          graph.stopBatch('transform-routing-node')
+        }
       }
       transforming.clear()
       setIsTransforming(false)

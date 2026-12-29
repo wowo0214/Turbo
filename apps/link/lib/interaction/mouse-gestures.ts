@@ -2,12 +2,6 @@ import { Dom } from '@antv/x6'
 import { routeEdge, routeNodeEdges } from 'libavoid-js/x6'
 import { RED, RIGHT_DRAG_COPY_THRESHOLD } from '@/assets/constant'
 import { previewLinkAttrs } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/services/commonService'
-import {
-  addCopiedCells,
-  cloneSelectedCells,
-  getCellsToCopy,
-} from '@/lib/graph/view/clipboard'
 import {
   connectAvailablePorts,
   connectNearbyPreviewPorts,
@@ -18,7 +12,13 @@ import {
   updateEdgeInsertionPreview,
 } from '@/lib/graph/edge/edge-insertion'
 import { restoreBranchJoins } from '@/lib/graph/routing/orthogonal-branch'
+import {
+  addCopiedCells,
+  cloneSelectedCells,
+  getCellsToCopy,
+} from '@/lib/graph/view/clipboard'
 import { flushGraphRendering } from '@/lib/graph/view/rendering'
+import { createCommonService } from '@/lib/services/commonService'
 import { setHoverEdgeToolsVisible } from '@/plugin/edgeToolVisibility'
 import {
   finishInterruptedEdgeMouseDrag,
@@ -98,7 +98,7 @@ function createMouseGestureHandlers(graph: Graph) {
 
   function restorePanning() {
     if (previousPanning === undefined) return
-    scroller?.togglePanning(previousPanning)
+    if (!graph.disposed) scroller?.togglePanning(previousPanning)
     previousPanning = undefined
   }
 
@@ -257,18 +257,20 @@ function createMouseGestureHandlers(graph: Graph) {
     const view = state.temporaryView ?? state.edgeView
     const edge = state.temporaryView?.cell
     try {
-      if (state.downEvent) {
+      if (!graph.disposed && state.downEvent) {
         const position = graph.pageToLocal(state.pageX, state.pageY)
         // 先解除候选端口，再让 X6 正常清理高亮和鼠标批次。
         if (edge && graph.hasCell(edge)) edge.setTarget(position)
         finishInterruptedEdgeMouseDrag(graph, view, state.downEvent)
       }
     } finally {
-      if (edge && graph.hasCell(edge)) graph.removeCell(edge)
+      if (!graph.disposed && edge && graph.hasCell(edge)) graph.removeCell(edge)
       closeEdgeBatch(state)
-      graph.resetSelection(
-        state.selection.filter((cell) => graph.hasCell(cell)),
-      )
+      if (!graph.disposed) {
+        graph.resetSelection(
+          state.selection.filter((cell) => graph.hasCell(cell)),
+        )
+      }
     }
   }
 
@@ -376,6 +378,7 @@ function createMouseGestureHandlers(graph: Graph) {
   async function finishCellCopy(state: CellCopyGesture, e: MouseEvent) {
     try {
       e.preventDefault()
+      if (graph.disposed) return
       if (state.insertionNode) {
         moveCellCopy(state, e)
         const committed = await commitEdgeInsertion(graph, state.insertionNode)
@@ -458,7 +461,7 @@ function createMouseGestureHandlers(graph: Graph) {
         // X6 在当前 mouseup 结束时重新注册画布菜单事件。
         contextMenuReplay = window.setTimeout(() => {
           contextMenuReplay = undefined
-          if (!container.contains(menu.target)) return
+          if (graph.disposed || !container.contains(menu.target)) return
           menu.target.dispatchEvent(
             new MouseEvent('contextmenu', {
               bubbles: true,
@@ -648,10 +651,12 @@ function createMouseGestureHandlers(graph: Graph) {
     if (!node) return
     try {
       clearEdgeInsertionPreview(graph, node.id)
-      if (graph.hasCell(node)) graph.removeCells([node])
-      graph.resetSelection(
-        state.sourceCells.filter((cell) => graph.hasCell(cell)),
-      )
+      if (!graph.disposed) {
+        if (graph.hasCell(node)) graph.removeCells([node])
+        graph.resetSelection(
+          state.sourceCells.filter((cell) => graph.hasCell(cell)),
+        )
+      }
     } finally {
       closeCopyBatch(state)
     }
@@ -670,7 +675,7 @@ function createMouseGestureHandlers(graph: Graph) {
     if (state.type === 'edge-branch') {
       setRightEdgeDragging(false)
       restorePanning()
-      if (state.downEvent && e.target === window) {
+      if (!graph.disposed && state.downEvent && e.target === window) {
         finishInterruptedEdgeMouseDrag(
           graph,
           state.temporaryView ?? state.edgeView,
