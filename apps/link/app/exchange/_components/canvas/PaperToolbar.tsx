@@ -55,6 +55,143 @@ function isCurrentGraph(graph: Graph) {
   return useGraphStore.getState().graph === graph && !graph.disposed
 }
 
+function checkToolbarToolTarget({
+  expected,
+  modelId,
+  graph,
+  saveInFlight,
+}: {
+  expected: number | string
+  modelId: number | string | undefined
+  graph: Graph | null | undefined
+  saveInFlight: boolean
+}) {
+  if (
+    expected !== modelId ||
+    !graph ||
+    graph.disposed ||
+    graph.container.closest('[inert]') ||
+    !graph.container.closest('[data-workspace-stage="ready"]') ||
+    document
+      .querySelector('[role="dialog"][aria-modal="true"]')
+      ?.checkVisibility()
+  )
+    throw new Error('EDITOR_INACTIVE')
+  if (graph.model.hasActiveBatch()) throw new Error('EDITOR_BUSY')
+  if (saveInFlight) throw new Error('SAVE_BUSY')
+}
+
+async function runToolbarSimulation({
+  graph,
+  userId,
+  signal,
+  message,
+}: {
+  graph: Graph
+  userId: number | string | undefined
+  signal: AbortSignal
+  message: {
+    success: (content: string) => void
+    error: (content: string) => void
+  }
+}) {
+  const simulation = useSimulationStore.getState()
+  if (simulation.isRunning || simulation.solverStatus !== 'connected') return
+  const runConfig = structuredClone(useInterpreterStore.getState().config)
+  simulation.clearLadderSnapshots()
+  simulation.setRunning(true)
+  try {
+    useSubGraphStore.getState().syncGraph(captureCommittedGraph(graph))
+    const model = commonService.buildGraphModelDTO({
+      userId: getUserId(userId),
+    })
+    if (signal.aborted || !isCurrentGraph(graph)) return
+    if (useConfigStore.getState().printDtoEnabled) {
+      console.log(JSON.stringify(model, null, 2))
+    }
+    await startSimulation({
+      model,
+      signal,
+      onProgress: (progress) => {
+        if (!signal.aborted && isCurrentGraph(graph))
+          simulation.setProgress(progress)
+      },
+      onResults: (results) => {
+        if (!signal.aborted && isCurrentGraph(graph))
+          simulation.setResults(results, runConfig)
+      },
+      onLadderUpdate: (update) => {
+        if (!signal.aborted && isCurrentGraph(graph))
+          simulation.setLadderUpdate(update)
+      },
+    })
+    if (!signal.aborted && isCurrentGraph(graph)) message.success('运行完成')
+  } catch (error) {
+    if (signal.aborted || !isCurrentGraph(graph)) return
+    const text = error instanceof Error ? error.message : String(error)
+    simulation.setError(text)
+    message.error(text)
+  } finally {
+    if (isCurrentGraph(graph)) simulation.setRunning(false)
+  }
+}
+
+async function runToolbarCompilation({
+  graph,
+  userId,
+  modelId,
+  signal,
+  message,
+  onPercent,
+}: {
+  graph: Graph
+  userId: number | string | undefined
+  modelId: number
+  signal: AbortSignal
+  message: {
+    success: (content: string) => void
+    warning: (content: string) => void
+    error: (content: string) => void
+  }
+  onPercent: (percent: number) => void
+}) {
+  useSubGraphStore.getState().syncGraph(captureCommittedGraph(graph))
+  try {
+    const model = commonService.buildGraphModelDTO({
+      purpose: 'compilation',
+      userId: getUserId(userId),
+      modelId,
+    })
+    if (signal.aborted || !isCurrentGraph(graph)) return
+    if (useConfigStore.getState().printDtoEnabled) {
+      console.log(JSON.stringify(model, null, 2))
+    }
+    await startCompilation({
+      model,
+      signal,
+      onProgress: ({ percent }) => {
+        if (signal.aborted || !isCurrentGraph(graph)) return
+        useSimulationStore.getState().setSolverStatus('connected')
+        onPercent(percent)
+      },
+      onWarning: (warning, blocks) => {
+        if (signal.aborted || !isCurrentGraph(graph)) return
+        message.warning(
+          blocks?.length ? `${warning}（${blocks.join(' → ')}）` : warning,
+        )
+      },
+    })
+    if (!signal.aborted && isCurrentGraph(graph)) message.success('编译完成')
+  } catch (error) {
+    if (signal.aborted || !isCurrentGraph(graph)) return
+    const text = error instanceof Error ? error.message : String(error)
+    if (text.includes('无法连接') || text.includes('意外关闭')) {
+      useSimulationStore.getState().setSolverStatus('disconnected')
+    }
+    message.error(text)
+  }
+}
+
 function PaperToolbar({
   modelId,
   canPersist,
@@ -75,6 +212,8 @@ function PaperToolbar({
   const [saving, setSaving] = useState(false)
   const saveInFlight = useRef(false)
   const compileInFlight = useRef(false)
+  const runAbortRef = useRef<AbortController | null>(null)
+  const compileAbortRef = useRef<AbortController | null>(null)
   const [returnDialogOpen, setReturnDialogOpen] = useState(false)
   const [saveAsOpen, setSaveAsOpen] = useState(false)
   const [saveAsName, setSaveAsName] = useState('')
@@ -168,18 +307,12 @@ function PaperToolbar({
   }
 
   function checkToolTarget(expected: number | string) {
-    if (
-      expected !== modelId ||
-      !graph ||
-      graph.disposed ||
-      graph.container.closest('[inert]') ||
-      !graph.container.closest('[data-workspace-stage="ready"]') ||
-      document
-        .querySelector('[role="dialog"][aria-modal="true"]')
-        ?.checkVisibility()
-    )
-      throw new Error('EDITOR_INACTIVE')
-    if (saveInFlight.current) throw new Error('SAVE_BUSY')
+    checkToolbarToolTarget({
+      expected,
+      modelId,
+      graph,
+      saveInFlight: saveInFlight.current,
+    })
   }
   const returnFromTool = useEffectEvent((expected: number | string) => {
     checkToolTarget(expected)
@@ -326,46 +459,31 @@ function PaperToolbar({
     }
   }
 
+  useEffect(() => {
+    return () => {
+      runAbortRef.current?.abort()
+      runAbortRef.current = null
+      compileAbortRef.current?.abort()
+      compileAbortRef.current = null
+    }
+  }, [graph])
+
   async function handleRun() {
+    if (!graph) return
     const simulation = useSimulationStore.getState()
-    if (
-      !graph ||
-      simulation.isRunning ||
-      simulation.solverStatus !== 'connected'
-    )
-      return
-    const runConfig = structuredClone(useInterpreterStore.getState().config)
-    simulation.clearLadderSnapshots()
-    simulation.setRunning(true)
+    if (simulation.isRunning || simulation.solverStatus !== 'connected') return
+    runAbortRef.current?.abort()
+    const controller = new AbortController()
+    runAbortRef.current = controller
     try {
-      syncGraph(captureCommittedGraph(graph))
-      const model = commonService.buildGraphModelDTO({
-        userId: getUserId(ncslabContext?.user.id),
+      await runToolbarSimulation({
+        graph,
+        userId: ncslabContext?.user.id,
+        signal: controller.signal,
+        message,
       })
-      if (!isCurrentGraph(graph)) return
-      if (useConfigStore.getState().printDtoEnabled) {
-        console.log(JSON.stringify(model, null, 2))
-      }
-      await startSimulation({
-        model,
-        onProgress: (progress) => {
-          if (isCurrentGraph(graph)) simulation.setProgress(progress)
-        },
-        onResults: (results) => {
-          if (isCurrentGraph(graph)) simulation.setResults(results, runConfig)
-        },
-        onLadderUpdate: (update) => {
-          if (isCurrentGraph(graph)) simulation.setLadderUpdate(update)
-        },
-      })
-      if (isCurrentGraph(graph)) message.success('运行完成')
-    } catch (error) {
-      if (!isCurrentGraph(graph)) return
-      const text = error instanceof Error ? error.message : String(error)
-      simulation.setError(text)
-      message.error(text)
     } finally {
-      if (isCurrentGraph(graph)) simulation.setRunning(false)
+      if (runAbortRef.current === controller) runAbortRef.current = null
     }
   }
 
@@ -378,44 +496,23 @@ function PaperToolbar({
       useSimulationStore.getState().solverStatus !== 'connected'
     )
       return
+    compileAbortRef.current?.abort()
+    const controller = new AbortController()
+    compileAbortRef.current = controller
     compileInFlight.current = true
     setCompiling(true)
     setCompilationPercent(0)
-    syncGraph(captureCommittedGraph(graph))
     try {
-      const model = commonService.buildGraphModelDTO({
-        purpose: 'compilation',
-        userId: getUserId(ncslabContext?.user.id),
+      await runToolbarCompilation({
+        graph,
+        userId: ncslabContext?.user.id,
         modelId: numericModelId,
+        signal: controller.signal,
+        message,
+        onPercent: setCompilationPercent,
       })
-      if (!isCurrentGraph(graph)) return
-      if (useConfigStore.getState().printDtoEnabled) {
-        console.log(JSON.stringify(model, null, 2))
-      }
-      await startCompilation({
-        model,
-        onProgress: ({ percent }) => {
-          if (!isCurrentGraph(graph)) return
-          useSimulationStore.getState().setSolverStatus('connected')
-          setCompilationPercent(percent)
-        },
-        onWarning: (warning, blocks) => {
-          if (!isCurrentGraph(graph)) return
-          message.warning(
-            blocks?.length ? `${warning}（${blocks.join(' → ')}）` : warning,
-          )
-        },
-      })
-      if (isCurrentGraph(graph)) message.success('编译完成')
-    } catch (error) {
-      if (isCurrentGraph(graph)) {
-        const text = error instanceof Error ? error.message : String(error)
-        if (text.includes('无法连接') || text.includes('意外关闭')) {
-          useSimulationStore.getState().setSolverStatus('disconnected')
-        }
-        message.error(text)
-      }
     } finally {
+      if (compileAbortRef.current === controller) compileAbortRef.current = null
       compileInFlight.current = false
       if (isCurrentGraph(graph)) setCompiling(false)
     }
@@ -649,4 +746,9 @@ function PaperToolbar({
   )
 }
 
-export { PaperToolbar }
+export {
+  checkToolbarToolTarget,
+  PaperToolbar,
+  runToolbarCompilation,
+  runToolbarSimulation,
+}

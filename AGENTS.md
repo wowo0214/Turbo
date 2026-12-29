@@ -48,7 +48,7 @@
 - `pnpm run lint`：`vp lint`（已开启 `typeAware` + `typeCheck`，规则和 TS 类型错误一起检查，不要再单独跑 `tsc`）；格式化直接 `pnpm run fmt`，不单独做格式检查。
 - 配置在根目录 `vite.config.ts` 的 `lint` / `fmt` / `staged` 块，各项目脚本直接 `vp lint` / `vp fmt`（从当前目录向上找最近的 `vite.config.ts`），不在项目里放配置文件。需要覆盖时用根配置里的 `overrides`（Vite+ 不建议包级配置块）。
 - `ignorePatterns` 相对配置文件所在目录解析，所以 base 必须放在仓库根目录，不能放进 packages。
-- 全仓库统一用 Vite+ 内置的 Oxc（`vp lint` = Oxlint + 类型检查，`vp fmt` = Oxfmt），不使用 ESLint / Prettier，也不再单独安装 oxlint / oxfmt。pre-commit 钩子在 `.vite-hooks/pre-commit`（`vp staged`），保存即格式化的 Zed 配置在根目录 `.zed/settings.json`（已纳入 git）。
+- 全仓库统一用 Vite+ 内置的 Oxc（`vp lint` = Oxlint + 类型检查，`vp fmt` = Oxfmt），不使用 ESLint / Prettier，也不再单独安装 oxlint / oxfmt。pre-commit 钩子在 `.vite-hooks/pre-commit`（`vp staged`）。
 
 ## Testing
 

@@ -15,6 +15,7 @@ interface CompilationProgress {
 
 interface StartCompilationOptions {
   model: GraphModelDTO
+  signal?: AbortSignal
   onProgress: (progress: CompilationProgress) => void
   onWarning?: (warning: string, blocks?: string[]) => void
 }
@@ -32,9 +33,13 @@ const progressByMessage: Record<string, CompilationProgress> = {
 
 function startCompilation({
   model,
+  signal,
   onProgress,
   onWarning,
 }: StartCompilationOptions): Promise<void> {
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  }
   return new Promise((resolve, reject) => {
     const compilationWsUrl = solverWsUrl(
       COMPILATION_WS_PATH,
@@ -43,14 +48,26 @@ function startCompilation({
     const socket = openSolverSocket(compilationWsUrl, model)
     let completed = false
 
-    const fail = (error: Error) => {
-      if (completed) return
+    const settle = () => {
       completed = true
-      reject(error)
-      socket.close()
+      signal?.removeEventListener('abort', onAbort)
     }
 
+    const fail = (error: Error, closeCode?: number) => {
+      if (completed) return
+      settle()
+      reject(error)
+      if (closeCode === undefined) socket.close()
+      else socket.close(closeCode)
+    }
+
+    const onAbort = () => {
+      fail(new DOMException('Aborted', 'AbortError'), 1000)
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
+
     socket.onmessage = ({ data }) => {
+      if (completed) return
       try {
         const { message: response, type } = readSolverMessage(data)
 
@@ -85,13 +102,14 @@ function startCompilation({
         }
 
         const progress = progressByMessage[type]
-        if (progress) onProgress(progress)
-
         if (type === 'finished') {
-          completed = true
+          settle()
           resolve()
           socket.close(1000)
+          if (progress) onProgress(progress)
+          return
         }
+        if (progress) onProgress(progress)
       } catch (error) {
         console.error('无法解析编译 WebSocket 消息', error)
       }

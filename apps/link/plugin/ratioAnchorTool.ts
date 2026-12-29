@@ -96,8 +96,10 @@ class RatioAnchorTool extends ToolItem<EdgeView, RatioAnchorOptions> {
     if (!this.dragging) return
     this.dragging = false
     this.finishDragListeners()
-    finishEdgeRoutes(this.graph, [this.cell as unknown as Edge])
-    this.graph.stopBatch('move-branch-anchor', { ui: true })
+    if (!this.graph.disposed) {
+      finishEdgeRoutes(this.graph, [this.cell as unknown as Edge])
+      this.graph.stopBatch('move-branch-anchor', { ui: true })
+    }
   }
 
   protected override onRemove() {
@@ -149,6 +151,7 @@ class RatioAnchorTool extends ToolItem<EdgeView, RatioAnchorOptions> {
     if (!this.dragging) return
     this.dragging = false
     this.finishDragListeners()
+    if (this.graph.disposed) return
     // 拖拽结束后，若鼠标已离开 edge 容器则隐藏 hover 工具
     const e = this.normalizeEvent(evt)
     const target = document.elementFromPoint(e.clientX, e.clientY)
@@ -160,8 +163,10 @@ class RatioAnchorTool extends ToolItem<EdgeView, RatioAnchorOptions> {
     try {
       await routeEdge(this.cell as unknown as Edge, { reason: 'terminal' })
     } finally {
-      finishEdgeRoutes(this.graph, [this.cell as unknown as Edge])
-      this.graph.stopBatch('move-branch-anchor', { ui: true })
+      if (!this.graph.disposed) {
+        finishEdgeRoutes(this.graph, [this.cell as unknown as Edge])
+        this.graph.stopBatch('move-branch-anchor', { ui: true })
+      }
     }
   }
 }

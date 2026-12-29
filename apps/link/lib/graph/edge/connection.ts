@@ -5,8 +5,8 @@ import {
 } from 'libavoid-js/x6'
 import { PREVIEW_PORT_SNAP_RADIUS, RED } from '@/assets/constant'
 import { previewLinkAttrs } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/services/commonService'
 import { LADDER_BLOCK_TYPE } from '@/lib/ladder/block'
+import { createCommonService } from '@/lib/services/commonService'
 import type { LadderInterfacePort } from '@/lib/ladder/block'
 import type { Edge, Graph, Node } from '@antv/x6'
 
@@ -90,9 +90,10 @@ async function connectAvailablePorts(
   sourceNode: Node,
   targetNode: Node,
 ) {
-  if (sourceNode.id === targetNode.id) return 0
+  if (graph.disposed || sourceNode.id === targetNode.id) return 0
   await ensureRoutingReady()
   if (
+    graph.disposed ||
     graph.getCellById(sourceNode.id) !== sourceNode ||
     graph.getCellById(targetNode.id) !== targetNode
   ) {
@@ -153,14 +154,14 @@ async function connectAvailablePorts(
     }
     await routeEdges(graph, connected, { reason: 'connect' })
   } finally {
-    graph.stopBatch('connect-available-ports')
+    if (!graph.disposed) graph.stopBatch('connect-available-ports')
   }
   return connected.length
 }
 
 /** 放置模块后，将附近的预览线坐标端点连接到方向匹配的空闲端口。 */
 function connectNearbyPreviewPorts(graph: Graph, node: Node) {
-  if (!graph.hasCell(node)) return
+  if (graph.disposed || !graph.hasCell(node)) return
   const candidates: Array<{
     edge: Edge
     terminal: 'source' | 'target'
@@ -217,7 +218,7 @@ function connectNearbyPreviewPorts(graph: Graph, node: Node) {
       else edge.setTarget({ cell: node.id, port: portId })
     }
   } finally {
-    graph.stopBatch('connect-preview-ports')
+    if (!graph.disposed) graph.stopBatch('connect-preview-ports')
   }
 }
 

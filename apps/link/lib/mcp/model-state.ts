@@ -27,7 +27,7 @@ import { createInteractiveService } from '@/lib/services/interactiveService'
 import { useConfigStore } from '@/store/configStore'
 import { useInterpreterStore } from '@/store/interpreterStore'
 import { useSubGraphStore } from '@/store/subGraphStore'
-import { assertActiveEditor, editTool } from './edits'
+import { assertActiveEditor, assertEditorTarget, editTool } from './edits'
 import { pageTool, registerPageTools } from './register'
 import type { BlockData } from '@/lib/schemas/stencil'
 import type { Graph, Scroller } from '@antv/x6'
@@ -41,14 +41,62 @@ export function registerModelState(
   modelName: string,
   writable: boolean,
 ) {
+  let revision = 0
+  function mintRequestId() {
+    revision += 1
+    const suffix = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) =>
+      b.toString(16).padStart(2, '0'),
+    ).join('')
+    return `req_${revision}_${suffix}`
+  }
+  let currentRequestId = mintRequestId()
+  let writing = false
+  let mutatedDuringWrite = false
+  let activeWrite: Promise<unknown> | null = null
+
+  function rotateRequestId() {
+    mutatedDuringWrite = false
+    currentRequestId = mintRequestId()
+    return currentRequestId
+  }
+  function onGraphMutation() {
+    if (writing) mutatedDuringWrite = true
+    else rotateRequestId()
+  }
+  graph.on('history:change', onGraphMutation)
+  const unsubLayer = useSubGraphStore.subscribe((state, prev) => {
+    if (state.currentGraphId !== prev.currentGraphId) onGraphMutation()
+  })
+
+  function trackWrite<T>(run: () => Promise<T>): Promise<T> {
+    writing = true
+    mutatedDuringWrite = false
+    const task = (async () => {
+      try {
+        return await run()
+      } finally {
+        if (mutatedDuringWrite) rotateRequestId()
+        writing = false
+        activeWrite = null
+      }
+    })()
+    activeWrite = task
+    return task
+  }
+
   const tools = [
     pageTool(
       'link_get_model_state',
-      '读取当前模型及活动图层的节点、参数、端口和实际连线。',
+      '读取当前模型及活动图层的节点、参数、端口、实际连线及下一次编辑所需的 nextRequestId。',
       z.strictObject({}),
       true,
-      () => {
-        if (graph.disposed || graph.container.closest('[inert]'))
+      async () => {
+        while (activeWrite) await activeWrite.catch(() => undefined)
+        if (
+          graph.disposed ||
+          !graph.container.isConnected ||
+          graph.container.closest('[inert]')
+        )
           return { error: 'EDITOR_INACTIVE' }
         const { currentGraphId, subGraphs } = useSubGraphStore.getState()
         const { cells } = captureCommittedGraph(graph)
@@ -87,6 +135,7 @@ export function registerModelState(
           modelId,
           modelName,
           layerId: currentGraphId,
+          nextRequestId: currentRequestId,
           solver: useInterpreterStore.getState().config,
           zoomPercent: Math.round(graph.zoom() * 100),
           canUndo: graph.canUndo(),
@@ -140,6 +189,14 @@ export function registerModelState(
   })
   function checkTarget(input: z.infer<typeof target>) {
     assertActiveEditor(graph, modelId, input)
+    if (writing) throw new Error('EDITOR_BUSY')
+  }
+  function runExclusiveWrite<T>(
+    input: z.infer<typeof target>,
+    fn: () => Promise<T>,
+  ): Promise<T> {
+    checkTarget(input)
+    return trackWrite(fn)
   }
   tools.push(
     pageTool(
@@ -157,7 +214,12 @@ export function registerModelState(
   )
   if (writable) {
     tools.push(
-      editTool(graph, modelId),
+      editTool(graph, modelId, {
+        isBusy: () => writing,
+        getRequestId: () => currentRequestId,
+        rotateRequestId,
+        trackWrite,
+      }),
       pageTool(
         'link_history',
         '撤销或重做当前画布的上一步编辑，返回是否执行及当前可撤销、可重做状态。',
@@ -217,48 +279,52 @@ export function registerModelState(
           parameters: z.record(z.string(), z.string()),
         }),
         false,
-        async (input) => {
-          await ensureRoutingReady()
-          checkTarget(input)
-          const node = graph.getCellById(input.nodeId)
-          if (!node?.isNode()) throw new Error('UNKNOWN_NODE')
-          const data = node.getData<BlockData>()
-          const catalog =
-            typeof data?.type === 'string' && getCatalogBlock(data.type)
-          if (!catalog) throw new Error('UNKNOWN_BLOCK')
-          const next = { ...data.paramValues }
-          for (const [key, value] of Object.entries(input.parameters))
-            next[key] = parseBlockParameter(
-              { ...data, paramOptions: catalog.data.paramOptions },
-              key,
-              value,
-            )
-          const candidate = node.clone()
-          candidate.setData({ paramValues: next })
-          syncBlockParameterView(candidate)
-          for (const edge of graph.getConnectedEdges(node)) {
-            for (const end of ['source', 'target'] as const) {
-              const terminal = edge.getTerminal(end)
-              if (
-                'cell' in terminal &&
-                terminal.cell === node.id &&
-                terminal.port &&
-                !candidate.getPort(terminal.port)
+        async (input, signal) =>
+          runExclusiveWrite(input, async () => {
+            await ensureRoutingReady()
+            signal?.throwIfAborted()
+            assertActiveEditor(graph, modelId, input)
+            const node = graph.getCellById(input.nodeId)
+            if (!node?.isNode()) throw new Error('UNKNOWN_NODE')
+            const data = node.getData<BlockData>()
+            const catalog =
+              typeof data?.type === 'string' && getCatalogBlock(data.type)
+            if (!catalog) throw new Error('UNKNOWN_BLOCK')
+            const next = { ...data.paramValues }
+            for (const [key, value] of Object.entries(input.parameters))
+              next[key] = parseBlockParameter(
+                { ...data, paramOptions: catalog.data.paramOptions },
+                key,
+                value,
               )
-                return {
-                  error: 'CONNECTED_PORT_IN_USE',
-                  nodeId: node.id,
-                  port: terminal.port,
-                  edgeId: edge.id,
-                }
+            const candidate = node.clone()
+            candidate.setData({ paramValues: next })
+            syncBlockParameterView(candidate)
+            for (const edge of graph.getConnectedEdges(node)) {
+              for (const end of ['source', 'target'] as const) {
+                const terminal = edge.getTerminal(end)
+                if (
+                  'cell' in terminal &&
+                  terminal.cell === node.id &&
+                  terminal.port &&
+                  !candidate.getPort(terminal.port)
+                )
+                  return {
+                    error: 'CONNECTED_PORT_IN_USE',
+                    nodeId: node.id,
+                    port: terminal.port,
+                    edgeId: edge.id,
+                  }
+              }
             }
-          }
-          await updateBlockParameters(graph, node, next)
-          return {
-            nodeId: node.id,
-            parameters: node.getData<BlockData>().paramValues,
-          }
-        },
+            await updateBlockParameters(graph, node, next)
+            signal?.throwIfAborted()
+            assertEditorTarget(graph, modelId, input)
+            return {
+              nodeId: node.id,
+              parameters: node.getData<BlockData>().paramValues,
+            }
+          }),
       ),
       pageTool(
         'link_reconnect_edge',
@@ -268,56 +334,59 @@ export function registerModelState(
           to: z.strictObject({ node: z.string(), port: z.string() }),
         }),
         false,
-        async (input) => {
-          await ensureRoutingReady()
-          checkTarget(input)
-          const edge = graph.getCellById(input.edgeId)
-          const node = graph.getCellById(input.to.node)
-          if (
-            !edge?.isEdge() ||
-            !commonService.resolveSourceFromUpstreamEdge(edge)
-          )
-            throw new Error('UNKNOWN_SIGNAL_EDGE')
-          if (!node?.isNode()) throw new Error('UNKNOWN_NODE')
-          const occupied = new Set(
-            graph
-              .getIncomingEdges(node)
-              ?.filter((other) => other.id !== edge.id)
-              .map((other) => other.getTargetPortId()),
-          )
-          const available = node
-            .getPorts()
-            .filter(
-              (p) =>
-                commonService.getPortGroup(p) === 'in' &&
-                p.id &&
-                !occupied.has(p.id),
+        async (input, signal) =>
+          runExclusiveWrite(input, async () => {
+            await ensureRoutingReady()
+            signal?.throwIfAborted()
+            assertActiveEditor(graph, modelId, input)
+            const edge = graph.getCellById(input.edgeId)
+            const node = graph.getCellById(input.to.node)
+            if (
+              !edge?.isEdge() ||
+              !commonService.resolveSourceFromUpstreamEdge(edge)
             )
-            .map((p) => p.id)
-          if (!available.includes(input.to.port))
-            return {
-              error: occupied.has(input.to.port)
-                ? 'INPUT_OCCUPIED'
-                : 'INVALID_PORT',
-              ...input.to,
-              available,
+              throw new Error('UNKNOWN_SIGNAL_EDGE')
+            if (!node?.isNode()) throw new Error('UNKNOWN_NODE')
+            const occupied = new Set(
+              graph
+                .getIncomingEdges(node)
+                ?.filter((other) => other.id !== edge.id)
+                .map((other) => other.getTargetPortId()),
+            )
+            const available = node
+              .getPorts()
+              .filter(
+                (p) =>
+                  commonService.getPortGroup(p) === 'in' &&
+                  p.id &&
+                  !occupied.has(p.id),
+              )
+              .map((p) => p.id)
+            if (!available.includes(input.to.port))
+              return {
+                error: occupied.has(input.to.port)
+                  ? 'INPUT_OCCUPIED'
+                  : 'INVALID_PORT',
+                ...input.to,
+                available,
+              }
+            const previous = edge.getTarget()
+            graph.startBatch('link-reconnect')
+            try {
+              edge.setTarget({ cell: node.id, port: input.to.port })
+              routeEdgesImmediately(graph, graph.getEdges(), {
+                reason: 'connect',
+                force: true,
+              })
+            } catch (error) {
+              if (!graph.disposed && graph.hasCell(edge))
+                edge.setTarget(previous)
+              throw error
+            } finally {
+              if (!graph.disposed) graph.stopBatch('link-reconnect')
             }
-          const previous = edge.getTarget()
-          graph.startBatch('link-reconnect')
-          try {
-            edge.setTarget({ cell: node.id, port: input.to.port })
-            routeEdgesImmediately(graph, graph.getEdges(), {
-              reason: 'connect',
-              force: true,
-            })
-          } catch (error) {
-            edge.setTarget(previous)
-            throw error
-          } finally {
-            graph.stopBatch('link-reconnect')
-          }
-          return { edgeId: edge.id, previous, target: edge.getTarget() }
-        },
+            return { edgeId: edge.id, previous, target: edge.getTarget() }
+          }),
       ),
       pageTool(
         'link_flip_nodes',
@@ -327,22 +396,27 @@ export function registerModelState(
           axis: z.enum(['horizontal', 'vertical']),
         }),
         false,
-        async (input) => {
-          checkTarget(input)
-          const nodes = [...new Set(input.nodeIds)].map((id) => {
-            const node = graph.getCellById(id)
-            if (!node?.isNode() || getNodeFlipAxis(node) !== input.axis)
-              throw new Error('INVALID_FLIP_AXIS: ' + id)
-            return node
-          })
-          await rotateNodesWithRouting(graph, nodes, 180)
-          return {
-            nodes: nodes.map((node) => ({
-              id: node.id,
-              angle: node.getAngle(),
-            })),
-          }
-        },
+        async (input, signal) =>
+          runExclusiveWrite(input, async () => {
+            await ensureRoutingReady()
+            signal?.throwIfAborted()
+            assertActiveEditor(graph, modelId, input)
+            const nodes = [...new Set(input.nodeIds)].map((id) => {
+              const node = graph.getCellById(id)
+              if (!node?.isNode() || getNodeFlipAxis(node) !== input.axis)
+                throw new Error('INVALID_FLIP_AXIS: ' + id)
+              return node
+            })
+            await rotateNodesWithRouting(graph, nodes, 180)
+            signal?.throwIfAborted()
+            assertEditorTarget(graph, modelId, input)
+            return {
+              nodes: nodes.map((node) => ({
+                id: node.id,
+                angle: node.getAngle(),
+              })),
+            }
+          }),
       ),
       pageTool(
         'link_set_label_visibility',
@@ -370,13 +444,18 @@ export function registerModelState(
         '按编辑器配置自动排列当前图层模块并重新布线，等待排列完成。',
         target,
         false,
-        async (input) => {
-          checkTarget(input)
-          const method = useConfigStore.getState().autoLayoutAlgorithm
-          if (!(await arrangeGraph(graph, method)))
-            throw new Error('ARRANGE_INCOMPLETE')
-          return { arranged: true, method }
-        },
+        async (input, signal) =>
+          runExclusiveWrite(input, async () => {
+            await ensureRoutingReady()
+            signal?.throwIfAborted()
+            assertActiveEditor(graph, modelId, input)
+            const method = useConfigStore.getState().autoLayoutAlgorithm
+            const arranged = await arrangeGraph(graph, method)
+            signal?.throwIfAborted()
+            assertEditorTarget(graph, modelId, input)
+            if (!arranged) throw new Error('ARRANGE_INCOMPLETE')
+            return { arranged: true, method }
+          }),
       ),
       pageTool(
         'link_set_solver',
@@ -411,5 +490,10 @@ export function registerModelState(
       ),
     )
   }
-  return registerPageTools(tools)
+  const unregister = registerPageTools(tools)
+  return () => {
+    graph.off('history:change', onGraphMutation)
+    unsubLayer()
+    unregister()
+  }
 }

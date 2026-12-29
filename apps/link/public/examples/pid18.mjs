@@ -139,7 +139,7 @@ export async function buildPid18(
   const edit = {
     modelId: created.modelId,
     layerId: empty.layerId,
-    requestId: crypto.randomUUID(),
+    requestId: empty.nextRequestId,
     nodes,
     connections,
   }

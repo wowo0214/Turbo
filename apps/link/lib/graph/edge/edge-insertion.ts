@@ -11,7 +11,6 @@ import {
 } from 'libavoid-js/x6'
 import { RED, SNAP_RADIUS } from '@/assets/constant'
 import { previewLinkAttrs } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/services/commonService'
 import {
   edgeInsertionPreviews,
   INSERT_PREVIEW,
@@ -20,6 +19,7 @@ import {
   connectNearbyPreviewPorts,
   isConnectionValid,
 } from '@/lib/graph/edge/connection'
+import { createCommonService } from '@/lib/services/commonService'
 import type { EdgeStyleData } from '@/assets/x6Model'
 import type { Edge, EdgeView, EventArgs, Graph, Node } from '@antv/x6'
 /**
@@ -148,13 +148,18 @@ function clearEdgeInsertionPreview(graph: Graph, ownerNodeId?: string) {
   const state = edgeInsertionPreviews.get(graph)
   if (!state) return
   if (ownerNodeId && state.node.id !== ownerNodeId) return
-  state.targetEdge.attr('line/visibility', state.targetVisibility ?? null, {
-    dirty: state.targetVisibility === undefined,
-    ignore: true,
-    undo: false,
-  })
-  graph.removeCells(state.previewEdges, { ignore: true, undo: false })
-  edgeInsertionPreviews.delete(graph)
+  try {
+    if (!graph.disposed) {
+      state.targetEdge.attr('line/visibility', state.targetVisibility ?? null, {
+        dirty: state.targetVisibility === undefined,
+        ignore: true,
+        undo: false,
+      })
+      graph.removeCells(state.previewEdges, { ignore: true, undo: false })
+    }
+  } finally {
+    edgeInsertionPreviews.delete(graph)
+  }
 }
 
 function createPreview(
@@ -355,6 +360,10 @@ function updateEdgeInsertionPreview(
 }
 
 async function commitEdgeInsertion(graph: Graph, node: Node) {
+  if (graph.disposed) {
+    clearEdgeInsertionPreview(graph)
+    return false
+  }
   const state = edgeInsertionPreviews.get(graph)
   if (!state) return false
   if (state.node.id !== node.id && state.ownerWasInGraph) return false
@@ -402,7 +411,7 @@ async function commitEdgeInsertion(graph: Graph, node: Node) {
     upstream.setTarget({ cell: node.id, port: ports.inputPortId })
     await routeEdges(graph, [upstream, state.targetEdge], { reason: 'insert' })
   } finally {
-    graph.stopBatch('insert-node-on-edge')
+    if (!graph.disposed) graph.stopBatch('insert-node-on-edge')
   }
   return true
 }
@@ -413,7 +422,7 @@ function createNodeDragHandlers(graph: Graph) {
 
   // ── 拖放模块到 Edge：预览并拆分连接 ────────────────────────────────────────
   function nodeMovingHandler({ node }: EventArgs['node:moving']) {
-    if (!isRoutingNode(node)) return
+    if (graph.disposed || !isRoutingNode(node)) return
     if (!movingRoutingNodes.has(node)) {
       movingRoutingNodes.add(node)
       graph.startBatch('move-routing-node')
@@ -422,23 +431,27 @@ function createNodeDragHandlers(graph: Graph) {
   }
 
   async function nodeMovedHandler({ node }: EventArgs['node:moved']) {
-    if (!isRoutingNode(node)) return
+    if (graph.disposed || !isRoutingNode(node)) return
     const hadBatch = movingRoutingNodes.delete(node)
     try {
       const committed = await commitEdgeInsertion(graph, node)
+      if (graph.disposed) return
       connectNearbyPreviewPorts(graph, node)
       if (!committed) await routeNodeEdges(graph, [node])
     } finally {
-      finishNodeRoutes(graph, [node])
-      if (hadBatch) {
-        graph.stopBatch('move-routing-node')
+      if (!graph.disposed) {
+        finishNodeRoutes(graph, [node])
+        if (hadBatch) {
+          graph.stopBatch('move-routing-node')
+        }
       }
     }
   }
 
   async function nodeAddedHandler({ node, options }: EventArgs['node:added']) {
-    if (!options.stencil || !isRoutingNode(node)) return
+    if (graph.disposed || !options.stencil || !isRoutingNode(node)) return
     const committed = await commitEdgeInsertion(graph, node)
+    if (graph.disposed) return
     connectNearbyPreviewPorts(graph, node)
     if (!committed) await routeNodeEdges(graph, [node])
   }
@@ -471,11 +484,14 @@ function createNodeDragHandlers(graph: Graph) {
       nodeAddedHandler,
       dispose() {
         clearEdgeInsertionPreview(graph)
-        for (const node of movingRoutingNodes) {
-          finishNodeRoutes(graph, [node])
-          graph.stopBatch('move-routing-node')
+        if (!graph.disposed) {
+          for (const node of movingRoutingNodes) {
+            finishNodeRoutes(graph, [node])
+            graph.stopBatch('move-routing-node')
+          }
         }
         movingRoutingNodes.clear()
+        dragPositions.clear()
       },
     },
     routes: {

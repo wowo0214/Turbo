@@ -18,16 +18,7 @@ import {
   finishEdgeRoutes,
 } from 'libavoid-js/x6'
 import { syncEdgeAppearance } from '@/assets/x6Model'
-import { createCommonService } from '@/lib/services/commonService'
-import { syncCanvasNodeLabelFont } from '@/lib/graph/view/canvas-font'
 import { connectNearbyPreviewPorts } from '@/lib/graph/edge/connection'
-import {
-  findModuleLabel,
-  syncModuleContentLayout,
-  syncModuleLabel,
-  withModuleContentMarkup,
-} from '@/lib/graph/view/module-content'
-import { flushGraphRendering } from '@/lib/graph/view/rendering'
 import {
   commitSelectionRoutePreview,
   createSelectionRoutePreview,
@@ -35,6 +26,15 @@ import {
   getSelectionRouteVertices,
   updateSelectionRoutePreview,
 } from '@/lib/graph/routing/selection-route-preview'
+import { syncCanvasNodeLabelFont } from '@/lib/graph/view/canvas-font'
+import {
+  findModuleLabel,
+  syncModuleContentLayout,
+  syncModuleLabel,
+  withModuleContentMarkup,
+} from '@/lib/graph/view/module-content'
+import { flushGraphRendering } from '@/lib/graph/view/rendering'
+import { createCommonService } from '@/lib/services/commonService'
 import type {
   Cell,
   Edge,
@@ -142,6 +142,7 @@ export function finishInterruptedEdgeMouseDrag(
   view: EdgeView,
   downEvent: EventArgs['edge:mousedown']['e'],
 ) {
+  if (graph.disposed) return
   const graphView = graph.view
   if (graphView.getEventData(downEvent).currentView !== view) return
 
@@ -155,7 +156,7 @@ export function finishInterruptedEdgeMouseDrag(
   try {
     view.onMouseUp(release, position.x, position.y)
   } finally {
-    graphView.delegateEvents()
+    if (!graph.disposed) graphView.delegateEvents()
   }
 }
 
@@ -879,21 +880,23 @@ if (!selectionProto._rigidSelectionMovePatched) {
       if (move.hasStationaryCells && (move.offset.dx || move.offset.dy))
         nodes.forEach((node) => connectNearbyPreviewPorts(graph, node))
     } catch (error) {
-      finishEdgeRoutes(graph, move.boundary)
-      graph.stopBatch('route-selection')
+      if (!graph.disposed) {
+        finishEdgeRoutes(graph, move.boundary)
+        graph.stopBatch('route-selection')
+      }
       throw error
     }
     if (!move.boundary.length) {
-      graph.stopBatch('route-selection')
+      if (!graph.disposed) graph.stopBatch('route-selection')
       return
     }
     void routeEdges(graph, move.boundary, {
       reason: 'node',
       preserveVertices: true,
     }).finally(() => {
-      finishEdgeRoutes(graph, move.boundary)
       try {
         if (!graph.disposed) {
+          finishEdgeRoutes(graph, move.boundary)
           const pending = new Set(move.boundary)
           function refresh(edge: Edge) {
             if (!pending.delete(edge)) return
@@ -907,7 +910,7 @@ if (!selectionProto._rigidSelectionMovePatched) {
           pending.forEach(refresh)
         }
       } finally {
-        graph.stopBatch('route-selection')
+        if (!graph.disposed) graph.stopBatch('route-selection')
       }
     })
   }
@@ -939,14 +942,18 @@ if (!edgeViewProto._localRouteMouseUpPatched) {
     try {
       result = originalMouseUp.call(this, e, x, y)
     } catch (error) {
-      graph.stopBatch('route-terminal')
+      if (!graph.disposed) graph.stopBatch('route-terminal')
       throw error
     } finally {
       arrowheadDrags.delete(this.cell)
     }
     void routeEdge(this.cell, { reason: 'terminal' }).finally(() => {
-      finishEdgeRoutes(graph, [this.cell])
-      graph.stopBatch('route-terminal')
+      if (graph.disposed) return
+      try {
+        finishEdgeRoutes(graph, [this.cell])
+      } finally {
+        if (!graph.disposed) graph.stopBatch('route-terminal')
+      }
     })
     return result
   }
@@ -1027,8 +1034,10 @@ if (!nodeViewProto._stopReverseConnecttingPatched) {
     const graph = this.graph as Graph
     void (async () => {
       try {
+        if (graph.disposed) return
         edgeView.onMouseUp(e, x, y)
         if (
+          !graph.disposed &&
           graph.hasCell(edge) &&
           edge.getSourceCell() &&
           edge.getTargetCell()
@@ -1036,7 +1045,7 @@ if (!nodeViewProto._stopReverseConnecttingPatched) {
           await routeEdge(edge, { reason: 'connect' })
         }
       } finally {
-        graph.model.stopBatch('add-edge')
+        if (!graph.disposed) graph.model.stopBatch('add-edge')
       }
     })()
   }

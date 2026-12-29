@@ -180,7 +180,6 @@ function addCopiedCells(
   })
   graph.model.addCells(cells, {
     ...options,
-    ignore: true,
     [SUBGRAPH_HISTORY_OPTION]: {
       items,
       parentChildrenIds: { [parent.id]: childrenIds },
