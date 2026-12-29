@@ -30,7 +30,7 @@ Link 的测试用例统一放在 `__test__/`。Vitest 单测放在 `__test__/uni
 
 先启动 Link 开发服务。下列命令在仓库根目录运行。首次使用框架自带的浏览器时，运行 `pnpm exec e2e-web install chromium`。
 
-在 Zed 中点击用例标题左边的运行图标，选择「运行测试」即可用可见浏览器运行该条 E2E。自动布图用例通过 Link WebMCP 创建模板模块；若配置了外部 Chrome CDP 地址，启动该 Chrome 时需启用 `--enable-features=WebMCP`。
+自动布图用例通过 Link WebMCP 创建模板模块；若配置了外部 Chrome CDP 地址，启动该 Chrome 时需启用 `--enable-features=WebMCP`。
 
 | 命令 | 用途 |
 | --- | --- |

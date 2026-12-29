@@ -2,9 +2,7 @@
 .DS_Store
 node_modules
 .vscode
-.zed/*
-!.zed/settings.json
-!.zed/tasks.json
+.zed/
 .turbo
 *.log
 .next
