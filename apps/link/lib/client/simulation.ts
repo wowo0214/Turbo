@@ -35,6 +35,7 @@ interface SimulationProgress {
 
 interface StartSimulationOptions {
   model: GraphModelDTO
+  signal?: AbortSignal
   onProgress: (progress: SimulationProgress) => void
   onResults: (results: SimulationResults) => void
   onLadderUpdate?: (update: LadderUpdate) => void
@@ -75,10 +76,14 @@ function readSimulationTime(value: unknown) {
 
 function startSimulation({
   model,
+  signal,
   onProgress,
   onResults,
   onLadderUpdate,
 }: StartSimulationOptions): Promise<SimulationResults> {
+  if (signal?.aborted) {
+    return Promise.reject(new DOMException('Aborted', 'AbortError'))
+  }
   return new Promise((resolve, reject) => {
     const simulationWsUrl = solverWsUrl(
       SIMULATION_WS_PATH,
@@ -88,20 +93,32 @@ function startSimulation({
     let completed = false
     let ladderRunId: string | null = null
 
-    const fail = (error: Error) => {
-      if (completed) return
+    const settle = () => {
       completed = true
+      signal?.removeEventListener('abort', onAbort)
+    }
+
+    const fail = (error: Error, closeCode?: number) => {
+      if (completed) return
+      settle()
       reject(error)
-      socket.close()
+      if (closeCode === undefined) socket.close()
+      else socket.close(closeCode)
     }
 
     const finish = (results: SimulationResults) => {
-      completed = true
-      onResults(results)
-      onProgress({ message: 'finished', percent: 100 })
+      if (completed) return
+      settle()
       resolve(results)
       socket.close(1000)
+      onResults(results)
+      onProgress({ message: 'finished', percent: 100 })
     }
+
+    const onAbort = () => {
+      fail(new DOMException('Aborted', 'AbortError'), 1000)
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
 
     socket.onmessage = ({ data }) => {
       if (completed) return
