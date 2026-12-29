@@ -18,6 +18,7 @@ import {
   MASK_SELECTOR,
   Outport,
   subsystemPortGroups,
+  syncEdgeAppearance,
 } from '@/assets/x6Model'
 import { getCatalogBlock } from '@/lib/client/blocks'
 import { captureCommittedGraph } from '@/lib/graph/edge/committed-graph'
@@ -914,6 +915,8 @@ async function mergeToSubsystem(cells: Cell[], graph: Graph) {
       historyAction: MERGE_SUBSYSTEM_ACTION,
       [SUBGRAPH_HISTORY_OPTION]: captureSubGraphHistory([subsystemNode]),
     })
+    const trunkByPort = new Map<string, Edge>()
+    const outgoingCrossingEdges: { edge: Edge; port: string }[] = []
     crossingEdges.forEach((edge) => {
       const actualSource = actualSources.get(edge.id)
       if (actualSource && sourceIsInside(edge)) {
@@ -922,13 +925,10 @@ async function mergeToSubsystem(cells: Cell[], graph: Graph) {
         const label = ioPortLabels.out.get(
           `${actualSource.cell.id}:${actualSource.portId}`,
         )!
-        edge.setSource(
-          {
-            cell: subsystemNode.id,
-            port: subsystemPorts.get(label)!,
-          },
-          { ignore: true },
-        )
+        outgoingCrossingEdges.push({
+          edge,
+          port: subsystemPorts.get(label)!,
+        })
       } else {
         const targetCellId = edge.getTargetCellId()
         const targetPortId = edge.getTargetPortId()!
@@ -942,6 +942,42 @@ async function mergeToSubsystem(cells: Cell[], graph: Graph) {
         )
       }
     })
+    // Prefer direct node-sourced outgoing edges as the trunk so existing branches
+    // off them keep their parent edge.
+    outgoingCrossingEdges.sort(
+      (a, b) =>
+        Number(Boolean(a.edge.getSourceCell()?.isEdge())) -
+        Number(Boolean(b.edge.getSourceCell()?.isEdge())),
+    )
+    for (const { edge, port } of outgoingCrossingEdges) {
+      const trunk = trunkByPort.get(port)
+      if (trunk) {
+        const trunkZ = trunk.getZIndex()
+        const edgeZ = edge.getZIndex()
+        if (trunkZ !== undefined && edgeZ !== undefined && trunkZ >= edgeZ) {
+          trunk.setZIndex(edgeZ - 1, { ignore: true })
+        }
+        edge.setSource(
+          {
+            cell: trunk.id,
+            anchor: { name: 'ratio', args: { ratio: 0.5 } },
+          },
+          { ignore: true },
+        )
+        edge.setVertices([], { ignore: true })
+        syncEdgeAppearance(edge)
+      } else {
+        edge.setSource(
+          {
+            cell: subsystemNode.id,
+            port,
+          },
+          { ignore: true },
+        )
+        syncEdgeAppearance(edge)
+        trunkByPort.set(port, edge)
+      }
+    }
     graph.removeCells(allCells, {
       ignore: true,
       [SUBGRAPH_HISTORY_OPTION]: removedSubGraphHistory,
@@ -1210,6 +1246,20 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
       .map((edge) => edge.id)
       .filter((id): id is string => Boolean(id)),
   )
+  const trunkByOutputPort = new Map<string, string>()
+  for (const edge of keptInnerEdges) {
+    const directSourceId = getEdgeEndpointId(edge.source)
+    const directSourcePort = getEdgeEndpointPortId(edge.source)
+    if (
+      directSourceId &&
+      directSourcePort &&
+      innerNodeById.has(directSourceId) &&
+      edge.id &&
+      !trunkByOutputPort.has(`${directSourceId}:${directSourcePort}`)
+    ) {
+      trunkByOutputPort.set(`${directSourceId}:${directSourcePort}`, edge.id)
+    }
+  }
   const rewrittenInnerEdgeIds = new Set<string>()
   const normalizedInnerEdges = keptInnerEdges.map((edge) => {
     const directSourceId = getEdgeEndpointId(edge.source)
@@ -1219,12 +1269,36 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
       !keptInnerEdgeIds.has(directSourceId)
     ) {
       const actualSource = traceInternalSource(edge)!
-      if (edge.id) rewrittenInnerEdgeIds.add(edge.id)
+      const edgeId = edge.id ?? StringExt.uuid()
+      rewrittenInnerEdgeIds.add(edgeId)
+      const portKey = `${actualSource.nodeId}:${actualSource.portId}`
+      const trunkId = trunkByOutputPort.get(portKey)
+      if (!trunkId) {
+        trunkByOutputPort.set(portKey, edgeId)
+        return {
+          ...edge,
+          id: edgeId,
+          source: { cell: actualSource.nodeId, port: actualSource.portId },
+          vertices: [],
+          router: { name: 'manhattan', args: { step: GRAPH_GRID } },
+        }
+      }
       return {
         ...edge,
-        source: { cell: actualSource.nodeId, port: actualSource.portId },
+        id: edgeId,
+        source: {
+          cell: trunkId,
+          anchor: { name: 'ratio', args: { ratio: 0.5 } },
+        },
         vertices: [],
         router: { name: 'manhattan', args: { step: GRAPH_GRID } },
+        attrs: {
+          ...edge.attrs,
+          line: {
+            ...edge.attrs?.line,
+            sourceMarker: null,
+          },
+        },
       }
     }
     return edge
@@ -1277,19 +1351,40 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
     }
 
     targetUpdates.push({ edge, target: targets[0] })
-    const edgeAttrs = edge.getAttrs()
     const baseSource = edge.getSource()
+    const sourceCell = edge.getSourceCell()
+    const sourcePortId = edge.getSourcePortId()
+    let trunkId: string | undefined
+    if (sourceCell?.isNode() && sourcePortId) {
+      const portKey = `${sourceCell.id}:${sourcePortId}`
+      trunkId = trunkByOutputPort.get(portKey)
+      if (!trunkId) {
+        trunkId = edge.id
+        trunkByOutputPort.set(portKey, edge.id)
+      }
+    }
+    const edgeAttrs = edge.getAttrs()
     for (let index = 1; index < targets.length; index += 1) {
+      const branchSource: EdgeProperties['source'] = trunkId
+        ? {
+            cell: trunkId,
+            anchor: { name: 'ratio', args: { ratio: 0.5 } },
+          }
+        : baseSource
       extraFanoutEdgeSpecs.push({
         id: StringExt.uuid(),
         shape: 'edge',
-        source: baseSource,
+        source: branchSource,
         target: targets[index],
         router: { name: 'manhattan', args: { step: GRAPH_GRID } },
         ...formalLinkAttrs,
         attrs: {
           ...formalLinkAttrs.attrs,
-          ...(edgeAttrs?.line && { line: structuredClone(edgeAttrs.line) }),
+          line: {
+            ...formalLinkAttrs.attrs.line,
+            ...(edgeAttrs?.line ? structuredClone(edgeAttrs.line) : undefined),
+            ...(trunkId ? { sourceMarker: null } : undefined),
+          },
           ...(edgeAttrs?.wrap && { wrap: structuredClone(edgeAttrs.wrap) }),
         },
         ...(edge.getData() !== undefined && {
@@ -1309,14 +1404,49 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
       : undefined
     const src = feeder ? traceInternalSource(feeder) : undefined
     if (src && innerNodeById.has(src.nodeId)) {
-      sourceUpdates.push({
-        edge,
-        source: { cell: src.nodeId, port: src.portId },
-      })
+      const portKey = `${src.nodeId}:${src.portId}`
+      const trunkId = trunkByOutputPort.get(portKey)
+      if (trunkId) {
+        sourceUpdates.push({
+          edge,
+          source: {
+            cell: trunkId,
+            anchor: { name: 'ratio', args: { ratio: 0.5 } },
+          },
+        })
+      } else {
+        trunkByOutputPort.set(portKey, edge.id)
+        sourceUpdates.push({
+          edge,
+          source: { cell: src.nodeId, port: src.portId },
+        })
+      }
     } else if (src && ioNodeById.has(src.nodeId)) {
       const inEdge = outerIncomingByInNodeId.get(src.nodeId)
       if (inEdge) {
-        sourceUpdates.push({ edge, source: inEdge.getSource() })
+        const inSourceCell = inEdge.getSourceCell()
+        const inSourcePortId = inEdge.getSourcePortId()
+        if (inSourceCell?.isNode() && inSourcePortId) {
+          const portKey = `${inSourceCell.id}:${inSourcePortId}`
+          const trunkId = trunkByOutputPort.get(portKey)
+          if (trunkId) {
+            sourceUpdates.push({
+              edge,
+              source: {
+                cell: trunkId,
+                anchor: { name: 'ratio', args: { ratio: 0.5 } },
+              },
+            })
+          } else {
+            trunkByOutputPort.set(portKey, edge.id)
+            sourceUpdates.push({
+              edge,
+              source: { cell: inSourceCell.id, port: inSourcePortId },
+            })
+          }
+        } else {
+          sourceUpdates.push({ edge, source: inEdge.getSource() })
+        }
       } else {
         danglingOuterEdges.push(edge)
       }
@@ -1387,6 +1517,16 @@ async function unmergeSubsystem(subsystemNode: Node, graph: Graph) {
     }
     for (const { edge, source } of sourceUpdates) {
       edge.setSource(source, { ignore: true })
+      const sourceCell = edge.getSourceCell()
+      if (sourceCell?.isEdge()) {
+        const trunkZ = sourceCell.getZIndex()
+        const edgeZ = edge.getZIndex()
+        if (trunkZ !== undefined && edgeZ !== undefined && trunkZ >= edgeZ) {
+          sourceCell.setZIndex(edgeZ - 1, { ignore: true })
+        }
+        edge.setVertices([], { ignore: true })
+      }
+      syncEdgeAppearance(edge)
     }
     graph.removeCells([subsystemNode, ...danglingOuterEdges], {
       ignore: true,

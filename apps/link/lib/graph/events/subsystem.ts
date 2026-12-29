@@ -77,15 +77,20 @@ function createSubsystemHandlers(graph: Graph) {
   function syncAddSubsystemHandler({ node, options }: EventArgs['node:added']) {
     const { currentGraphId, subGraphs, syncSubGraph, syncGraph } =
       useSubGraphStore.getState()
-    if (options.ignore && subGraphs[node.id]) return
+    if (subGraphs[node.id]) return
     const subGraphHistory = getSubGraphHistory(options)
     let reparentedIds: string[] = []
     if (subGraphHistory?.items[node.id]) {
       reparentedIds = restoreSubGraphHistory(subGraphHistory)
     } else {
-      const initialGraphJson = options.stencil
-        ? createDefaultSubsystemGraph()
-        : undefined
+      const addOptions = options as {
+        stencil?: boolean
+        defaultSubsystem?: boolean
+      }
+      const initialGraphJson =
+        addOptions.stencil || addOptions.defaultSubsystem
+          ? createDefaultSubsystemGraph()
+          : undefined
       if (!syncSubGraph(node, 'add', initialGraphJson)) return
     }
 
